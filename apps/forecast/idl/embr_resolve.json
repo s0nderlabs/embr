@@ -1,0 +1,730 @@
+{
+  "address": "res6ZAEgHkdPp7ffkUaGnqS8qcKwxTEmBJ3Xo5YdmSZ",
+  "metadata": {
+    "name": "embr_resolve",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "embr-resolve: resolves pm-AMM bet vaults from embr's posted daily GPU price, permissionlessly"
+  },
+  "instructions": [
+    {
+      "name": "link",
+      "docs": [
+        "Record the question a bet vault asks of embr's index. Signed by the vault's authority,",
+        "before any stake; the vault's resolver must already be the `[\"pm_resolver\"]` PDA."
+      ],
+      "discriminator": [
+        100,
+        76,
+        71,
+        122,
+        180,
+        39,
+        37,
+        94
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "docs": [
+            "The bet vault's authority."
+          ],
+          "signer": true
+        },
+        {
+          "name": "rent_payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "bet_vault",
+          "docs": [
+            "Owner (pm-AMM) and discriminator are checked by `Account`."
+          ]
+        },
+        {
+          "name": "gpu_index"
+        },
+        {
+          "name": "resolver",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  109,
+                  95,
+                  114,
+                  101,
+                  115,
+                  111,
+                  108,
+                  118,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "link",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  110,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "bet_vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "day",
+          "type": "u32"
+        },
+        {
+          "name": "strike",
+          "type": "u32"
+        },
+        {
+          "name": "yes_if_above",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "resolve",
+      "docs": [
+        "Permissionless: resolve a linked bet vault from embr's posted record of the day."
+      ],
+      "discriminator": [
+        246,
+        150,
+        236,
+        206,
+        108,
+        63,
+        58,
+        10
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "docs": [
+            "Anyone. Recorded as `resolved_by`."
+          ],
+          "signer": true
+        },
+        {
+          "name": "link",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  110,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "bet_vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "gpu_index",
+          "relations": [
+            "link"
+          ]
+        },
+        {
+          "name": "bet_vault"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "resolver",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  109,
+                  95,
+                  114,
+                  101,
+                  115,
+                  111,
+                  108,
+                  118,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Link",
+      "discriminator": [
+        90,
+        57,
+        179,
+        207,
+        13,
+        91,
+        161,
+        190
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ForecastLinked",
+      "discriminator": [
+        86,
+        232,
+        236,
+        222,
+        117,
+        59,
+        83,
+        163
+      ]
+    },
+    {
+      "name": "ForecastResolved",
+      "discriminator": [
+        134,
+        96,
+        117,
+        151,
+        176,
+        252,
+        35,
+        32
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotGpuIndex",
+      "msg": "Not an embr GpuIndex account (owner, size, discriminator or address)"
+    },
+    {
+      "code": 6001,
+      "name": "FixOverwritten",
+      "msg": "The 96-day ring has moved past this day; the fix can no longer be read"
+    },
+    {
+      "code": 6002,
+      "name": "BadFix",
+      "msg": "The posted fix holds a value outside embr's index range"
+    },
+    {
+      "code": 6003,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6004,
+      "name": "NotVaultAuthority",
+      "msg": "Only the bet vault's authority can link it"
+    },
+    {
+      "code": 6005,
+      "name": "ResolverNotOurs",
+      "msg": "The bet vault's resolver is not the embr-resolve PDA [\\pm_resolver\\]"
+    },
+    {
+      "code": 6006,
+      "name": "VaultNotFresh",
+      "msg": "The bet vault already has stakes, launched or is refunding: link it before anyone commits"
+    },
+    {
+      "code": 6007,
+      "name": "DayBeforeIndex",
+      "msg": "The day is before the index's first day"
+    },
+    {
+      "code": 6008,
+      "name": "DayAlreadyPosted",
+      "msg": "The day is already posted: a forecast must be linked before its answer exists"
+    },
+    {
+      "code": 6009,
+      "name": "BadStrike",
+      "msg": "Strike outside embr's index range ($0.10 to $1,000 in micro-dollars)"
+    },
+    {
+      "code": 6010,
+      "name": "MarketOutlivesDay",
+      "msg": "The market must stop trading no later than the end of the day it asks about"
+    },
+    {
+      "code": 6011,
+      "name": "VoidGraceTooShort",
+      "msg": "The vault's void grace ends before the fix is due (day end + index grace)"
+    },
+    {
+      "code": 6012,
+      "name": "AlreadyResolved",
+      "msg": "This forecast is already resolved"
+    },
+    {
+      "code": 6013,
+      "name": "NotLaunched",
+      "msg": "The bet vault's market is not launched"
+    },
+    {
+      "code": 6014,
+      "name": "NotPostedYet",
+      "msg": "embr has not posted this day yet"
+    },
+    {
+      "code": 6015,
+      "name": "WrongMarket",
+      "msg": "Market account is not the bet vault's market"
+    },
+    {
+      "code": 6016,
+      "name": "IndexNotStarted",
+      "msg": "The index has not posted its first day yet: no carry_fix can force a fix until it does"
+    }
+  ],
+  "types": [
+    {
+      "name": "BetVault",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "resolver",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_id",
+            "type": "u64"
+          },
+          {
+            "name": "collateral_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          },
+          {
+            "name": "commit_end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "market_end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "yes_total",
+            "type": "u64"
+          },
+          {
+            "name": "no_total",
+            "type": "u64"
+          },
+          {
+            "name": "commit_count",
+            "type": "u32"
+          },
+          {
+            "name": "min_total",
+            "type": "u64"
+          },
+          {
+            "name": "lp_bps",
+            "type": "u16"
+          },
+          {
+            "name": "effective_lp_bps",
+            "type": "u16"
+          },
+          {
+            "name": "allowlist_len",
+            "type": "u8"
+          },
+          {
+            "name": "allowlist",
+            "type": {
+              "array": [
+                "pubkey",
+                8
+              ]
+            }
+          },
+          {
+            "name": "launched",
+            "type": "bool"
+          },
+          {
+            "name": "price_bps",
+            "type": "u16"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "winning_side",
+            "type": "u8"
+          },
+          {
+            "name": "settled",
+            "type": "bool"
+          },
+          {
+            "name": "payout_pool",
+            "type": "u64"
+          },
+          {
+            "name": "claimed_stake",
+            "type": "u64"
+          },
+          {
+            "name": "paid_out",
+            "type": "u64"
+          },
+          {
+            "name": "refunding",
+            "type": "bool"
+          },
+          {
+            "name": "void_grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "voided",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                54
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ForecastLinked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "link",
+            "type": "pubkey"
+          },
+          {
+            "name": "bet_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "gpu_index",
+            "type": "pubkey"
+          },
+          {
+            "name": "gpu_id",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "day",
+            "type": "u32"
+          },
+          {
+            "name": "strike",
+            "type": "u32"
+          },
+          {
+            "name": "yes_if_above",
+            "type": "bool"
+          },
+          {
+            "name": "market_end_ts",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ForecastResolved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "link",
+            "type": "pubkey"
+          },
+          {
+            "name": "bet_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "gpu_index",
+            "type": "pubkey"
+          },
+          {
+            "name": "day",
+            "type": "u32"
+          },
+          {
+            "name": "value",
+            "type": "u32"
+          },
+          {
+            "name": "strike",
+            "type": "u32"
+          },
+          {
+            "name": "yes_if_above",
+            "type": "bool"
+          },
+          {
+            "name": "outcome",
+            "docs": [
+              "1 = YES, 2 = NO (pm-AMM numbering)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "fix_status",
+            "docs": [
+              "embr fix status: FULL=0, DEGRADED=1, DEMO=2, CARRIED=3."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "fix_flags",
+            "docs": [
+              "embr fix flags: LATE=1, CRE=2."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "evidence_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "resolved_by",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Link",
+      "docs": [
+        "The question a pm-AMM bet vault asks of embr's index, and its answer once resolved."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "docs": [
+              "KIND_BET_VAULT (the only kind today)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "target",
+            "docs": [
+              "The pm-AMM bet vault."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "creator",
+            "docs": [
+              "The bet vault's authority, who wrote the question."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "rent_payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "gpu_index",
+            "docs": [
+              "embr GpuIndex PDA `[\"gpu\", gpu_id]` of program embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "gpu_id",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "day",
+            "docs": [
+              "Day id on the index's own clock (days since 1970-01-01; demo indexes run 600 s days)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "strike",
+            "docs": [
+              "Micro-dollars per GPU-hour."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "yes_if_above",
+            "docs": [
+              "true: YES iff value > strike. false: YES iff value < strike. Equal: NO either way."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "created_ts",
+            "type": "i64"
+          },
+          {
+            "name": "resolved",
+            "type": "bool"
+          },
+          {
+            "name": "outcome",
+            "docs": [
+              "OUTCOME_OPEN / OUTCOME_YES / OUTCOME_NO."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "fix_value",
+            "docs": [
+              "The embr record used (copied at resolution)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "fix_status",
+            "type": "u8"
+          },
+          {
+            "name": "fix_flags",
+            "type": "u8"
+          },
+          {
+            "name": "fix_evidence_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "resolved_ts",
+            "type": "i64"
+          },
+          {
+            "name": "resolved_by",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "docs": [
+              "The pm-AMM market resolved (bet_vault.market at resolution)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "reserved",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

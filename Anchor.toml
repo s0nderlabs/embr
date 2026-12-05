@@ -9,9 +9,11 @@ skip-lint = false
 
 [programs.localnet]
 embr = "embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj"
+embr_resolve = "res6ZAEgHkdPp7ffkUaGnqS8qcKwxTEmBJ3Xo5YdmSZ"
 
 [programs.devnet]
 embr = "embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj"
+embr_resolve = "res6ZAEgHkdPp7ffkUaGnqS8qcKwxTEmBJ3Xo5YdmSZ"
 
 [provider]
 cluster = "localnet"
