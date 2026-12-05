@@ -26,8 +26,12 @@ export interface LiveEnv {
   /** Requests per IP per hour on POST /v1/faucet. */
   faucetPerIpPerHour: number;
   faucetGlobalPerHour: number;
-  /** Agent key handed out by POST /v1/agent/pair (the MCP server holds its secret). */
-  agentPubkey: string | null;
+  /** Agent server (apps/agent) that POST /v1/agent/pair proxies to. */
+  agentUrl: string;
+  /** Shared with the agent server, sent as x-embr-pair-secret. Unset = POST /v1/agent/pair answers 503. */
+  agentPairSecret: string | null;
+  /** POST /v1/agent/pair calls per client IP per hour. */
+  agentPairPerIpPerHour: number;
   /** Directory for the persisted relay ring, activity and trades (survives restarts). */
   stateDir: string | null;
   /** File whose mtime (or JSON {ts}) is the keeper heartbeat. */
@@ -97,7 +101,9 @@ export function loadEnv(e: Record<string, string | undefined> = process.env): Li
     faucetKeyPath: e.EMBR_FAUCET_KEY_PATH || null,
     faucetPerIpPerHour: Number(e.EMBR_FAUCET_PER_IP_PER_HOUR ?? 5),
     faucetGlobalPerHour: Number(e.EMBR_FAUCET_GLOBAL_PER_HOUR ?? 30),
-    agentPubkey: e.EMBR_AGENT_PUBKEY || null,
+    agentUrl: e.EMBR_AGENT_URL || "http://127.0.0.1:8790",
+    agentPairSecret: e.EMBR_AGENT_PAIR_SECRET || null,
+    agentPairPerIpPerHour: Number(e.EMBR_AGENT_PAIR_PER_IP_PER_HOUR ?? 10),
     stateDir: e.EMBR_STATE_DIR || null,
     keeperHeartbeatPath: e.EMBR_KEEPER_HEARTBEAT || null,
     readerStatePath: e.EMBR_READER_STATE || null,

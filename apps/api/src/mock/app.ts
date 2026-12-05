@@ -128,8 +128,12 @@ export function createMockApp(engine: MockEngine, opts: MockAppOptions = {}) {
   app.get("/v1/forecasts", (c) => c.json(engine.forecastsList(c.req.query("gpu") || undefined)));
 
   app.post("/v1/agent/pair", async (c) => {
-    const b = await body<{ owner: string }>(c);
-    if (!b?.owner) return c.json(err("BadRequest", "body must be {owner}"), 400);
+    // Same body as live: {owner, ts, signature}. The mock checks the shape and the 300 s window
+    // only (no signature verification), so UI flows can be built without a wallet.
+    const b = await body<{ owner: string; ts: number; signature: string }>(c);
+    if (!b?.owner || typeof b.ts !== "number" || typeof b.signature !== "string" || !b.signature)
+      return c.json(err("BadRequest", "body must be {owner, ts, signature}"), 400);
+    if (Math.abs(Math.floor(Date.now() / 1000) - b.ts) > 300) return c.json(err("BadRequest", "ts is outside the 300 s window"), 400);
     return c.json(engine.agentPair(b.owner));
   });
   app.get("/v1/agent/allowances", (c) => {

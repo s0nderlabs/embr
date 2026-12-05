@@ -135,10 +135,10 @@ Base `https://api.embr.s0nderlabs.com` (live: Caddy on AWS in front of the relay
 | GET /v1/news?gpu= | `[{id, date, title, summary, url, source, gpus}]` (link + one line + credit, never copied articles) |
 | GET /v1/phoenix/compute-chain | `{asOf, marketOpen, weekendNote?, markets:[{symbol, name, mark, change24h, fundingAnnualPct, per1000PerDay, payer, sentence}], twoWays:[{venue, title, line, href}], credit}` |
 | GET /v1/forecasts?gpu= | `ForecastItem[]` `[{id, gpu, question, strike, compare, resolveDay, closeTs, yesPrice, noPrice, liquidityUsd, state, outcome, settleSignature}]` |
-| POST /v1/agent/pair `{owner}` | `{agentPubkey, pairingId, mcpUrl}` |
+| POST /v1/agent/pair `{owner, ts, signature}` | `{agentPubkey, pairingId, mcpUrl}` (`mcpUrl` = `https://api.embr.s0nderlabs.com/mcp/<token>`, shown once). `signature` = the owner wallet's base58 signature of the pairing message (section 8). 400 bad body, 401 bad or stale signature (`ts` more than 300 s off) or a reused one, 429 `RateLimited` (per IP, per wallet, per hour; `retryAt`), 503 pairing off |
 | GET /v1/agent/allowances?owner= | `AllowanceItem[]` `[{address, owner, agent, agentLabel, budget, spent, escrow, capPerTrade, tradesPerDay, tradesToday, dayStartTs, endTs, revoked, createdTs, state, pendingApprovals}]` |
 | GET /v1/agent/approvals/:id | `ApprovalItem` `{id, owner, agent, series, gpu, side, q, maxPrice, daily, reason, expiresTs, state, preview}` (`preview` is a `TradePreview`) |
-| POST /v1/preview | body `PreviewRequest` (`{kind: "trade" \| "exit" \| "intent" \| "forecast", ...}`), returns the matching preview (section 3) |
+| POST /v1/preview | body `PreviewRequest` (`{kind: "trade" \| "exit" \| "intent" \| "forecast", ...}`), returns the matching preview (section 3). `kind: "trade"` takes an optional price limit in micro-dollar strings: `maxPrice` on a buy, `minPrice` on a sell (the other one is a 400). With it the preview walks the book only up to (buy) or down to (sell) that price: `SlippageTooHigh` when the full `q` does not fit, `maxFillable` = what fits |
 | GET /v1/stream?wallet=&since= | SSE (section 6) |
 | GET /health, GET /status | `{ok, mock, now}`; `{ok, lastFix:{gpu:{day, writer, postedTs}}, sseClients, rpcCreditsUsed, now}` |
 
@@ -221,7 +221,15 @@ Never imply a lab winning moves a chip's price ("who runs on what" is context, n
 
 ## 8. Agent screen
 
-1. The user taps "Connect an agent": `POST /v1/agent/pair {owner}` returns `{agentPubkey, pairingId, mcpUrl}`.
+1. The user taps "Connect an agent". The wallet signs (`signMessage`, the plain UTF-8 bytes, no prefix; Phantom, Solflare and Privy all do this) exactly
+
+   ```
+   embr agent pairing
+   owner: <owner address>
+   ts: <unix seconds, now>
+   ```
+
+   (lines joined by `\n`, no trailing newline; `agentPairMessage(owner, ts)` in `apps/agent/src/proof.ts` builds it), then `POST /v1/agent/pair {owner, ts, signature}` (`signature` in base58) returns `{agentPubkey, pairingId, mcpUrl}`. A signature is good for 300 s around the server clock and is accepted once (sign a fresh `ts` for each pairing). Each pairing gets a fresh agent key; a wallet keeps at most 10 pairings (the oldest unfunded one past 15 minutes is dropped). `mcpUrl` carries the secret connector token: show it once, never log it.
 2. The user sets the pocket: budget, cap per trade, trades per day, end date, then signs `createAgentAllowance(agent = agentPubkey, ...)`. **The budget is escrowed** in the program at once (`AgentAllowance.escrow`).
 3. The agent trades through the MCP connector (`config.mcpUrl`). Within the caps it trades on its own (`agent_trade`); tokens or positions always go to the OWNER.
 4. Above the cap the agent creates an approval: SSE `agent_approval_needed` with `approveUrl` = `https://embr.s0nderlabs.com/approve/<id>`. The web app route **`/approve/:id`** loads `GET /v1/agent/approvals/:id` (with its `preview`) and the owner signs `approveAgentTrade` (outside the cap, within escrow). Approvals expire (`expiresTs`).

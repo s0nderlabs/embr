@@ -1,6 +1,7 @@
 // `bun run --cwd apps/api start:live`: the live API (devnet) on PORT (8787), behind Caddy on
 // api.embr.s0nderlabs.com. Settings: apps/api/src/live/env.ts (EMBR_* env vars, see
 // ops/deploy/env/embr-api.env.template). Never logs a key: RPC URLs are printed as host only.
+import { createAgentPair } from "./live/agentpair";
 import { createLiveApp } from "./live/app";
 import { loadEnv, redactUrl } from "./live/env";
 import { EvidenceCache } from "./live/evidence";
@@ -20,6 +21,7 @@ export async function startLiveServer() {
   await faucet.init();
   log(`[live] rpc ${redactUrl(env.rpcUrl)} (fallback ${redactUrl(env.rpcFallbackUrl)}), program ${env.programId}, state ${restored ? "restored" : "fresh"}`);
   log(`[live] faucet operator ${faucet.operator ?? `none (${faucet.loadError})`}, turnstile ${env.turnstileSecret ? "on" : "off"}`);
+  log(`[live] agent pairing ${env.agentPairSecret ? `on (proxy to ${env.agentUrl})` : "OFF (EMBR_AGENT_PAIR_SECRET unset: POST /v1/agent/pair answers 503)"}`);
 
   await st.refresh();
   log(`[live] chain: config ${st.snap.config ? "found" : "NOT initialized"}, ${st.snap.gpus.length} gpus, ${st.snap.series.length} series, ${st.snap.positions.length} positions${st.lastRefreshError ? `, refresh error: ${st.lastRefreshError}` : ""}`);
@@ -43,7 +45,7 @@ export async function startLiveServer() {
     },
     keeperHeartbeatPath: env.keeperHeartbeatPath,
     readerStatePath: env.readerStatePath,
-    agentPubkey: env.agentPubkey,
+    agentPair: createAgentPair({ url: env.agentUrl, secret: env.agentPairSecret, perIpPerHour: env.agentPairPerIpPerHour }),
   });
   const server = Bun.serve({ port: env.port, hostname: "127.0.0.1", fetch: app.fetch, idleTimeout: 120 });
   log(`[live] listening on http://127.0.0.1:${server.port}`);

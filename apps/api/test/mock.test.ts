@@ -187,7 +187,7 @@ describe("live mock server", () => {
   });
 
   test("agent pair + approval lookup", async () => {
-    const p = await api.agentPair(owner);
+    const p = await api.agentPair({ owner, ts: Math.floor(Date.now() / 1000), signature: "mock-signature" });
     expect(p.agentPubkey.length).toBeGreaterThan(30);
     expect(p.mcpUrl).toContain(p.pairingId);
     const al = (await api.agentAllowances(owner))[0]!;

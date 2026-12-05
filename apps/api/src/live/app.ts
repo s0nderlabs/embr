@@ -28,7 +28,8 @@ export interface LiveAppDeps {
   keepaliveSecs?: number;
   keeperHeartbeatPath?: string | null;
   readerStatePath?: string | null;
-  agentPubkey?: string | null;
+  /** POST /v1/agent/pair proxy to the agent server (src/live/agentpair.ts); absent = 503. */
+  agentPair?: ((body: unknown, ip: string) => Promise<{ status: 200 | 400 | 401 | 429 | 503; body: Record<string, unknown> }>) | null;
   /** Owner balances (tUSD + series mints) and SOL; injectable for tests. */
   balances?: (owner: string) => Promise<{ tokens: Map<string, bigint>; lamports: bigint }>;
 }
@@ -103,8 +104,11 @@ export function createLiveApp(d: LiveAppDeps) {
   async function readerLive(gpu: GpuId): Promise<V.ReaderLive | null> {
     if (!d.readerStatePath) return null;
     try {
-      const j = JSON.parse(await readFile(d.readerStatePath, "utf8")) as Record<string, { provisional?: string | null; readsSoFar?: number }>;
-      const r = j[gpu];
+      const j = JSON.parse(await readFile(d.readerStatePath, "utf8")) as Record<string, unknown> & { day?: unknown };
+      // the reader rewrites the file at the UTC day boundary; a file from another day (stale
+      // daemon, failed passes) is not today's value, so serve no live value rather than a wrong one
+      if (j.day !== new Date(now() * 1000).toISOString().slice(0, 10)) return null;
+      const r = j[gpu] as { provisional?: string | null; readsSoFar?: number } | undefined;
       return r ? { provisional: r.provisional ?? null, readsSoFar: r.readsSoFar ?? 0 } : null;
     } catch {
       return null;
@@ -274,11 +278,12 @@ export function createLiveApp(d: LiveAppDeps) {
 
   // ---- agent
   app.post("/v1/agent/pair", async (c) => {
-    const b = await body<{ owner?: string }>(c);
-    if (!b?.owner || !isAddress(b.owner)) return c.json(err("BadRequest", "body must be {owner} with a base58 address"), 400);
-    if (!d.agentPubkey) return c.json(err("Internal", "agent pairing is not live yet"), 503);
-    const pairingId = `pair_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
-    return c.json({ agentPubkey: d.agentPubkey, pairingId, mcpUrl: `${view.mcpUrl}?pairing=${pairingId}` });
+    // {owner, ts, signature}: the owner's wallet signature over the pairing message (CONTRACT 8)
+    const b = await body<unknown>(c);
+    if (b === null) return c.json(err("BadRequest", "body must be JSON {owner, ts, signature}"), 400);
+    if (!d.agentPair) return c.json(err("Internal", "agent pairing is not live yet"), 503);
+    const r = await d.agentPair(b, clientIp((n) => c.req.header(n)));
+    return c.json(r.body, r.status);
   });
   app.get("/v1/agent/allowances", (c) => {
     const owner = c.req.query("owner");
@@ -301,7 +306,9 @@ export function createLiveApp(d: LiveAppDeps) {
       case "trade": {
         const se = st.seriesByAddr.get(req.series);
         if (!se) return c.json(err("NotFound", "unknown series"), 404);
-        return c.json(tradePreview(V.tradeContext(st, se, t), { side: req.side, action: req.action, q: BigInt(req.q), daily: req.daily ?? false }));
+        // optional limit: maxPrice on buys, minPrice on sells (checkPreview refuses the wrong one)
+        const limit = req.action === "buy" ? req.maxPrice : req.minPrice;
+        return c.json(tradePreview(V.tradeContext(st, se, t), { side: req.side, action: req.action, q: BigInt(req.q), daily: req.daily ?? false, limit: limit === undefined ? undefined : BigInt(limit) }));
       }
       case "exit": {
         const p = st.snap.positions.find((x) => x.address === req.position);

@@ -132,7 +132,9 @@ export function createApi(opts: ApiOptions = {}) {
     computeChain: () => get<ComputeChainResponse>("/v1/phoenix/compute-chain"),
     forecasts: (q: { gpu?: string } = {}) => get<ForecastItem[]>("/v1/forecasts", q),
 
-    agentPair: (owner: string) => post<AgentPairResponse>("/v1/agent/pair", { owner }),
+    /** Pair an agent. `signature` = the owner's wallet signMessage (base58 ed25519) over
+     *  agentPairMessage(owner, ts); `ts` = unix seconds, within 300 s of now, fresh per click. */
+    agentPair: (p: { owner: string; ts: number; signature: string }) => post<AgentPairResponse>("/v1/agent/pair", p),
     agentAllowances: (owner: string) => get<AllowanceItem[]>("/v1/agent/allowances", { owner }),
     agentApproval: (id: string) => get<ApprovalItem>(`/v1/agent/approvals/${enc(id)}`),
 
@@ -153,3 +155,8 @@ export function createApi(opts: ApiOptions = {}) {
 }
 
 export type EmbrApi = ReturnType<typeof createApi>;
+
+/** The exact text a wallet signs to pair an agent (docs/CONTRACT.md section 8). */
+export function agentPairMessage(owner: string, ts: number): string {
+  return `embr agent pairing\nowner: ${owner}\nts: ${ts}`;
+}
