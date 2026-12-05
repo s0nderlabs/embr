@@ -1,0 +1,25 @@
+# local only, never committed (his rule)
+CLAUDE.md
+.claude/
+AGENTS.md
+
+# build
+target/
+.anchor/
+test-ledger/
+.surfpool/
+**/*.rs.bk
+node_modules/
+dist/
+.wrangler/
+*.tsbuildinfo
+
+# secrets and keys never live in the repo
+.env
+.env.*
+!.env.example
+*keypair*.json
+keys/
+
+# os
+.DS_Store

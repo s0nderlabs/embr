@@ -1,0 +1,10 @@
+{
+  "name": "embr",
+  "description": "embr: trade the daily price of AI compute (GPU-hours) on Solana devnet. Hackathon build.",
+  "project_url": "https://embr.s0nderlabs.com",
+  "contacts": ["link:https://github.com/s0nderlabs/embr/security"],
+  "policy": "https://github.com/s0nderlabs/embr/security",
+  "preferred_languages": ["en"],
+  "source_code": "https://github.com/s0nderlabs/embr",
+  "version": "0.1.0"
+}
