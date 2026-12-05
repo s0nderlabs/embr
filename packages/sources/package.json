@@ -1,0 +1,14 @@
+{
+  "name": "@embr/sources",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "bun test",
+    "live": "bun run scripts/live-check.ts",
+    "seed": "bun run scripts/seed.ts",
+    "method": "bun run scripts/method.ts"
+  }
+}

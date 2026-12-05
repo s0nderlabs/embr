@@ -1,0 +1,7 @@
+[
+ {"instance_type":"1H100.80S.30V","model":"H100","currency":"usd","price_per_hour":"5.563","gpu":{"number_of_gpus":1}},
+ {"instance_type":"8H100.80S.176V","model":"H100","currency":"usd","price_per_hour":"44.50","gpu":{"number_of_gpus":8}},
+ {"instance_type":"1H200.141S.44V","model":"H200","currency":"usd","price_per_hour":"7.402","gpu":{"number_of_gpus":1}},
+ {"instance_type":"8B200.240V","model":"B200","currency":"usd","price_per_hour":"83.52","gpu":{"number_of_gpus":8}},
+ {"instance_type":"8B200.240V.CC.AMD","model":"B200 CC","currency":"usd","price_per_hour":"85.19","gpu":{"number_of_gpus":8}}
+]

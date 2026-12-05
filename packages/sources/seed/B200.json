@@ -1,0 +1,1781 @@
+{
+ "gpu": "B200",
+ "seeded": true,
+ "note": "Seeded from archived hourly page reads, re-parsed and recomputed with embr's method: 50 days, 2026-10-01 to 2026-11-19 (UTC). Days with no archived page are listed in gaps, days left unpriced (DEMO) in skipped. Display history only, never posted on-chain.",
+ "method_id": "embr-method/1",
+ "method_hash": "3d79b19f89a94d2b40d6e5294d7806bb93295dc92ae669807d7d56005f5e8fbb",
+ "panel": [
+  "verda",
+  "nebius",
+  "lambda",
+  "coreweave",
+  "civo",
+  "hyperstack"
+ ],
+ "generated_at": "2026-12-05T15:28:09.639Z",
+ "until": "2026-12-04",
+ "gaps": [
+  {
+   "from": "2026-11-20",
+   "to": "2026-12-04"
+  }
+ ],
+ "skipped": [
+  {
+   "day": "2026-09-30",
+   "reason": "DEMO: 0 fresh cloud(s)"
+  }
+ ],
+ "points": [
+  {
+   "day": "2026-10-01",
+   "day_id": 20727,
+   "value_u": 6930000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    6930000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 6930000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "f20c946ffcc5a1b4b567926aa695716031c3c6648ed3b0a62b4ced9c8bf4a0e2",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-02",
+   "day_id": 20728,
+   "value_u": 7010000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7010000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7010000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "f118c1ff9069d9503d6c1f1fca48cb0af84631b7703c319dd41891613da110d1",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-03",
+   "day_id": 20729,
+   "value_u": 7060000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7060000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7060000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "c1674c4ecfb790e617be1f67a9135ff37b76e561576df50779753277b3ce6dc8",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-04",
+   "day_id": 20730,
+   "value_u": 7080000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7080000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7080000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "6f76a141d7964e88281109d49d79476a89c1c226937956adc6dc53f315d94d7d",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-05",
+   "day_id": 20731,
+   "value_u": 7110000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7110000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7110000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "d8939f393b9d1bd2e557d90ad4f93b0da4adfff095fef5a5ad126f64a19ac7af",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-06",
+   "day_id": 20732,
+   "value_u": 7160000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7160000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7160000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "79a1786f7b14ae3a28c191b39234b610c0dde1d05080c3adf0248c5f01769b86",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-07",
+   "day_id": 20733,
+   "value_u": 7240000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7240000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7240000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "2e92fe4e6187fe68aadb145d766ea61ff34a46e11be426bd2349534b7c1923f9",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-08",
+   "day_id": 20734,
+   "value_u": 7310000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7310000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7310000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "b3673f39a407d697ad15a2cd534e3f8108a6c476386fbec833634f2707748ce2",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-09",
+   "day_id": 20735,
+   "value_u": 7390000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7390000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7390000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "9da0d293db27e8260561a3d5f5f0275eecc0e7c8203fb9dc14744df30021d959",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-10",
+   "day_id": 20736,
+   "value_u": 7420000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7420000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7420000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "bdc655a019285af57b4efe63e4586e0e6a8c8ee8f2ffad95c33d5a0bfd3c15b3",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-11",
+   "day_id": 20737,
+   "value_u": 7530000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7530000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7530000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "9c3fb840f1ce42dbb77ce71df183a56475156480a0d78c0e82e662b04719d4e8",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-12",
+   "day_id": 20738,
+   "value_u": 7620000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7620000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7620000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "55b927aec726a04e07dec0739bf2e239b86ff99168d4b1f606f70698d08dcede",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-13",
+   "day_id": 20739,
+   "value_u": 7700000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7700000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7700000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "25c1bf8e2e01516461b6e45aa61dacc626cf012d7fe7a02221d395a90da2a351",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-14",
+   "day_id": 20740,
+   "value_u": 7760000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7760000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7760000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "b09447379e68ec6be3da84f37ac5317f0c03416c48f95314010d876556679b11",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-15",
+   "day_id": 20741,
+   "value_u": 7850000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7850000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7850000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "e42cc1d05f8c326e6483e95224ffa6d0ceadeb7e34f72ae392809644d92f7b3a",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-16",
+   "day_id": 20742,
+   "value_u": 7900000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7900000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7900000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "cc3249e72c9acbe564e58c4017c6bf97ff943238cba97f712e9ce9ac87bec154",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-17",
+   "day_id": 20743,
+   "value_u": 7970000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    7970000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 7970000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "ff6c77f4cab4493b78f40c4d7aa653d48c8d9f16686096a4f049c134da0467f7",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-18",
+   "day_id": 20744,
+   "value_u": 8020000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8020000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8020000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "60614f13e753d7db484869e8c77d5d78a56e878b6b25178a909e9b8f720d881a",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-19",
+   "day_id": 20745,
+   "value_u": 8060000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8060000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8060000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "a4d6d31e09939c99c099275df45dbf73240dd193b87c3c966509c0b4297f89da",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-20",
+   "day_id": 20746,
+   "value_u": 8100000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8100000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8100000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "354e6358e063cdd89f7431b6e1679d93703397d357ad050d0f1e44e988e2dcb3",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-21",
+   "day_id": 20747,
+   "value_u": 8170000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8170000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8170000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "b2f0cb49846ee56ac6f4cc8b066477a2040a74de1e8c2082651f1d8935a12cd8",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-22",
+   "day_id": 20748,
+   "value_u": 8250000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8250000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8250000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "b2d3c482653eb5967cd11fb2eb3121e4d7b6cca6b973270e427d4aadfd48d679",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-23",
+   "day_id": 20749,
+   "value_u": 8330000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8330000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8330000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "10c901ee5040b52ce2e51de8bc98a2cce1d83d25b927a5765d9b3198f1d2b5af",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-24",
+   "day_id": 20750,
+   "value_u": 8410000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8410000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8410000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "04d714246d995d8239150d0118088b0d0755a461f9b8c03bc311ad150d989aa6",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-25",
+   "day_id": 20751,
+   "value_u": 8440000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8440000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8440000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "97b6be891ccebb55b861f87068575b1f9fc8d34254b0360d0ab4dbb4449a15eb",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-26",
+   "day_id": 20752,
+   "value_u": 8490000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8490000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8490000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "32ef5585c6f46c58d421af95cf569b77aba0e6a2382526693d587fdbaacd4309",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-27",
+   "day_id": 20753,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8580000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8580000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "7fac591a9e1896cc5fcec72fac77300bbc01a09fa2967fd5a2ab6f3c3698ae82",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-28",
+   "day_id": 20754,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8660000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8660000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "5e5a38905883140b979b9dff2345ad611b2132d69b1783e69a3ce22c79b48c17",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-29",
+   "day_id": 20755,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8750000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8750000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "3f335d55f3c20314112bf71fc7814bf6e29b55a9d8c8a6d283d69f488d9f0676",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-30",
+   "day_id": 20756,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8840000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8840000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "6111e657ca0450f0e5d09479d14a3109be452ba8a0f51717ad0cbfe350fe2080",
+   "seeded": true
+  },
+  {
+   "day": "2026-10-31",
+   "day_id": 20757,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8870000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8870000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "c8958093c7685f8dbf9a94995683e05c15900b8ff9a14624b60f7a15922da67d",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-01",
+   "day_id": 20758,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8870000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8870000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "146a38b2603a925d73d31975577fd609d072bd677eb8a2900dab1c566ecdc6de",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-02",
+   "day_id": 20759,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8930000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8930000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "c23b115efb3cf92912134ac894befc37ab9095b103f2e30ede387368049806e7",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-03",
+   "day_id": 20760,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    8960000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 8960000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "6d56d08b1684c120994770b219b36bc8d8a597b48006322aaa81c79c705bbb3f",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-04",
+   "day_id": 20761,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9020000,
+    8500000,
+    6690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9020000,
+    "nebius": 8500000,
+    "lambda": 6690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "ae03ec6ab6b691783f035d3ca6c954dcc481a0d73840a2d754bc89046faf1704",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-05",
+   "day_id": 20762,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9050000,
+    8500000,
+    6980000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9050000,
+    "nebius": 8500000,
+    "lambda": 6980000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "fe0346de4be8ce375f2f7a1391dd9d443df5576d2fca56b5359e0f48d11c96ab",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-06",
+   "day_id": 20763,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9110000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9110000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "d7e8f368bcbe6345d85ee9673600c02793a831279b212873b21f0381b35d9344",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-07",
+   "day_id": 20764,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9140000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9140000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "3ba442a8babb27b975d3584601c5ef888d65a6500dfb058c3c883428a5f3416a",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-08",
+   "day_id": 20765,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9140000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9140000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "6c172ab5614154e5d286316728c0433eede207bcf808e05fc04982001f155ad5",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-09",
+   "day_id": 20766,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9140000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9140000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "4e3d43f1f05d1545c3cce5ae4367a9104a2a8ec3989f61be720ea892d00c4188",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-10",
+   "day_id": 20767,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9140000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9140000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "2aaa2ac2240c01def92a5e8b3effb9910cf4ecac23014f59db6a1101447c2d45",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-11",
+   "day_id": 20768,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9200000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9200000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "17ae56083d1f9f893a1fa0be1f3f12510547516410a585595599fbd5326d3a83",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-12",
+   "day_id": 20769,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9290000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9290000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "ba8fab58397319c5ed9d6ac2decd01c652ccc3d58ca945fb526166c5d47bf0b3",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-13",
+   "day_id": 20770,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9380000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9380000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "d6be3023536eff664ddb6298bf1c3861a969fa0c2ca0c2c8e4e5bf747d4428f8",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-14",
+   "day_id": 20771,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9480000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9480000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "37776164a8aa66c44d862babb00a36a5ba16ad55b92722f7322d88567e89cee0",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-15",
+   "day_id": 20772,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9510000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9510000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "fbdbd1282fa6c85fe5479824711c1fb30b419a14e6029d393e3bbf6f46ee187f",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-16",
+   "day_id": 20773,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9570000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9570000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "0a9831b6b3be8607adbc7f7401150be2ce68224c2298a180acd4f39a243a0b03",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-17",
+   "day_id": 20774,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9660000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9660000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "6ef5de078e72e5b0ac8755066beceb4812d2bf21a810821753c5dde7c2022be4",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-18",
+   "day_id": 20775,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9760000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9760000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "5fabb1a42deaa316587ea2d433dce7f4b841620ba6e11cceb5eeab025f14b4c4",
+   "seeded": true
+  },
+  {
+   "day": "2026-11-19",
+   "day_id": 20776,
+   "value_u": 8500000,
+   "status": "FULL",
+   "fresh": 5,
+   "held": 0,
+   "n": 5,
+   "values": [
+    9800000,
+    8500000,
+    7690000,
+    8600000,
+    6000000
+   ],
+   "held_mask": 0,
+   "clouds": {
+    "verda": 9800000,
+    "nebius": 8500000,
+    "lambda": 7690000,
+    "coreweave": 8600000,
+    "civo": null,
+    "hyperstack": 6000000
+   },
+   "carry": {
+    "verda": "FRESH",
+    "nebius": "FRESH",
+    "lambda": "FRESH",
+    "coreweave": "FRESH",
+    "civo": "OUT",
+    "hyperstack": "FRESH"
+   },
+   "evidence_hash": "0eb8363c7be42d4d9a82df3b9c5599bae3677ba4b1e863a24142ab9bcd7aa2a5",
+   "seeded": true
+  }
+ ]
+}
