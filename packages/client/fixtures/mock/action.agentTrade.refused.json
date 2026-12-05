@@ -1,0 +1,5 @@
+{
+  "ok": false,
+  "error": "TradesPerDayExceeded",
+  "message": "already 3 trades today"
+}

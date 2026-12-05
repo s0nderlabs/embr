@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "venue": "phoenix",
+  "avgPrice": "4628000",
+  "worstPrice": "4650000",
+  "bestPrice": "4610000",
+  "slippageBps": 86,
+  "feeUsd": "0",
+  "maxFillable": "266000000",
+  "cost": "462800000",
+  "maxLoss": "237800000",
+  "bestCase": "457200000",
+  "worstCase": "-237800000",
+  "dailyPayEstimate": "7548387",
+  "rentLamports": "4579680",
+  "networkFeeLamports": "15000"
+}

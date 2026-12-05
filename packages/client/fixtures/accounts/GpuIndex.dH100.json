@@ -1,0 +1,143 @@
+{
+  "gpuId": "dH100",
+  "label": "H100 demo",
+  "posters": [
+    "fpy768GvQszZakPurckHUkhxXSfZ2oBKwC2Q5ZVEzhn",
+    "11111111111111111111111111111111"
+  ],
+  "demo": true,
+  "daySecs": 600,
+  "epochTs": 1796626500,
+  "epochDay": 20788,
+  "graceSecs": 120,
+  "methodHash": "09f9e02bd951e14935663c4ec87b4b1d0bbbe4f275a87e2b4f7f662c10d6eb87",
+  "firstDay": 20788,
+  "firstValue": "4590000",
+  "hasFirst": true,
+  "nextDay": 20800,
+  "lastValue": "4590000",
+  "ring": [
+    {
+      "slot": 52,
+      "day": 20788,
+      "value": "4590000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796627120,
+      "evidenceHash": "af20b8bc285127bc35b29e0222e35cbe7ef1c0a156baa5517e4f5924a36f98e0"
+    },
+    {
+      "slot": 53,
+      "day": 20789,
+      "value": "4590000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796627720,
+      "evidenceHash": "db651c7b29461a01f4d1da6970c296f53ec2a43810580898036556e28894833a"
+    },
+    {
+      "slot": 54,
+      "day": 20790,
+      "value": "4570000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796628320,
+      "evidenceHash": "b45692e14b29c6bf09954b85363f25d2ab880005aa4460e0f6f439239c7f95ad"
+    },
+    {
+      "slot": 55,
+      "day": 20791,
+      "value": "4600000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796628920,
+      "evidenceHash": "fd38c2cf45afbe74fbd2a60469a68939c5cff0cc3bcfd029b67085ad25bcf1e2"
+    },
+    {
+      "slot": 56,
+      "day": 20792,
+      "value": "4600000",
+      "status": "FULL",
+      "flags": 0,
+      "n": 5,
+      "postedTs": 1796629520,
+      "evidenceHash": "d0aaba94e947299efdd7cd886cd0272e3f314bbbb00d6d06ce972516eeb554a3"
+    },
+    {
+      "slot": 57,
+      "day": 20793,
+      "value": "4610000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796630120,
+      "evidenceHash": "36ac47587ef88f9e46688de1ff21da27e1ed0caaca89fcc65964eeadee171fac"
+    },
+    {
+      "slot": 58,
+      "day": 20794,
+      "value": "4600000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796630720,
+      "evidenceHash": "b7608315941cf3a81768717307d1025f33c25dec7afe45ec9b29de7e201de3b1"
+    },
+    {
+      "slot": 59,
+      "day": 20795,
+      "value": "4580000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796631320,
+      "evidenceHash": "bd99dddcafc6cbde2d82899a38a99dccafcee6c8621265ab4c91e9a738c01b0f"
+    },
+    {
+      "slot": 60,
+      "day": 20796,
+      "value": "4570000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796631920,
+      "evidenceHash": "2bc8fd56ccdab121c359f15215a03d4350ca3f1ca38db0e0335b0a970796f54a"
+    },
+    {
+      "slot": 61,
+      "day": 20797,
+      "value": "4560000",
+      "status": "FULL",
+      "flags": 0,
+      "n": 5,
+      "postedTs": 1796632520,
+      "evidenceHash": "3ced471f821a9bf47525855c196d4380940f023140ec0670b2e26a21bb631bfe"
+    },
+    {
+      "slot": 62,
+      "day": 20798,
+      "value": "4570000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796633120,
+      "evidenceHash": "f64cdbf8fb4e8efa25a352a3071988198c9442795263215a793a63480284162a"
+    },
+    {
+      "slot": 63,
+      "day": 20799,
+      "value": "4590000",
+      "status": "FULL",
+      "flags": 2,
+      "n": 5,
+      "postedTs": 1796633720,
+      "evidenceHash": "13f088ba4be5028290204730c00b9119053fa1bb15f9ff8e836d1f77322988aa"
+    }
+  ],
+  "ringNote": "only used slots shown; the account holds 64",
+  "bump": 254
+}

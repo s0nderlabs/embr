@@ -1,0 +1,233 @@
+{
+  "gpu": "H100",
+  "points": [
+    {
+      "day": 20763,
+      "date": "2026-11-06",
+      "value": "4700000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20764,
+      "date": "2026-11-07",
+      "value": "4680000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20765,
+      "date": "2026-11-08",
+      "value": "4710000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20766,
+      "date": "2026-11-09",
+      "value": "4700000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20767,
+      "date": "2026-11-10",
+      "value": "4690000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20768,
+      "date": "2026-11-11",
+      "value": "4710000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20769,
+      "date": "2026-11-12",
+      "value": "4690000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20770,
+      "date": "2026-11-13",
+      "value": "4670000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20771,
+      "date": "2026-11-14",
+      "value": "4710000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20772,
+      "date": "2026-11-15",
+      "value": "4700000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20773,
+      "date": "2026-11-16",
+      "value": "4660000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20774,
+      "date": "2026-11-17",
+      "value": "4630000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20775,
+      "date": "2026-11-18",
+      "value": "4590000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20776,
+      "date": "2026-11-19",
+      "value": "4560000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20777,
+      "date": "2026-11-20",
+      "value": "4550000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20778,
+      "date": "2026-11-21",
+      "value": "4570000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20779,
+      "date": "2026-11-22",
+      "value": "4530000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20780,
+      "date": "2026-11-23",
+      "value": "4500000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20781,
+      "date": "2026-11-24",
+      "value": "4540000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20782,
+      "date": "2026-11-25",
+      "value": "4570000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20783,
+      "date": "2026-11-26",
+      "value": "4530000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20784,
+      "date": "2026-11-27",
+      "value": "4500000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20785,
+      "date": "2026-11-28",
+      "value": "4470000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20786,
+      "date": "2026-11-29",
+      "value": "4500000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20787,
+      "date": "2026-11-30",
+      "value": "4510000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20788,
+      "date": "2026-12-01",
+      "value": "4480000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20789,
+      "date": "2026-12-02",
+      "value": "4520000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20790,
+      "date": "2026-12-03",
+      "value": "4520000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20791,
+      "date": "2026-12-04",
+      "value": "4530000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20792,
+      "date": "2026-12-05",
+      "value": "4560000",
+      "status": "full",
+      "seeded": true
+    },
+    {
+      "day": 20793,
+      "date": "2026-12-06",
+      "value": "4590000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "4v4gjxs4G1dHPAB3hYBF7Pspj3cLAPJpk3jF6fCsUc36ppoFRx7EVykXikQLsxayKaWshyAyG5KCPUWWmxZW9otT",
+      "clouds": {
+        "verda": "2290000",
+        "nebius": "4500000",
+        "lambda": "3990000",
+        "coreweave": "6160000",
+        "civo": "4680000",
+        "hyperstack": "4590000"
+      }
+    }
+  ],
+  "gaps": []
+}

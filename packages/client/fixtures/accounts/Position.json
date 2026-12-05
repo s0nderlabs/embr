@@ -1,0 +1,15 @@
+{
+  "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+  "owner": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+  "payee": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+  "rentPayer": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+  "id": "1",
+  "nonce": "1700007",
+  "side": 0,
+  "daily": true,
+  "closed": false,
+  "openedK": 3,
+  "q": "100000000",
+  "paid": "315419354",
+  "bump": 251
+}

@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "escrowUsd": "225000000",
+  "refundOnExecute": "0",
+  "refundOnExpiry": "225000000",
+  "expiryTs": 1798448400,
+  "rentLamports": "4356960",
+  "networkFeeLamports": "15000"
+}

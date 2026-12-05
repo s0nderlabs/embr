@@ -1,0 +1,210 @@
+{
+  "gpu": "dH100",
+  "points": [
+    {
+      "day": 20788,
+      "date": "2026-12-01",
+      "value": "4590000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "3Ng244o54iLQYT7vjDUjP4YfAfWBEqMZLgzyPQBoUxksEYnSXCeKL7i5QuKEaiKjtwEyLf5MFHKcSYwWEjdxmyfU",
+      "clouds": {
+        "verda": "2290000",
+        "nebius": "4500000",
+        "lambda": "3990000",
+        "coreweave": "6160000",
+        "civo": "4680000",
+        "hyperstack": "4590000"
+      }
+    },
+    {
+      "day": 20789,
+      "date": "2026-12-02",
+      "value": "4590000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "fPpxiQe9jBjLshqJ31MDBNUdjv3j7KQhsfwoL3qwYEc11MYhUMRKXaajDfUc7WPNcuMdFXt59VscpWMYKUKcKWZ",
+      "clouds": {
+        "verda": "2290000",
+        "nebius": "4500000",
+        "lambda": "3990000",
+        "coreweave": "6160000",
+        "civo": "4680000",
+        "hyperstack": "4590000"
+      }
+    },
+    {
+      "day": 20790,
+      "date": "2026-12-03",
+      "value": "4570000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "kCKxJbDiDtG82vGbASiWqbawh4CCVqLsmAytcTPos6Ea4t5Lsp2ZAPDDThQRcKdrbtFsRadbk5JrAPbEcFc2TRt",
+      "clouds": {
+        "verda": "2270000",
+        "nebius": "4480000",
+        "lambda": "3970000",
+        "coreweave": "6140000",
+        "civo": "4660000",
+        "hyperstack": "4570000"
+      }
+    },
+    {
+      "day": 20791,
+      "date": "2026-12-04",
+      "value": "4600000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "661VhmLT7daXdGzogQeTiAkTuuqiwr781UAGzuFqTWFkDKWFaf8HKPH7Yk9YVthKbYgPTK32tZfuVi6axZNiKf4V",
+      "clouds": {
+        "verda": "2300000",
+        "nebius": "4510000",
+        "lambda": "4000000",
+        "coreweave": "6170000",
+        "civo": "4690000",
+        "hyperstack": "4600000"
+      }
+    },
+    {
+      "day": 20792,
+      "date": "2026-12-05",
+      "value": "4600000",
+      "status": "full",
+      "seeded": false,
+      "writer": "standby",
+      "signature": "2a6Vk1vSikCm7RJiaFuzJZ7vuspQsKVu4TinCRSG1VhNtYSdDUXotJxmsqRNXRBHrjHCP261DyotV1NgLoiHzYLT",
+      "clouds": {
+        "verda": "2300000",
+        "nebius": "4510000",
+        "lambda": "4000000",
+        "coreweave": "6170000",
+        "civo": "4690000",
+        "hyperstack": "4600000"
+      }
+    },
+    {
+      "day": 20793,
+      "date": "2026-12-06",
+      "value": "4610000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "4qhEb1KjPo5YhcsddYgYFQRxWu1RUdZETGLhtQyey88ZRUdNFQ3ycRk8acvZCWGGLfaAGotYKAvrE4BUAwUyTGXd",
+      "clouds": {
+        "verda": "2310000",
+        "nebius": "4520000",
+        "lambda": "4010000",
+        "coreweave": "6180000",
+        "civo": "4700000",
+        "hyperstack": "4610000"
+      }
+    },
+    {
+      "day": 20794,
+      "date": "2026-12-07",
+      "value": "4600000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "9V7HEqHknC59bQxuzqqNikheNd9vA2m3uF88z7Ty3hrP6oUzAbcyxg2XPCwzGgjW61TnYcLDcxe8STv6QgBis5Z",
+      "clouds": {
+        "verda": "2300000",
+        "nebius": "4510000",
+        "lambda": "4000000",
+        "coreweave": "6170000",
+        "civo": "4690000",
+        "hyperstack": "4600000"
+      }
+    },
+    {
+      "day": 20795,
+      "date": "2026-12-08",
+      "value": "4580000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "3T9nQMANX7K9T5BpRS6o5GvfbxhBvTS3F2Q2t3noFFMEfs8TC9oAf6DDTtMDSjtZBNYkcuKNSnCRzXWEq31ufUcw",
+      "clouds": {
+        "verda": "2280000",
+        "nebius": "4490000",
+        "lambda": "3980000",
+        "coreweave": "6150000",
+        "civo": "4670000",
+        "hyperstack": "4580000"
+      }
+    },
+    {
+      "day": 20796,
+      "date": "2026-12-09",
+      "value": "4570000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "mxysqAWUYE5hpcYB9h67DM8kd2b75XfxNBdpjFkRxpG9mH5FH48dSAtUNMw26sST33CG6aRUkAbcDfArDzZzkwz",
+      "clouds": {
+        "verda": "2270000",
+        "nebius": "4480000",
+        "lambda": "3970000",
+        "coreweave": "6140000",
+        "civo": "4660000",
+        "hyperstack": "4570000"
+      }
+    },
+    {
+      "day": 20797,
+      "date": "2026-12-10",
+      "value": "4560000",
+      "status": "full",
+      "seeded": false,
+      "writer": "standby",
+      "signature": "zFLDQ9yd7sN2CrQX8bZuPTxvr7kpGv7m4Bf83VjshA1TuhKd5iQCqff8q8gvMgoQnRa5RsyWbdEJ4ZWt5AMgdMN",
+      "clouds": {
+        "verda": "2260000",
+        "nebius": "4470000",
+        "lambda": "3960000",
+        "coreweave": "6130000",
+        "civo": "4650000",
+        "hyperstack": "4560000"
+      }
+    },
+    {
+      "day": 20798,
+      "date": "2026-12-11",
+      "value": "4570000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "5tR2afBdf8A1Yb476Cbi3SfZAzqs59WnmXKpXWzb3htetPVR2Lhug72e9V1yKudVt3nxjucjuSg8uoXnwVABi2Vn",
+      "clouds": {
+        "verda": "2270000",
+        "nebius": "4480000",
+        "lambda": "3970000",
+        "coreweave": "6140000",
+        "civo": "4660000",
+        "hyperstack": "4570000"
+      }
+    },
+    {
+      "day": 20799,
+      "date": "2026-12-12",
+      "value": "4590000",
+      "status": "full",
+      "seeded": false,
+      "writer": "cre",
+      "signature": "3kGiXJiLE9mcGMaXsHe1Ru2upUjPoByQfTwsPPioELL82fkmhEBMb7eJ74gqx4GV1ZxQRyMNxB3ZMBHgU2CqTj1K",
+      "clouds": {
+        "verda": "2290000",
+        "nebius": "4500000",
+        "lambda": "3990000",
+        "coreweave": "6160000",
+        "civo": "4680000",
+        "hyperstack": "4590000"
+      }
+    }
+  ],
+  "gaps": []
+}

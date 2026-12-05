@@ -1,0 +1,154 @@
+{
+  "clientVersion": "0.1.0",
+  "contractVersion": 1,
+  "cluster": "devnet",
+  "programId": "embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj",
+  "phoenixProgramId": "PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY",
+  "usdMint": "7347qnneTdLUKWatX8sr8MaLP3CniXgHFpEk9tibffno",
+  "rpcHttp": "https://api.devnet.solana.com",
+  "rpcWs": "wss://api.devnet.solana.com",
+  "rpcFallbackHttp": "https://api.devnet.solana.com",
+  "rpcFallbackWs": "wss://api.devnet.solana.com",
+  "privyAppId": "cmxacvilz01j60hjmqavbv4cx",
+  "turnstileSiteKey": null,
+  "evidenceBase": "https://files.embr.s0nderlabs.com/evidence",
+  "mcpUrl": "https://api.embr.s0nderlabs.com/mcp",
+  "faucet": {
+    "tusd": "1000000000",
+    "sol": "50000000",
+    "cooldownSecs": 3600
+  },
+  "tokens": [
+    {
+      "mint": "7347qnneTdLUKWatX8sr8MaLP3CniXgHFpEk9tibffno",
+      "name": "embr test dollar",
+      "symbol": "tUSD",
+      "side": "usd",
+      "series": null,
+      "gpu": null,
+      "demo": false
+    },
+    {
+      "mint": "4AggcagNCBLGG1uuNaf85U89APuUD3KMXUL9ok4WfYg6",
+      "name": "embr dH100 December 2026 Long",
+      "symbol": "dH100DEC26L",
+      "side": "long",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "gpu": "dH100",
+      "demo": true
+    },
+    {
+      "mint": "99vk5CbuFjrryUqDvA8fu3uHbHRpWehGRC61qXNS65D",
+      "name": "embr dH100 December 2026 Short",
+      "symbol": "dH100DEC26S",
+      "side": "short",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "gpu": "dH100",
+      "demo": true
+    },
+    {
+      "mint": "9ibRgPtSWzruuT3JUYd6bMToAqk4Ra4Uz5KcXDAVNBoh",
+      "name": "embr H100 January 2027 Long",
+      "symbol": "H100JAN27L",
+      "side": "long",
+      "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+      "gpu": "H100",
+      "demo": false
+    },
+    {
+      "mint": "3RNo8qM3ZGZvHwqpC5kfG1Sf3VRgy32qSVnR8p3gpHfo",
+      "name": "embr H100 January 2027 Short",
+      "symbol": "H100JAN27S",
+      "side": "short",
+      "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+      "gpu": "H100",
+      "demo": false
+    },
+    {
+      "mint": "D6SFNyCgi61xmuWWRaVpHG6ud8r56v4e3ePe1eyA2VKa",
+      "name": "embr H200 January 2027 Long",
+      "symbol": "H200JAN27L",
+      "side": "long",
+      "series": "69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+      "gpu": "H200",
+      "demo": false
+    },
+    {
+      "mint": "3vpxv97a5rhcq7DvZdMPsCNPWhNhmHTNXreBgeuGaPeu",
+      "name": "embr H200 January 2027 Short",
+      "symbol": "H200JAN27S",
+      "side": "short",
+      "series": "69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+      "gpu": "H200",
+      "demo": false
+    },
+    {
+      "mint": "P1jMFsY5zKKieYEwSCPhwFxqEsQ6z8haUTjtWwEz81H",
+      "name": "embr B200 January 2027 Long",
+      "symbol": "B200JAN27L",
+      "side": "long",
+      "series": "CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+      "gpu": "B200",
+      "demo": false
+    },
+    {
+      "mint": "2TacExCGCx1TPP7u1j7ZjV8BuCED6fiDzb5tg7TeXVAZ",
+      "name": "embr B200 January 2027 Short",
+      "symbol": "B200JAN27S",
+      "side": "short",
+      "series": "CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+      "gpu": "B200",
+      "demo": false
+    }
+  ],
+  "explorer": {
+    "tx": "https://explorer.solana.com/tx/{signature}?cluster=devnet",
+    "address": "https://explorer.solana.com/address/{address}?cluster=devnet",
+    "market": "https://explorer.solana.com/address/{address}?cluster=devnet"
+  },
+  "gpus": [
+    {
+      "id": "H100",
+      "realId": "H100",
+      "label": "H100",
+      "demo": false,
+      "daySecs": 86400,
+      "nextFixTs": 1796689800
+    },
+    {
+      "id": "H200",
+      "realId": "H200",
+      "label": "H200",
+      "demo": false,
+      "daySecs": 86400,
+      "nextFixTs": 1796689800
+    },
+    {
+      "id": "B200",
+      "realId": "B200",
+      "label": "B200",
+      "demo": false,
+      "daySecs": 86400,
+      "nextFixTs": 1796689800
+    },
+    {
+      "id": "dH100",
+      "realId": "H100",
+      "label": "H100 demo",
+      "demo": true,
+      "daySecs": 600,
+      "nextFixTs": 1796634300
+    }
+  ],
+  "defaultGpu": "H100",
+  "demoId": "dH100",
+  "cre": {
+    "badge": "Chainlink CRE",
+    "line": "Posted by embr's Chainlink CRE workflow.",
+    "tooltip": "A Chainlink CRE workflow reads each cloud's posted price, computes the median and writes it on-chain. For this hackathon it runs with the CRE CLI (simulate and broadcast to devnet), not a live Chainlink network. Anyone can recompute it from the evidence file.",
+    "standby": "Posted by embr's standby keeper (the CRE run was missed)."
+  },
+  "nextFixTs": 1796689800,
+  "now": 1796634000,
+  "mock": true
+}

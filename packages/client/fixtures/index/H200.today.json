@@ -1,0 +1,72 @@
+{
+  "gpu": "H200",
+  "day": 20793,
+  "date": "2026-12-06",
+  "value": "5400000",
+  "prevValue": "5370000",
+  "status": "full",
+  "n": 5,
+  "fresh": 5,
+  "late": false,
+  "writer": "cre",
+  "postedTs": 1796603442,
+  "signature": "2Lhr42LkCvN2VCMr54N5Bj2wjeKL3A6cJwvxQJdF5tQ2nZyH2qxYB5XmRHG1cS8rDNLp5BCsbXthnetdf6SQX1PQ",
+  "evidenceUrl": "https://files.embr.s0nderlabs.com/evidence/2026-12-06/H200.json",
+  "evidenceHash": "f5348338f58041dbf918a9a0d104729a753521b604c5e1c9a169a5663936d222",
+  "methodHash": "7bd19aedeba9aa50ebda04c1ad61ed8966d488bc8e9336567bfe14e2935a9f90",
+  "clouds": [
+    {
+      "cloud": "verda",
+      "label": "Verda",
+      "price": "2990000",
+      "state": "beside",
+      "reads": 12,
+      "url": "https://verda.com/pricing"
+    },
+    {
+      "cloud": "nebius",
+      "label": "Nebius",
+      "price": "5200000",
+      "state": "ok",
+      "reads": 12,
+      "url": "https://nebius.com/prices"
+    },
+    {
+      "cloud": "lambda",
+      "label": "Lambda",
+      "price": "4850000",
+      "state": "ok",
+      "reads": 12,
+      "url": "https://lambda.ai/pricing"
+    },
+    {
+      "cloud": "coreweave",
+      "label": "CoreWeave",
+      "price": "7100000",
+      "state": "ok",
+      "reads": 12,
+      "url": "https://www.coreweave.com/pricing"
+    },
+    {
+      "cloud": "civo",
+      "label": "Civo",
+      "price": "6300000",
+      "state": "ok",
+      "reads": 12,
+      "url": "https://www.civo.com/pricing"
+    },
+    {
+      "cloud": "hyperstack",
+      "label": "Hyperstack",
+      "price": "5400000",
+      "state": "ok",
+      "reads": 12,
+      "url": "https://www.hyperstack.cloud/gpu-pricing"
+    }
+  ],
+  "live": {
+    "provisional": "5410000",
+    "readsSoFar": 4
+  },
+  "nextFixTs": 1796689800
+}

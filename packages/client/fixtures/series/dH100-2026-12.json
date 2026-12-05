@@ -1,0 +1,166 @@
+{
+  "address": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+  "gpu": "dH100",
+  "realGpu": "H100",
+  "demo": true,
+  "month": 24323,
+  "monthLabel": "December 2026",
+  "label": "dH100 December 2026",
+  "startDay": 20788,
+  "startTs": 1796626500,
+  "daySecs": 600,
+  "n": 31,
+  "k": 12,
+  "floor": "2250000",
+  "cap": "9200000",
+  "x0": "4590000",
+  "bandGrade": "seeded",
+  "s": "55030000",
+  "lastX": "4590000",
+  "longMint": "4AggcagNCBLGG1uuNaf85U89APuUD3KMXUL9ok4WfYg6",
+  "shortMint": "99vk5CbuFjrryUqDvA8fu3uHbHRpWehGRC61qXNS65D",
+  "vault": "MpriANzWQAEJSj2goWkH6BJdLqhbHxHo8Rh9nwHEuu8",
+  "markets": {
+    "long": "8W1aypxxLnEYjaEekpJLqj7XxxerozFh8gvzEjvuBHVf",
+    "short": "4JLraAyRFWao5NGsdooMZ2uCqnkisYAuegQow42qiqd9"
+  },
+  "status": "active",
+  "fair": "4588387",
+  "cone": {
+    "low": "3154193",
+    "high": "7413870"
+  },
+  "quote": {
+    "bid": "4570000",
+    "ask": "4610000",
+    "longPrice": "4610000",
+    "shortPrice": "4630000",
+    "shortBid": "4590000",
+    "shortAsk": "4630000",
+    "validUntil": 1796634120,
+    "fresh": true
+  },
+  "nextFixTs": 1796634300,
+  "fixes": [
+    {
+      "k": 1,
+      "day": 20788,
+      "date": "2026-12-01",
+      "x": "4590000",
+      "c": "4590000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    },
+    {
+      "k": 2,
+      "day": 20789,
+      "date": "2026-12-02",
+      "x": "4590000",
+      "c": "4590000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    },
+    {
+      "k": 3,
+      "day": 20790,
+      "date": "2026-12-03",
+      "x": "4570000",
+      "c": "4570000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    },
+    {
+      "k": 4,
+      "day": 20791,
+      "date": "2026-12-04",
+      "x": "4600000",
+      "c": "4600000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    },
+    {
+      "k": 5,
+      "day": 20792,
+      "date": "2026-12-05",
+      "x": "4600000",
+      "c": "4600000",
+      "forced": false,
+      "status": "full",
+      "writer": "standby"
+    },
+    {
+      "k": 6,
+      "day": 20793,
+      "date": "2026-12-06",
+      "x": "4610000",
+      "c": "4610000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    },
+    {
+      "k": 7,
+      "day": 20794,
+      "date": "2026-12-07",
+      "x": "4600000",
+      "c": "4600000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    },
+    {
+      "k": 8,
+      "day": 20795,
+      "date": "2026-12-08",
+      "x": "4580000",
+      "c": "4580000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    },
+    {
+      "k": 9,
+      "day": 20796,
+      "date": "2026-12-09",
+      "x": "4570000",
+      "c": "4570000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    },
+    {
+      "k": 10,
+      "day": 20797,
+      "date": "2026-12-10",
+      "x": "4560000",
+      "c": "4560000",
+      "forced": false,
+      "status": "full",
+      "writer": "standby"
+    },
+    {
+      "k": 11,
+      "day": 20798,
+      "date": "2026-12-11",
+      "x": "4570000",
+      "c": "4570000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    },
+    {
+      "k": 12,
+      "day": 20799,
+      "date": "2026-12-12",
+      "x": "4590000",
+      "c": "4590000",
+      "forced": false,
+      "status": "full",
+      "writer": "cre"
+    }
+  ]
+}

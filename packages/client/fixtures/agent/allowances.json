@@ -1,0 +1,22 @@
+[
+  {
+    "address": "26AXVu8z47BybdV7uxfMaAaXD3ZxMCfVN33ajVTRC3do",
+    "owner": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+    "agent": "HoUPo3TTtQ3xdNpFktUYyco8Ra1Sppd7y9new8j2GBLR",
+    "agentLabel": "Claude (MCP)",
+    "budget": "500000000",
+    "spent": "92100000",
+    "escrow": "407900000",
+    "capPerTrade": "100000000",
+    "tradesPerDay": 3,
+    "tradesToday": 1,
+    "dayStartTs": 1796601600,
+    "endTs": 1797238800,
+    "revoked": false,
+    "createdTs": 1796547600,
+    "state": "active",
+    "pendingApprovals": [
+      "8npFDLb9WX3KuuqBCpwtNg63JAj3V14kJhtSVtbQzq3N"
+    ]
+  }
+]

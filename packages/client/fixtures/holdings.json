@@ -1,0 +1,41 @@
+{
+  "owner": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+  "tusd": "2450000000",
+  "solLamports": "980000000",
+  "series": [
+    {
+      "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+      "gpu": "H100",
+      "month": 24324,
+      "longBalance": "20000000",
+      "shortBalance": "0",
+      "longValue": "91400000",
+      "shortValue": "0"
+    },
+    {
+      "series": "CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+      "gpu": "B200",
+      "month": 24324,
+      "longBalance": "0",
+      "shortBalance": "5000000",
+      "longValue": "0",
+      "shortValue": "38400000"
+    },
+    {
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "gpu": "dH100",
+      "month": 24323,
+      "longBalance": "10000000",
+      "shortBalance": "0",
+      "longValue": "45700000",
+      "shortValue": "0"
+    }
+  ],
+  "forecasts": [
+    {
+      "id": "f-h100-jan31-5",
+      "side": "yes",
+      "shares": "50000000"
+    }
+  ]
+}

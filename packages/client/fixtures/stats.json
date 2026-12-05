@@ -1,0 +1,10 @@
+{
+  "wallets": 41,
+  "positions": 60,
+  "paidOutTotal": "19308033869",
+  "fixesPosted": 15,
+  "intentsExecuted": 10,
+  "agentTrades": 7,
+  "excludesOurAddresses": true,
+  "asOf": 1796634000
+}

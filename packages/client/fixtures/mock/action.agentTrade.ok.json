@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "signature": "4ABDfdERvqBKb2QrDAQEf7HUJirwjDnjit3cKMBrgS7qAsNyYUoHxb3oGMj9aTrCgJaaZWzykPbmPDjqn5wTmZRo",
+  "events": [
+    "agent_trade",
+    "position_opened",
+    "book_updated"
+  ],
+  "created": "Gbene3FY9oFCPQ8qZWszdsrXHts3PQ3e5QtbcpMfjyfD"
+}

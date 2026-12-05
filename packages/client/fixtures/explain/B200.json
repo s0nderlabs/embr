@@ -1,0 +1,56 @@
+{
+  "gpu": "B200",
+  "day": 20793,
+  "date": "2026-12-06",
+  "today": "7700000",
+  "clouds": [
+    {
+      "cloud": "verda",
+      "label": "Verda",
+      "price": "3990000",
+      "url": "https://verda.com/pricing",
+      "fetchedAt": 1796601042,
+      "state": "beside",
+      "inMedian": false
+    },
+    {
+      "cloud": "nebius",
+      "label": "Nebius",
+      "price": "7400000",
+      "url": "https://nebius.com/prices",
+      "fetchedAt": 1796601042,
+      "state": "ok",
+      "inMedian": true
+    },
+    {
+      "cloud": "lambda",
+      "label": "Lambda",
+      "price": "6250000",
+      "url": "https://lambda.ai/pricing",
+      "fetchedAt": 1796601042,
+      "state": "ok",
+      "inMedian": true
+    },
+    {
+      "cloud": "coreweave",
+      "label": "CoreWeave",
+      "price": "9100000",
+      "url": "https://www.coreweave.com/pricing",
+      "fetchedAt": 1796601042,
+      "state": "ok",
+      "inMedian": true
+    },
+    {
+      "cloud": "hyperstack",
+      "label": "Hyperstack",
+      "price": "8000000",
+      "url": "https://www.hyperstack.cloud/gpu-pricing",
+      "fetchedAt": 1796601042,
+      "state": "ok",
+      "inMedian": true
+    }
+  ],
+  "median": "7700000",
+  "n": 4,
+  "note": "Middle of 4 cloud prices, rounded to the cent. Verda is shown beside the index because its price moves during the day. Mock data: cloud prices are illustrative."
+}

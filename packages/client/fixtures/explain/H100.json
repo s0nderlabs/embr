@@ -1,0 +1,65 @@
+{
+  "gpu": "H100",
+  "day": 20793,
+  "date": "2026-12-06",
+  "today": "4590000",
+  "clouds": [
+    {
+      "cloud": "verda",
+      "label": "Verda",
+      "price": "2290000",
+      "url": "https://verda.com/pricing",
+      "fetchedAt": 1796601042,
+      "state": "beside",
+      "inMedian": false
+    },
+    {
+      "cloud": "nebius",
+      "label": "Nebius",
+      "price": "4500000",
+      "url": "https://nebius.com/prices",
+      "fetchedAt": 1796601042,
+      "state": "ok",
+      "inMedian": true
+    },
+    {
+      "cloud": "lambda",
+      "label": "Lambda",
+      "price": "3990000",
+      "url": "https://lambda.ai/pricing",
+      "fetchedAt": 1796601042,
+      "state": "ok",
+      "inMedian": true
+    },
+    {
+      "cloud": "coreweave",
+      "label": "CoreWeave",
+      "price": "6160000",
+      "url": "https://www.coreweave.com/pricing",
+      "fetchedAt": 1796601042,
+      "state": "ok",
+      "inMedian": true
+    },
+    {
+      "cloud": "civo",
+      "label": "Civo",
+      "price": "4680000",
+      "url": "https://www.civo.com/pricing",
+      "fetchedAt": 1796601042,
+      "state": "ok",
+      "inMedian": true
+    },
+    {
+      "cloud": "hyperstack",
+      "label": "Hyperstack",
+      "price": "4590000",
+      "url": "https://www.hyperstack.cloud/gpu-pricing",
+      "fetchedAt": 1796601042,
+      "state": "ok",
+      "inMedian": true
+    }
+  ],
+  "median": "4590000",
+  "n": 5,
+  "note": "Middle of 5 cloud prices, rounded to the cent. Verda is shown beside the index because its price moves during the day. Mock data: cloud prices are illustrative."
+}

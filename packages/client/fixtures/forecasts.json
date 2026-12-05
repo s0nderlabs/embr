@@ -1,0 +1,62 @@
+[
+  {
+    "id": "f-h100-jan31-5",
+    "gpu": "H100",
+    "question": "Will H100 be above $5.00 on Jan 31?",
+    "strike": "5000000",
+    "compare": "above",
+    "resolveDay": 20849,
+    "closeTs": 1801353600,
+    "yesPrice": "180000",
+    "noPrice": "820000",
+    "liquidityUsd": "2500000000",
+    "state": "open",
+    "outcome": null,
+    "settleSignature": null
+  },
+  {
+    "id": "f-b200-dec31-8",
+    "gpu": "B200",
+    "question": "Will B200 be below $8.00 on Dec 31?",
+    "strike": "8000000",
+    "compare": "below",
+    "resolveDay": 20818,
+    "closeTs": 1798675200,
+    "yesPrice": "640000",
+    "noPrice": "360000",
+    "liquidityUsd": "1200000000",
+    "state": "open",
+    "outcome": null,
+    "settleSignature": null
+  },
+  {
+    "id": "f-dh100-dec20-460",
+    "gpu": "dH100",
+    "question": "Demo: will H100 be above $4.60 on Dec 20 (demo clock)?",
+    "strike": "4600000",
+    "compare": "above",
+    "resolveDay": 20807,
+    "closeTs": 1796637900,
+    "yesPrice": "520000",
+    "noPrice": "480000",
+    "liquidityUsd": "800000000",
+    "state": "open",
+    "outcome": null,
+    "settleSignature": null
+  },
+  {
+    "id": "f-h100-first-450",
+    "gpu": "H100",
+    "question": "Will H100 be above $4.50 on Dec 6?",
+    "strike": "4500000",
+    "compare": "above",
+    "resolveDay": 20793,
+    "closeTs": 1796515200,
+    "yesPrice": "1000000",
+    "noPrice": "0",
+    "liquidityUsd": "900000000",
+    "state": "settled",
+    "outcome": "yes",
+    "settleSignature": "4x7aPQTFE3vW33NA84T7q4uzuSfo3iJ7Ns3wkFDyeC7qRK3cCUT65X27k83AWoFLRvt1Z6WK5h3Tdku8V1NhGxwE"
+  }
+]

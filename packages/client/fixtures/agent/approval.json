@@ -1,0 +1,31 @@
+{
+  "id": "8npFDLb9WX3KuuqBCpwtNg63JAj3V14kJhtSVtbQzq3N",
+  "owner": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+  "agent": "HoUPo3TTtQ3xdNpFktUYyco8Ra1Sppd7y9new8j2GBLR",
+  "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+  "gpu": "H100",
+  "side": "long",
+  "q": "60000000",
+  "maxPrice": "4700000",
+  "daily": true,
+  "reason": "This trade costs about $277, above your $100.00 cap per trade.",
+  "expiresTs": 1796634900,
+  "state": "pending",
+  "preview": {
+    "ok": true,
+    "venue": "phoenix",
+    "avgPrice": "4619166",
+    "worstPrice": "4630000",
+    "bestPrice": "4610000",
+    "slippageBps": 43,
+    "feeUsd": "0",
+    "maxFillable": "266000000",
+    "cost": "277150000",
+    "maxLoss": "142150000",
+    "bestCase": "274850000",
+    "worstCase": "-142150000",
+    "dailyPayEstimate": "4529032",
+    "rentLamports": "4579680",
+    "networkFeeLamports": "15000"
+  }
+}

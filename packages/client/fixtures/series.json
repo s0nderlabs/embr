@@ -1,0 +1,178 @@
+[
+  {
+    "address": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+    "gpu": "H100",
+    "realGpu": "H100",
+    "demo": false,
+    "month": 24324,
+    "monthLabel": "January 2027",
+    "label": "H100 January 2027",
+    "startDay": 20819,
+    "startTs": 1798761600,
+    "daySecs": 86400,
+    "n": 31,
+    "k": 0,
+    "floor": "2250000",
+    "cap": "9200000",
+    "x0": "4590000",
+    "bandGrade": "seeded",
+    "s": "0",
+    "lastX": null,
+    "longMint": "9ibRgPtSWzruuT3JUYd6bMToAqk4Ra4Uz5KcXDAVNBoh",
+    "shortMint": "3RNo8qM3ZGZvHwqpC5kfG1Sf3VRgy32qSVnR8p3gpHfo",
+    "vault": "4dUKgvZTQg5MXUhPdeoa1YnVNh4eFjdm4KiKG3gfEVKL",
+    "markets": {
+      "long": "JWDL5t4qfhWr1Gu2GQ6RbFfUVtfHbxNLEGQf2ZjbL9r",
+      "short": "FCmfuNKWnEJ1hbb77yjCeENz9A4sbMznV7r3cBFjZ4LK"
+    },
+    "status": "upcoming",
+    "fair": "4590000",
+    "cone": {
+      "low": "2250000",
+      "high": "9200000"
+    },
+    "quote": {
+      "bid": "4570000",
+      "ask": "4610000",
+      "longPrice": "4610000",
+      "shortPrice": "4630000",
+      "shortBid": "4590000",
+      "shortAsk": "4630000",
+      "validUntil": 1796634600,
+      "fresh": true
+    },
+    "nextFixTs": 1796689800
+  },
+  {
+    "address": "69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+    "gpu": "H200",
+    "realGpu": "H200",
+    "demo": false,
+    "month": 24324,
+    "monthLabel": "January 2027",
+    "label": "H200 January 2027",
+    "startDay": 20819,
+    "startTs": 1798761600,
+    "daySecs": 86400,
+    "n": 31,
+    "k": 0,
+    "floor": "2700000",
+    "cap": "10800000",
+    "x0": "5400000",
+    "bandGrade": "seeded",
+    "s": "0",
+    "lastX": null,
+    "longMint": "D6SFNyCgi61xmuWWRaVpHG6ud8r56v4e3ePe1eyA2VKa",
+    "shortMint": "3vpxv97a5rhcq7DvZdMPsCNPWhNhmHTNXreBgeuGaPeu",
+    "vault": "4tbSYRRz1DLXXwrRuYyJ3ArkZXVV6qkk9mCsrD2etvip",
+    "markets": {
+      "long": "2NAgFnXHHmLmgwyTeqH4S8Kgb6AkZgoog22Nd83ejg8y",
+      "short": "CupQbDr2FWa8Z4pT3UDXTUhK7Xs2Uomcm82Z4heXsRxD"
+    },
+    "status": "upcoming",
+    "fair": "5400000",
+    "cone": {
+      "low": "2700000",
+      "high": "10800000"
+    },
+    "quote": {
+      "bid": "5380000",
+      "ask": "5420000",
+      "longPrice": "5420000",
+      "shortPrice": "5420000",
+      "shortBid": "5380000",
+      "shortAsk": "5420000",
+      "validUntil": 1796634600,
+      "fresh": true
+    },
+    "nextFixTs": 1796689800
+  },
+  {
+    "address": "CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+    "gpu": "B200",
+    "realGpu": "B200",
+    "demo": false,
+    "month": 24324,
+    "monthLabel": "January 2027",
+    "label": "B200 January 2027",
+    "startDay": 20819,
+    "startTs": 1798761600,
+    "daySecs": 86400,
+    "n": 31,
+    "k": 0,
+    "floor": "3850000",
+    "cap": "15400000",
+    "x0": "7700000",
+    "bandGrade": "seeded",
+    "s": "0",
+    "lastX": null,
+    "longMint": "P1jMFsY5zKKieYEwSCPhwFxqEsQ6z8haUTjtWwEz81H",
+    "shortMint": "2TacExCGCx1TPP7u1j7ZjV8BuCED6fiDzb5tg7TeXVAZ",
+    "vault": "2D5Kegdjas9DAjHGdTFHmLh6UvCy1UZjRQyYMm5b83QS",
+    "markets": {
+      "long": "3VMDaz32e9aXfzDwnEKjbTDojL9oubUgFTGF3Q6YoSEW",
+      "short": "EX3Td3VbJhU9Ru6Vz5hwaBA6sKCEhiMPM2FN8nsV9zTa"
+    },
+    "status": "upcoming",
+    "fair": "7700000",
+    "cone": {
+      "low": "3850000",
+      "high": "15400000"
+    },
+    "quote": {
+      "bid": "7680000",
+      "ask": "7720000",
+      "longPrice": "7720000",
+      "shortPrice": "7720000",
+      "shortBid": "7680000",
+      "shortAsk": "7720000",
+      "validUntil": 1796634600,
+      "fresh": true
+    },
+    "nextFixTs": 1796689800
+  },
+  {
+    "address": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+    "gpu": "dH100",
+    "realGpu": "H100",
+    "demo": true,
+    "month": 24323,
+    "monthLabel": "December 2026",
+    "label": "dH100 December 2026",
+    "startDay": 20788,
+    "startTs": 1796626500,
+    "daySecs": 600,
+    "n": 31,
+    "k": 12,
+    "floor": "2250000",
+    "cap": "9200000",
+    "x0": "4590000",
+    "bandGrade": "seeded",
+    "s": "55030000",
+    "lastX": "4590000",
+    "longMint": "4AggcagNCBLGG1uuNaf85U89APuUD3KMXUL9ok4WfYg6",
+    "shortMint": "99vk5CbuFjrryUqDvA8fu3uHbHRpWehGRC61qXNS65D",
+    "vault": "MpriANzWQAEJSj2goWkH6BJdLqhbHxHo8Rh9nwHEuu8",
+    "markets": {
+      "long": "8W1aypxxLnEYjaEekpJLqj7XxxerozFh8gvzEjvuBHVf",
+      "short": "4JLraAyRFWao5NGsdooMZ2uCqnkisYAuegQow42qiqd9"
+    },
+    "status": "active",
+    "fair": "4588387",
+    "cone": {
+      "low": "3154193",
+      "high": "7413870"
+    },
+    "quote": {
+      "bid": "4570000",
+      "ask": "4610000",
+      "longPrice": "4610000",
+      "shortPrice": "4630000",
+      "shortBid": "4590000",
+      "shortAsk": "4630000",
+      "validUntil": 1796634120,
+      "fresh": true
+    },
+    "nextFixTs": 1796634300
+  }
+]

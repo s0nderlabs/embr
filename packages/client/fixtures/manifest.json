@@ -1,0 +1,402 @@
+{
+  "generatedFrom": "apps/api/scripts/gen-fixtures.ts",
+  "instant": 1796634000,
+  "instantIso": "2026-12-07T09:00:00.000Z",
+  "owner": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+  "agent": "HoUPo3TTtQ3xdNpFktUYyco8Ra1Sppd7y9new8j2GBLR",
+  "series": {
+    "H100-2027-01": {
+      "address": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+      "label": "H100 January 2027"
+    },
+    "H200-2027-01": {
+      "address": "69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+      "label": "H200 January 2027"
+    },
+    "B200-2027-01": {
+      "address": "CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+      "label": "B200 January 2027"
+    },
+    "dH100-2026-12": {
+      "address": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "label": "dH100 December 2026"
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "route": "/v1/config",
+      "file": "config.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/holdings?owner=GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+      "file": "holdings.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/index/H100/today",
+      "file": "index/H100.today.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/index/H100/history",
+      "file": "index/H100.history.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/explain/H100",
+      "file": "explain/H100.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/method/H100",
+      "file": "method/H100.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/index/H200/today",
+      "file": "index/H200.today.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/index/H200/history",
+      "file": "index/H200.history.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/explain/H200",
+      "file": "explain/H200.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/method/H200",
+      "file": "method/H200.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/index/B200/today",
+      "file": "index/B200.today.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/index/B200/history",
+      "file": "index/B200.history.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/explain/B200",
+      "file": "explain/B200.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/method/B200",
+      "file": "method/B200.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/index/dH100/today",
+      "file": "index/dH100.today.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/index/dH100/history",
+      "file": "index/dH100.history.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/explain/dH100",
+      "file": "explain/dH100.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/method/dH100",
+      "file": "method/dH100.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/series",
+      "file": "series.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/series?gpu=H100",
+      "file": "series.H100.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/series/BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+      "file": "series/H100-2027-01.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/quotes/BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+      "file": "quotes/H100-2027-01.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/book/BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW?side=long",
+      "file": "book/H100-2027-01.long.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/trades/BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW?side=long&limit=20",
+      "file": "trades/H100-2027-01.long.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/book/BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW?side=short",
+      "file": "book/H100-2027-01.short.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/trades/BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW?side=short&limit=20",
+      "file": "trades/H100-2027-01.short.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/series/69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+      "file": "series/H200-2027-01.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/quotes/69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+      "file": "quotes/H200-2027-01.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/book/69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew?side=long",
+      "file": "book/H200-2027-01.long.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/trades/69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew?side=long&limit=20",
+      "file": "trades/H200-2027-01.long.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/book/69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew?side=short",
+      "file": "book/H200-2027-01.short.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/trades/69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew?side=short&limit=20",
+      "file": "trades/H200-2027-01.short.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/series/CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+      "file": "series/B200-2027-01.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/quotes/CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+      "file": "quotes/B200-2027-01.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/book/CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6?side=long",
+      "file": "book/B200-2027-01.long.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/trades/CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6?side=long&limit=20",
+      "file": "trades/B200-2027-01.long.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/book/CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6?side=short",
+      "file": "book/B200-2027-01.short.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/trades/CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6?side=short&limit=20",
+      "file": "trades/B200-2027-01.short.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/series/146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "file": "series/dH100-2026-12.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/quotes/146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "file": "quotes/dH100-2026-12.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/book/146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh?side=long",
+      "file": "book/dH100-2026-12.long.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/trades/146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh?side=long&limit=20",
+      "file": "trades/dH100-2026-12.long.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/book/146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh?side=short",
+      "file": "book/dH100-2026-12.short.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/trades/146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh?side=short&limit=20",
+      "file": "trades/dH100-2026-12.short.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/positions?owner=GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+      "file": "positions.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/intents?owner=GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+      "file": "intents.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/activity?limit=30",
+      "file": "activity.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/activity?wallet=GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC&limit=30",
+      "file": "activity.wallet.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/stats",
+      "file": "stats.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/learn/who-runs-on-what",
+      "file": "learn/who-runs-on-what.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/news",
+      "file": "news.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/phoenix/compute-chain",
+      "file": "phoenix/compute-chain.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/forecasts",
+      "file": "forecasts.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/agent/allowances?owner=GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+      "file": "agent/allowances.json"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/agent/approvals/8npFDLb9WX3KuuqBCpwtNg63JAj3V14kJhtSVtbQzq3N",
+      "file": "agent/approval.json"
+    },
+    {
+      "method": "GET",
+      "route": "/health",
+      "file": "health.json"
+    },
+    {
+      "method": "GET",
+      "route": "/status",
+      "file": "status.json"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/preview",
+      "file": "preview/trade.lockCost.json",
+      "note": "body {kind:\"trade\", series:<H100 Jan>, side:\"long\", action:\"buy\", q:\"100000000\", daily:true}"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/preview",
+      "file": "preview/trade.lockIncome.json",
+      "note": "body {kind:\"trade\", series:<dH100 Dec>, side:\"short\", action:\"buy\", q:\"40000000\", daily:true}"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/preview",
+      "file": "preview/trade.sell.json",
+      "note": "body {kind:\"trade\", series:<H100 Jan>, side:\"long\", action:\"sell\", q:\"20000000\"}"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/preview",
+      "file": "preview/trade.tooBig.json",
+      "note": "more than the book holds: ok:false, error NotEnoughLiquidity"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/preview",
+      "file": "preview/exit.json",
+      "note": "body {kind:\"exit\", position, owner}"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/preview",
+      "file": "preview/intent.json",
+      "note": "body {kind:\"intent\", ...}"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/preview",
+      "file": "preview/forecast.json",
+      "note": "body {kind:\"forecast\", id, side:\"yes\", amountUsd:\"25000000\"}"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/faucet",
+      "file": "faucet.ok.json",
+      "note": "a wallet that never dripped"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/faucet",
+      "file": "faucet.cooldown.json",
+      "note": "HTTP 429 body"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/agent/pair",
+      "file": "agent/pair.json",
+      "note": "body {owner}"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/mock/action",
+      "file": "mock/action.lockCost.json",
+      "note": "mock only"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/mock/action",
+      "file": "mock/action.agentTrade.ok.json",
+      "note": "within caps"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/mock/action",
+      "file": "mock/action.agentTrade.approval.json",
+      "note": "above the cap per trade: approval needed"
+    },
+    {
+      "method": "POST",
+      "route": "/v1/mock/action",
+      "file": "mock/action.agentTrade.refused.json",
+      "note": "trades per day used up: refused (HTTP 409)"
+    },
+    {
+      "method": "GET",
+      "route": "/v1/stream?wallet=<owner>",
+      "file": "sse/demo-day.json",
+      "note": "one lockCost action then one scripted demo day; each item is one SSE frame (id + data)"
+    }
+  ]
+}

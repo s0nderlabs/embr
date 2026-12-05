@@ -1,0 +1,65 @@
+[
+  {
+    "id": "n1",
+    "date": "2026-12-06",
+    "title": "Fixture: a cloud lowers its H100 on-demand price",
+    "summary": "Placeholder item. A cloud provider cut its listed H100 hourly price; the index uses list prices, so this can move the median.",
+    "url": "https://example.com/fixture/news-1",
+    "source": "Fixture Wire",
+    "gpus": [
+      "H100"
+    ]
+  },
+  {
+    "id": "n2",
+    "date": "2026-12-05",
+    "title": "Fixture: new B200 capacity listed on a public price page",
+    "summary": "Placeholder item. More clouds listing B200 means more reads for the B200 index.",
+    "url": "https://example.com/fixture/news-2",
+    "source": "Fixture Wire",
+    "gpus": [
+      "B200"
+    ]
+  },
+  {
+    "id": "n3",
+    "date": "2026-12-04",
+    "title": "Fixture: H200 availability widens in two regions",
+    "summary": "Placeholder item about H200 supply. Context only; the index reads posted prices, not availability.",
+    "url": "https://example.com/fixture/news-3",
+    "source": "Fixture Daily",
+    "gpus": [
+      "H200"
+    ]
+  },
+  {
+    "id": "n4",
+    "date": "2026-12-03",
+    "title": "Fixture: a lab announces a new model trained on GPUs",
+    "summary": "Placeholder item. Which chips a lab uses is context; it does not move a chip's rental price on its own.",
+    "url": "https://example.com/fixture/news-4",
+    "source": "Fixture Daily",
+    "gpus": [
+      "H100",
+      "B200"
+    ]
+  },
+  {
+    "id": "n5",
+    "date": "2026-12-02",
+    "title": "Fixture: reserved-instance discounts and the list price",
+    "summary": "Placeholder explainer on why embr uses on-demand list prices and not negotiated rates.",
+    "url": "https://example.com/fixture/news-5",
+    "source": "Fixture Explainers",
+    "gpus": []
+  },
+  {
+    "id": "n6",
+    "date": "2026-12-01",
+    "title": "Fixture: chipmaker earnings date announced",
+    "summary": "Placeholder item for the Phoenix strip calendar. Company results are context, not a GPU-hour price.",
+    "url": "https://example.com/fixture/news-6",
+    "source": "Fixture Wire",
+    "gpus": []
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "signature": "49Gx9VJbjYUFE8KhiA9vhhkvyEP1Jpvw7FZtSAYraam1UXchEGzAr9eXHaWvwz53iv6dvPwkhCaYjv9SHtD4swiS",
+  "events": [
+    "bought",
+    "position_opened",
+    "book_updated"
+  ],
+  "created": "84dawoetC2rmVZ4BsfDrLk98E57mwX2FG8MyPHs2xmzj"
+}

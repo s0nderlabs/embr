@@ -1,0 +1,45 @@
+{
+  "address": "69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+  "gpu": "H200",
+  "realGpu": "H200",
+  "demo": false,
+  "month": 24324,
+  "monthLabel": "January 2027",
+  "label": "H200 January 2027",
+  "startDay": 20819,
+  "startTs": 1798761600,
+  "daySecs": 86400,
+  "n": 31,
+  "k": 0,
+  "floor": "2700000",
+  "cap": "10800000",
+  "x0": "5400000",
+  "bandGrade": "seeded",
+  "s": "0",
+  "lastX": null,
+  "longMint": "D6SFNyCgi61xmuWWRaVpHG6ud8r56v4e3ePe1eyA2VKa",
+  "shortMint": "3vpxv97a5rhcq7DvZdMPsCNPWhNhmHTNXreBgeuGaPeu",
+  "vault": "4tbSYRRz1DLXXwrRuYyJ3ArkZXVV6qkk9mCsrD2etvip",
+  "markets": {
+    "long": "2NAgFnXHHmLmgwyTeqH4S8Kgb6AkZgoog22Nd83ejg8y",
+    "short": "CupQbDr2FWa8Z4pT3UDXTUhK7Xs2Uomcm82Z4heXsRxD"
+  },
+  "status": "upcoming",
+  "fair": "5400000",
+  "cone": {
+    "low": "2700000",
+    "high": "10800000"
+  },
+  "quote": {
+    "bid": "5380000",
+    "ask": "5420000",
+    "longPrice": "5420000",
+    "shortPrice": "5420000",
+    "shortBid": "5380000",
+    "shortAsk": "5420000",
+    "validUntil": 1796634600,
+    "fresh": true
+  },
+  "nextFixTs": 1796689800,
+  "fixes": []
+}

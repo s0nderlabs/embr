@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "lastFix": {
+    "H100": {
+      "day": 20793,
+      "writer": "cre",
+      "postedTs": 1796603442
+    },
+    "H200": {
+      "day": 20793,
+      "writer": "cre",
+      "postedTs": 1796603442
+    },
+    "B200": {
+      "day": 20793,
+      "writer": "cre",
+      "postedTs": 1796603442
+    },
+    "dH100": {
+      "day": 20799,
+      "writer": "cre",
+      "postedTs": 1796633720
+    }
+  },
+  "sseClients": 0,
+  "rpcCreditsUsed": null,
+  "now": 1796634000
+}

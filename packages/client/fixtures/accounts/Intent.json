@@ -1,0 +1,17 @@
+{
+  "owner": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+  "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+  "rentPayer": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+  "nonce": "900001",
+  "positionNonce": "900002",
+  "side": 0,
+  "q": "50000000",
+  "triggerKind": 1,
+  "triggerValue": "4400000",
+  "maxPrice": "4500000",
+  "daily": true,
+  "expiry": 1798448400,
+  "createdDay": 20793,
+  "escrow": "225000000",
+  "bump": 250
+}

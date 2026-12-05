@@ -1,0 +1,16 @@
+{
+  "series": "69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+  "bid": "5380000",
+  "ask": "5420000",
+  "longPrice": "5420000",
+  "shortPrice": "5420000",
+  "shortBid": "5380000",
+  "shortAsk": "5420000",
+  "validUntil": 1796634600,
+  "postedTs": 1796634000,
+  "fair": "5400000",
+  "cone": {
+    "low": "2700000",
+    "high": "10800000"
+  }
+}

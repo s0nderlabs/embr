@@ -1,0 +1,18 @@
+{
+  "admin": "Exbhf93oxME29ZxtgpVMyC9PHvTZ4dLnGi5uP5rgHer6",
+  "usdMint": "7347qnneTdLUKWatX8sr8MaLP3CniXgHFpEk9tibffno",
+  "faucetOperators": [
+    "fpy768GvQszZakPurckHUkhxXSfZ2oBKwC2Q5ZVEzhn",
+    "11111111111111111111111111111111"
+  ],
+  "creForwarder": "61ZecHwe5PyrbDZenEuN7LQkSVfE9WeWU9sV7xRMpkqM",
+  "creWorkflowOwner": "0x0000000000000000000000000000000000000000",
+  "creWorkflowName": "embr-fix00",
+  "dripAmount": "1000000000",
+  "dripLamports": "50000000",
+  "dripPeriodSecs": 3600,
+  "faucetCapTotal": "10000000000000",
+  "faucetDripped": "48000000000",
+  "phoenixProgram": "PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY",
+  "bump": 255
+}

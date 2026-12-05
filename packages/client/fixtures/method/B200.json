@@ -1,0 +1,40 @@
+{
+  "gpu": "B200",
+  "methodHash": "b07c124980b861f66e14466d572fd174b9eed81e1bbcc5c2b87e5c3decce849b",
+  "clouds": [
+    {
+      "cloud": "verda",
+      "label": "Verda",
+      "url": "https://verda.com/pricing"
+    },
+    {
+      "cloud": "nebius",
+      "label": "Nebius",
+      "url": "https://nebius.com/prices"
+    },
+    {
+      "cloud": "lambda",
+      "label": "Lambda",
+      "url": "https://lambda.ai/pricing"
+    },
+    {
+      "cloud": "coreweave",
+      "label": "CoreWeave",
+      "url": "https://www.coreweave.com/pricing"
+    },
+    {
+      "cloud": "hyperstack",
+      "label": "Hyperstack",
+      "url": "https://www.hyperstack.cloud/gpu-pricing"
+    }
+  ],
+  "rules": {
+    "minReads": 12,
+    "holdDays": 5,
+    "full": 5,
+    "degraded": 3,
+    "postUtc": "00:30",
+    "graceSecs": 7200
+  },
+  "text": "Every day embr reads each listed cloud's public on-demand price for one GPU-hour, at least 12 times. A cloud counts for the day if its price held for the day. The daily value is the median of the counted clouds, rounded to the cent. Five or more clouds: full. Three or four: degraded. Fewer: not posted (the day is carried). The fix is posted at 00:30 UTC by embr's Chainlink CRE workflow, or by the standby keeper if that run is missed. The evidence file for every day is public and its hash is on-chain, so anyone can recompute the value. (Mock text.)"
+}

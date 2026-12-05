@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "side": "yes",
+  "amountUsd": "25000000",
+  "shares": "136986301",
+  "avgPrice": "182500",
+  "maxPayout": "136986301",
+  "priceImpactBps": 277,
+  "rentLamports": "2039280",
+  "networkFeeLamports": "15000"
+}

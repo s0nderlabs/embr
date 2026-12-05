@@ -1,0 +1,162 @@
+{
+  "asOf": "2026-12-01",
+  "labs": [
+    {
+      "lab": "Anthropic",
+      "displayName": "Claude",
+      "hero": true,
+      "heroOrder": 1,
+      "models": [
+        "Claude"
+      ],
+      "chips": [
+        {
+          "chip": "AWS Trainium",
+          "gpuId": null,
+          "clouds": [
+            "AWS"
+          ],
+          "source": "Fixture",
+          "sourceUrl": "https://example.com/fixture/anthropic-trainium",
+          "asOf": "2026-12-01",
+          "confidence": "reported"
+        },
+        {
+          "chip": "Google TPU",
+          "gpuId": null,
+          "clouds": [
+            "Google Cloud"
+          ],
+          "source": "Fixture",
+          "sourceUrl": "https://example.com/fixture/anthropic-tpu",
+          "asOf": "2026-12-01",
+          "confidence": "reported"
+        },
+        {
+          "chip": "NVIDIA H100",
+          "gpuId": "H100",
+          "clouds": [
+            "Azure"
+          ],
+          "source": "Fixture",
+          "sourceUrl": "https://example.com/fixture/anthropic-nvidia",
+          "asOf": "2026-12-01",
+          "confidence": "reported"
+        }
+      ]
+    },
+    {
+      "lab": "OpenAI",
+      "displayName": "ChatGPT",
+      "hero": true,
+      "heroOrder": 2,
+      "models": [
+        "GPT"
+      ],
+      "chips": [
+        {
+          "chip": "NVIDIA H100",
+          "gpuId": "H100",
+          "clouds": [
+            "Azure",
+            "CoreWeave",
+            "Oracle"
+          ],
+          "source": "Fixture",
+          "sourceUrl": "https://example.com/fixture/openai-h100",
+          "asOf": "2026-12-01",
+          "confidence": "reported"
+        },
+        {
+          "chip": "NVIDIA B200",
+          "gpuId": "B200",
+          "clouds": [
+            "Azure",
+            "Oracle"
+          ],
+          "source": "Fixture",
+          "sourceUrl": "https://example.com/fixture/openai-b200",
+          "asOf": "2026-12-01",
+          "confidence": "reported"
+        }
+      ]
+    },
+    {
+      "lab": "xAI",
+      "displayName": "Grok",
+      "hero": true,
+      "heroOrder": 3,
+      "models": [
+        "Grok"
+      ],
+      "chips": [
+        {
+          "chip": "NVIDIA H100",
+          "gpuId": "H100",
+          "clouds": [
+            "Own data center"
+          ],
+          "source": "Fixture",
+          "sourceUrl": "https://example.com/fixture/xai-h100",
+          "asOf": "2026-12-01",
+          "confidence": "reported"
+        },
+        {
+          "chip": "NVIDIA H200",
+          "gpuId": "H200",
+          "clouds": [
+            "Own data center"
+          ],
+          "source": "Fixture",
+          "sourceUrl": "https://example.com/fixture/xai-h200",
+          "asOf": "2026-12-01",
+          "confidence": "reported"
+        }
+      ]
+    },
+    {
+      "lab": "Google DeepMind",
+      "displayName": "Gemini",
+      "hero": true,
+      "heroOrder": 4,
+      "models": [
+        "Gemini"
+      ],
+      "chips": [
+        {
+          "chip": "Google TPU",
+          "gpuId": null,
+          "clouds": [
+            "Google Cloud"
+          ],
+          "source": "Fixture",
+          "sourceUrl": "https://example.com/fixture/google-tpu",
+          "asOf": "2026-12-01",
+          "confidence": "reported"
+        }
+      ]
+    },
+    {
+      "lab": "Meta",
+      "displayName": "Llama",
+      "hero": false,
+      "heroOrder": 5,
+      "models": [
+        "Llama"
+      ],
+      "chips": [
+        {
+          "chip": "NVIDIA H100",
+          "gpuId": "H100",
+          "clouds": [
+            "Own data center"
+          ],
+          "source": "Fixture",
+          "sourceUrl": "https://example.com/fixture/meta-h100",
+          "asOf": "2026-12-01",
+          "confidence": "reported"
+        }
+      ]
+    }
+  ]
+}

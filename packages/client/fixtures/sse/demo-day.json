@@ -1,0 +1,265 @@
+[
+  {
+    "id": "380000002:49Gx9VJbjYUFE8KhiA9vhhkvyEP1Jpvw7FZtSAYraam1UXchEGzAr9eXHaWvwz53iv6dvPwkhCaYjv9SHtD4swiS:0",
+    "data": {
+      "type": "bought",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "side": "long",
+      "owner": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+      "q": "25000000",
+      "price": "4618000",
+      "cost": "115450000",
+      "daily": true,
+      "venue": "phoenix",
+      "position": "84dawoetC2rmVZ4BsfDrLk98E57mwX2FG8MyPHs2xmzj",
+      "ts": 1796634000,
+      "slot": 380000002,
+      "signature": "49Gx9VJbjYUFE8KhiA9vhhkvyEP1Jpvw7FZtSAYraam1UXchEGzAr9eXHaWvwz53iv6dvPwkhCaYjv9SHtD4swiS"
+    }
+  },
+  {
+    "id": "380000002:49Gx9VJbjYUFE8KhiA9vhhkvyEP1Jpvw7FZtSAYraam1UXchEGzAr9eXHaWvwz53iv6dvPwkhCaYjv9SHtD4swiS:1",
+    "data": {
+      "type": "position_opened",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "position": "84dawoetC2rmVZ4BsfDrLk98E57mwX2FG8MyPHs2xmzj",
+      "owner": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+      "side": "long",
+      "q": "25000000",
+      "paidNow": "78854838",
+      "daily": true,
+      "ts": 1796634000,
+      "slot": 380000002,
+      "signature": "49Gx9VJbjYUFE8KhiA9vhhkvyEP1Jpvw7FZtSAYraam1UXchEGzAr9eXHaWvwz53iv6dvPwkhCaYjv9SHtD4swiS"
+    }
+  },
+  {
+    "id": "380000002:49Gx9VJbjYUFE8KhiA9vhhkvyEP1Jpvw7FZtSAYraam1UXchEGzAr9eXHaWvwz53iv6dvPwkhCaYjv9SHtD4swiS:2",
+    "data": {
+      "type": "book_updated",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "side": "long",
+      "bestBid": "4570000",
+      "bestAsk": "4620000",
+      "ts": 1796634000,
+      "slot": 380000002,
+      "signature": "49Gx9VJbjYUFE8KhiA9vhhkvyEP1Jpvw7FZtSAYraam1UXchEGzAr9eXHaWvwz53iv6dvPwkhCaYjv9SHtD4swiS"
+    }
+  },
+  {
+    "id": "380000005:4ABDfdERvqBKb2QrDAQEf7HUJirwjDnjit3cKMBrgS7qAsNyYUoHxb3oGMj9aTrCgJaaZWzykPbmPDjqn5wTmZRo:0",
+    "data": {
+      "type": "fix_posted",
+      "gpu": "dH100",
+      "day": 20800,
+      "value": "4560000",
+      "status": "full",
+      "n": 5,
+      "fresh": 5,
+      "late": false,
+      "evidenceHash": "423ac78bad2130958e6a56197405416d3ea296ccf837b07be3f8f0153834ab5d",
+      "writer": "cre",
+      "ts": 1796634000,
+      "slot": 380000005,
+      "signature": "4ABDfdERvqBKb2QrDAQEf7HUJirwjDnjit3cKMBrgS7qAsNyYUoHxb3oGMj9aTrCgJaaZWzykPbmPDjqn5wTmZRo"
+    }
+  },
+  {
+    "id": "380000006:3PmuEufBhQJHn1HLkJe2VeT3eRCUW5vpnYTYv8pKXCLa8Y1xtABXuiXQggYbcQt8yjqdKz8nHFhjawkF9ZLpgtNL:0",
+    "data": {
+      "type": "fix_applied",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "k": 13,
+      "day": 20800,
+      "x": "4560000",
+      "forced": false,
+      "ts": 1796634000,
+      "slot": 380000006,
+      "signature": "3PmuEufBhQJHn1HLkJe2VeT3eRCUW5vpnYTYv8pKXCLa8Y1xtABXuiXQggYbcQt8yjqdKz8nHFhjawkF9ZLpgtNL"
+    }
+  },
+  {
+    "id": "380000008:2GJQdaPxwkco7TQvAJDMDsYCZeMMjJ3rcxJQGSzTu22f8Smcq3u22JxryzwBgruAzdDqcomF9oaVXzu4XKi4J24d:0",
+    "data": {
+      "type": "book_updated",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "side": "long",
+      "bestBid": "4550000",
+      "bestAsk": "4590000",
+      "ts": 1796634000,
+      "slot": 380000008,
+      "signature": "2GJQdaPxwkco7TQvAJDMDsYCZeMMjJ3rcxJQGSzTu22f8Smcq3u22JxryzwBgruAzdDqcomF9oaVXzu4XKi4J24d"
+    }
+  },
+  {
+    "id": "380000011:5dxizQhB7gwrvaVkHnVr7tMEJnnhi4BGDgc5qiXG6VrY1EF6FhqWCnmAkqLb681GPRWhUL5WuT3nd315EFSaYuJY:0",
+    "data": {
+      "type": "book_updated",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "side": "short",
+      "bestBid": "4610000",
+      "bestAsk": "4650000",
+      "ts": 1796634000,
+      "slot": 380000011,
+      "signature": "5dxizQhB7gwrvaVkHnVr7tMEJnnhi4BGDgc5qiXG6VrY1EF6FhqWCnmAkqLb681GPRWhUL5WuT3nd315EFSaYuJY"
+    }
+  },
+  {
+    "id": "380000012:4LQi1SGE7JeWvfVoVPsd6beWtGhRfqhV8Zg6ZeQwWNsjrcamZtmjzoVaKpTywRDht9mBRJi8TY8rGPfSTWdrQbKW:0",
+    "data": {
+      "type": "quote_updated",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "bid": "4550000",
+      "ask": "4590000",
+      "validUntil": 1796634120,
+      "ts": 1796634000,
+      "slot": 380000012,
+      "signature": "4LQi1SGE7JeWvfVoVPsd6beWtGhRfqhV8Zg6ZeQwWNsjrcamZtmjzoVaKpTywRDht9mBRJi8TY8rGPfSTWdrQbKW"
+    }
+  },
+  {
+    "id": "380000014:5QpqJ8nyShH3YQTDi9PiE5VcPkomY8tzq7ma1A3Wv4BHemKTJHYRXz48xU715jwCPTkHGgNaQEvwbP93wDBLmMYm:0",
+    "data": {
+      "type": "claimed",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "position": "H1ymGPSSg8FUmDRTD4Mkx4mLg9cRmAySPcfWevn5xTGk",
+      "payee": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+      "amount": "7451613",
+      "owedTotal": "322870967",
+      "ts": 1796634000,
+      "slot": 380000014,
+      "signature": "5QpqJ8nyShH3YQTDi9PiE5VcPkomY8tzq7ma1A3Wv4BHemKTJHYRXz48xU715jwCPTkHGgNaQEvwbP93wDBLmMYm"
+    }
+  },
+  {
+    "id": "380000017:2ABzymLhNDqDU7MihxcWuJmaarKM4wwoiYysySkGx3qRXoWh8wiicPgPVovLtoq8HNM8hzG8U4LEkanTgeGvcoSW:0",
+    "data": {
+      "type": "claimed",
+      "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh",
+      "position": "84dawoetC2rmVZ4BsfDrLk98E57mwX2FG8MyPHs2xmzj",
+      "payee": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
+      "amount": "1862903",
+      "owedTotal": "80717741",
+      "ts": 1796634000,
+      "slot": 380000017,
+      "signature": "2ABzymLhNDqDU7MihxcWuJmaarKM4wwoiYysySkGx3qRXoWh8wiicPgPVovLtoq8HNM8hzG8U4LEkanTgeGvcoSW"
+    }
+  },
+  {
+    "id": "380000018:2jpT57cvL3sBnqE9rBuwMocn7rrahkuZ79dQAy865kJ4CRcFVu2ioVFREcRMupM6bbwoQmTPaHbuYZ2yhXEaCxa8:0",
+    "data": {
+      "type": "book_updated",
+      "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+      "side": "long",
+      "bestBid": "4570000",
+      "bestAsk": "4610000",
+      "ts": 1796634000,
+      "slot": 380000018,
+      "signature": "2jpT57cvL3sBnqE9rBuwMocn7rrahkuZ79dQAy865kJ4CRcFVu2ioVFREcRMupM6bbwoQmTPaHbuYZ2yhXEaCxa8"
+    }
+  },
+  {
+    "id": "380000020:5gFWR6cDN4uECDKWa8w2JzFcdS68DiCVwGPExaVqJNBbaMocCGCYuZjHM6U3eQuabyqmX1PnLnTbFvTTNDstzcoc:0",
+    "data": {
+      "type": "book_updated",
+      "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+      "side": "short",
+      "bestBid": "4590000",
+      "bestAsk": "4630000",
+      "ts": 1796634000,
+      "slot": 380000020,
+      "signature": "5gFWR6cDN4uECDKWa8w2JzFcdS68DiCVwGPExaVqJNBbaMocCGCYuZjHM6U3eQuabyqmX1PnLnTbFvTTNDstzcoc"
+    }
+  },
+  {
+    "id": "380000023:5bH6yGckwLmCcTFguuD5TFe7jvcWVJWS4eDzztonxrgK623uWBp3isg27674VcasAzzWjVKfdj5ZbmKqpYGEXngi:0",
+    "data": {
+      "type": "quote_updated",
+      "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW",
+      "bid": "4570000",
+      "ask": "4610000",
+      "validUntil": 1796634600,
+      "ts": 1796634000,
+      "slot": 380000023,
+      "signature": "5bH6yGckwLmCcTFguuD5TFe7jvcWVJWS4eDzztonxrgK623uWBp3isg27674VcasAzzWjVKfdj5ZbmKqpYGEXngi"
+    }
+  },
+  {
+    "id": "380000024:vPPtCwAfdpW56c3ziVSqZ35zGsh7aSpaZUFqCCZQg2W3Dtgfqp7P3rxgyZYcfXjZVRJMrRjTyySujw3EUjskTAh:0",
+    "data": {
+      "type": "book_updated",
+      "series": "69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+      "side": "long",
+      "bestBid": "5380000",
+      "bestAsk": "5420000",
+      "ts": 1796634000,
+      "slot": 380000024,
+      "signature": "vPPtCwAfdpW56c3ziVSqZ35zGsh7aSpaZUFqCCZQg2W3Dtgfqp7P3rxgyZYcfXjZVRJMrRjTyySujw3EUjskTAh"
+    }
+  },
+  {
+    "id": "380000026:5kQDiSyT5VGGvMG36KsFfmzm7gpzBubFpyTgdj9r4JxbFtw1fWSzEMt1nY7Hc3fwRki2roFkxjnNG76Grc3LwiYa:0",
+    "data": {
+      "type": "book_updated",
+      "series": "69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+      "side": "short",
+      "bestBid": "5380000",
+      "bestAsk": "5420000",
+      "ts": 1796634000,
+      "slot": 380000026,
+      "signature": "5kQDiSyT5VGGvMG36KsFfmzm7gpzBubFpyTgdj9r4JxbFtw1fWSzEMt1nY7Hc3fwRki2roFkxjnNG76Grc3LwiYa"
+    }
+  },
+  {
+    "id": "380000029:5Cy5dUTWgud9vTb2zfUi3rMx4ADprmfW4y3w7UFe9sJYXPM5ciTQRdWxZEpfrxQk3Efi7qtiifbbtj4SH9dhGzGi:0",
+    "data": {
+      "type": "quote_updated",
+      "series": "69GVf8T2uQDidLwyFHbNrSnTJiD434ZZA5mqHAfGVzew",
+      "bid": "5380000",
+      "ask": "5420000",
+      "validUntil": 1796634600,
+      "ts": 1796634000,
+      "slot": 380000029,
+      "signature": "5Cy5dUTWgud9vTb2zfUi3rMx4ADprmfW4y3w7UFe9sJYXPM5ciTQRdWxZEpfrxQk3Efi7qtiifbbtj4SH9dhGzGi"
+    }
+  },
+  {
+    "id": "380000030:5aoSdCZdg3RWHf5DPL81CZpXu69n8VDPDA1ZjcePTy5W2WjwDHRbb2btD8cSmFW55nwsGs9vkit1mPv6syiyjqSc:0",
+    "data": {
+      "type": "book_updated",
+      "series": "CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+      "side": "long",
+      "bestBid": "7680000",
+      "bestAsk": "7720000",
+      "ts": 1796634000,
+      "slot": 380000030,
+      "signature": "5aoSdCZdg3RWHf5DPL81CZpXu69n8VDPDA1ZjcePTy5W2WjwDHRbb2btD8cSmFW55nwsGs9vkit1mPv6syiyjqSc"
+    }
+  },
+  {
+    "id": "380000032:5ztoNgrePN9ZrMnARfJR6wZ13rBTn9azSmnzaYS8D6XBog4BDodGC1TkQHv6N7BR67t1iSWKoYa1Q5yYQisK6KSp:0",
+    "data": {
+      "type": "book_updated",
+      "series": "CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+      "side": "short",
+      "bestBid": "7680000",
+      "bestAsk": "7720000",
+      "ts": 1796634000,
+      "slot": 380000032,
+      "signature": "5ztoNgrePN9ZrMnARfJR6wZ13rBTn9azSmnzaYS8D6XBog4BDodGC1TkQHv6N7BR67t1iSWKoYa1Q5yYQisK6KSp"
+    }
+  },
+  {
+    "id": "380000035:5WS6WMx7dyLRddNz44nzN5atgLbJgrgqkY98tvRjsYfNqnQxYpwfftQ5hExc3bisakXxgkg1VJW4wx753aFDYimv:0",
+    "data": {
+      "type": "quote_updated",
+      "series": "CnjuV8EY1UxoMqVaz9VpUPr7y17k6AwCQA6gKhVQBYT6",
+      "bid": "7680000",
+      "ask": "7720000",
+      "validUntil": 1796634600,
+      "ts": 1796634000,
+      "slot": 380000035,
+      "signature": "5WS6WMx7dyLRddNz44nzN5atgLbJgrgqkY98tvRjsYfNqnQxYpwfftQ5hExc3bisakXxgkg1VJW4wx753aFDYimv"
+    }
+  }
+]
