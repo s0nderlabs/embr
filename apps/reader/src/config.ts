@@ -21,6 +21,8 @@ export interface ReaderConfig {
   standbyAtMin: number;
   /** poll interval while waiting for the CRE post, ms */
   pollMs: number;
+  /** today's provisional values for the live API (EMBR_LIVE_STATE), null = not written */
+  livePath: string | null;
 }
 
 const expandHome = (p: string) => p.replace(/^~(?=$|\/)/, homedir());
@@ -34,6 +36,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     dailyAtMin: Number(env.EMBR_DAILY_AT_MIN ?? 30),
     standbyAtMin: Number(env.EMBR_STANDBY_AT_MIN ?? 90),
     pollMs: Number(env.EMBR_POLL_MS ?? 60_000),
+    livePath: env.EMBR_LIVE_STATE ? expandHome(env.EMBR_LIVE_STATE) : null,
   };
 }
 

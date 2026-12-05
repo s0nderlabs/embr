@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- embr alert checker, STANDBY role (quiet while the box checker is alive). Every 10 min. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>xyz.s0nderlabs.embr-alerts</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/bun</string>
+		<string>run</string>
+		<string>/Users/alkautsar/Documents/s0nderlabs/embr/ops/alerts/check.ts</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>EMBR_ALERT_ROLE</key>
+		<string>standby</string>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/bin:/bin</string>
+	</dict>
+	<key>StartInterval</key>
+	<integer>600</integer>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>StandardOutPath</key>
+	<string>/Users/alkautsar/Library/Logs/embr/alerts.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/alkautsar/Library/Logs/embr/alerts.log</string>
+</dict>
+</plist>

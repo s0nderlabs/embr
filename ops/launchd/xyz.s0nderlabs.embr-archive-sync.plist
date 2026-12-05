@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Ship the Mac logger archive's completed hours to the box reader, hourly at minute 45 and at 00:20 UTC. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>xyz.s0nderlabs.embr-archive-sync</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/bun</string>
+		<string>/Users/alkautsar/Documents/s0nderlabs/embr/ops/launchd/run.ts</string>
+		<string>/Users/alkautsar/Documents/s0nderlabs/embr/ops/standby/archive-sync.sh</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict>
+			<key>Minute</key>
+			<integer>45</integer>
+		</dict>
+		<!-- 07:20 WIB = 00:20 UTC: ship yesterday's last hours before the 00:30 daily job -->
+		<dict>
+			<key>Hour</key>
+			<integer>7</integer>
+			<key>Minute</key>
+			<integer>20</integer>
+		</dict>
+	</array>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>StandardOutPath</key>
+	<string>/Users/alkautsar/Library/Logs/embr/archive-sync.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/alkautsar/Library/Logs/embr/archive-sync.log</string>
+</dict>
+</plist>

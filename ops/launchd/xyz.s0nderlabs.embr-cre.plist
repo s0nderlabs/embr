@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- embr daily CRE run: 07:45 local (WIB, UTC+7) = 00:45 UTC. Install: ops/launchd/install.sh -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>xyz.s0nderlabs.embr-cre</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/bun</string>
+		<string>/Users/alkautsar/Documents/s0nderlabs/embr/ops/launchd/run.ts</string>
+		<string>/Users/alkautsar/Documents/s0nderlabs/embr/ops/launchd/embr-cre-daily.sh</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>7</integer>
+		<key>Minute</key>
+		<integer>45</integer>
+	</dict>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>StandardOutPath</key>
+	<string>/Users/alkautsar/Library/Logs/embr/cre.launchd.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/alkautsar/Library/Logs/embr/cre.launchd.log</string>
+</dict>
+</plist>

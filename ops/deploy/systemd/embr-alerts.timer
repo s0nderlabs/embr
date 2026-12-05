@@ -1,0 +1,12 @@
+# Every 10 minutes (and 2 minutes after boot). Installed by ops/alerts/deploy-box.sh.
+[Unit]
+Description=embr alert checker every 10 minutes
+
+[Timer]
+OnCalendar=*:0/10
+OnBootSec=2min
+Persistent=true
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

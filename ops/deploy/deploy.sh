@@ -35,6 +35,12 @@ has() { [[ ",$SERVICES," == *",$1,"* ]]; }
 HELIUS_KEY="$(security find-generic-password -s embr.helius-api-key -a api-key -w 2>/dev/null || true)"
 [[ -n "$HELIUS_KEY" ]] || { echo "Helius key not found in the keychain (embr.helius-api-key)" >&2; exit 1; }
 HELIUS_URL="https://devnet.helius-rpc.com/?api-key=${HELIUS_KEY}"
+# files PUT token (reader only); never printed
+FILES_TOKEN=""
+if has reader; then
+  FILES_TOKEN="$(security find-generic-password -s embr.files-put-token -a put-token -w 2>/dev/null || true)"
+  [[ -n "$FILES_TOKEN" ]] || { echo "files PUT token not found in the keychain (embr.files-put-token)" >&2; exit 1; }
+fi
 
 # ---- 1. sync
 if [[ -z "${SKIP_SYNC:-}" ]]; then
@@ -72,7 +78,7 @@ fi
 write_env() {
   local name="$1" tpl="$REPO/ops/deploy/env/$1.env.template"
   [[ -f "$tpl" ]] || { echo "missing $tpl" >&2; exit 1; }
-  sed "s#__HELIUS_URL__#${HELIUS_URL}#g" "$tpl" | "${SSH[@]}" "sudo install -m 600 -o root -g root /dev/stdin /etc/embr/$name.env"
+  sed -e "s#__HELIUS_URL__#${HELIUS_URL}#g" -e "s#__FILES_TOKEN__#${FILES_TOKEN}#g" "$tpl" | "${SSH[@]}" "sudo install -m 600 -o root -g root /dev/stdin /etc/embr/$name.env"
   say "env /etc/embr/$name.env written"
 }
 has api && write_env embr-api
@@ -81,7 +87,7 @@ has reader && write_env embr-reader
 
 # ---- 5. units
 say "install systemd units"
-"${SSH[@]}" "sudo install -d -o embr -g embr -m 750 /var/lib/embr /var/lib/embr/api /var/lib/embr/keeper /var/lib/embr/reader && \
+"${SSH[@]}" "sudo install -d -o embr -g embr -m 750 /var/lib/embr /var/lib/embr/api /var/lib/embr/keeper /var/lib/embr/reader /var/lib/embr/readings /var/lib/embr/archive && \
   for u in embr-api embr-keeper embr-reader; do sudo install -m 644 /opt/embr/ops/deploy/systemd/\$u.service /etc/systemd/system/\$u.service; done && \
   sudo systemctl daemon-reload"
 for s in api keeper reader; do

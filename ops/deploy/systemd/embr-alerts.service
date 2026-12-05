@@ -1,0 +1,24 @@
+# embr alert checker, primary (ops/alerts/check.ts). Run every 10 min by embr-alerts.timer.
+# Installed by ops/alerts/deploy-box.sh. Settings: /etc/embr/embr-alerts.env (template in ops/deploy/env).
+[Unit]
+Description=embr alert checker (fix late, reader/keeper stale, low SOL, API down)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=embr
+Group=embr
+WorkingDirectory=/opt/embr
+EnvironmentFile=/etc/embr/embr-alerts.env
+ExecStart=/home/embr/.bun/bin/bun run /opt/embr/ops/alerts/check.ts
+TimeoutStartSec=180
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=embr-alerts
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/embr /home/embr/.bun
+ReadOnlyPaths=/etc/embr

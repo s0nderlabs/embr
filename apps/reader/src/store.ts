@@ -69,6 +69,9 @@ function writeAtomic(path: string, data: string | Uint8Array) {
   renameSync(tmp, path);
 }
 
+/** write-then-rename, so a reader never sees a torn file */
+export const writeAtomicFile = writeAtomic;
+
 export class Store {
   constructor(readonly dir: string) {
     mkdirSync(dir, { recursive: true });

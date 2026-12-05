@@ -10,11 +10,13 @@
 //   bun src/main.ts publish-dir --dir X [--seed-check]       upload <X>/<day>/<GPU>.json evidence files
 //   bun src/main.ts publish-method                       PUT /method.json
 //   bun src/main.ts status                               heartbeat + last daily
+//   bun src/main.ts live                                 today's provisional values (writes EMBR_LIVE_STATE when set)
 //
 // Env: EMBR_DATA_DIR (default /var/lib/embr/readings), EMBR_RPC_URL (else Keychain Helius, else
 // public devnet), EMBR_FILES_BASE, EMBR_FILES_TOKEN (else Keychain embr.files-put-token),
 // EMBR_POSTER_KEY (default ~/.config/embr/keys/poster-standby.json), EMBR_ADDRESSES,
-// EMBR_FIRST_DAY (daemon never runs a daily job for an earlier day; default 2026-12-06).
+// EMBR_FIRST_DAY (daemon never runs a daily job for an earlier day; default 2026-12-06),
+// EMBR_LIVE_STATE (today's provisional values for the live API, e.g. /var/lib/embr/reader/live.json).
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -25,10 +27,11 @@ import { filesToken, loadConfig, REPO_ROOT } from "./config";
 import { buildDay } from "./daily";
 import { runHour } from "./hourly";
 import { runDaily } from "./job";
+import { liveState, writeLive } from "./live";
 import { log, warn } from "./log";
 import { publishEvidence, putFile } from "./publish";
 import { dailyDue, hourlyDue, hourStart, pickMinute, sleepMs } from "./schedule";
-import { Store } from "./store";
+import { Store, writeAtomicFile } from "./store";
 
 const { values: a, positionals } = parseArgs({
   allowPositionals: true,
@@ -62,7 +65,9 @@ function need(v: string | undefined, name: string): string {
 }
 
 async function daemon() {
-  log(`reader daemon: data ${cfg.dataDir}, files ${cfg.filesBase}, first daily day ${firstDay}`);
+  log(`reader daemon: data ${cfg.dataDir}, files ${cfg.filesBase}, first daily day ${firstDay}, live ${cfg.livePath ?? "off"}`);
+  writeLive(store, cfg.livePath);
+  let liveDay = dayOfTs(now());
   let curHour = -1;
   let minute = 0;
   let hourBusy = false;
@@ -71,6 +76,11 @@ async function daemon() {
   for (;;) {
     const t = now();
     const h = hourStart(t);
+    if (dayOfTs(t) !== liveDay) {
+      // new UTC day: replace yesterday's provisional value before the first read of today lands
+      liveDay = dayOfTs(t);
+      writeLive(store, cfg.livePath, t);
+    }
     if (h !== curHour) {
       curHour = h;
       minute = pickMinute();
@@ -82,7 +92,11 @@ async function daemon() {
       hourBusy = true;
       runHour(store)
         .catch((e) => warn(`hourly failed: ${String(e)}`))
-        .finally(() => (hourBusy = false));
+        .finally(() => {
+          // also after a failed pass: the file then reflects whatever reads did get stored
+          writeLive(store, cfg.livePath);
+          hourBusy = false;
+        });
     }
     const lastDoneId = lastDone ? dayIdOf(lastDone) : dayIdOf(firstDay) - 1;
     const dd = dailyDue(t, lastDoneId, cfg.dailyAtMin);
@@ -106,7 +120,14 @@ switch (cmd) {
     break;
   case "hour":
     await runHour(store);
+    writeLive(store, cfg.livePath);
     break;
+  case "live": {
+    const s = liveState(store, now());
+    if (cfg.livePath) writeAtomicFile(cfg.livePath, JSON.stringify(s));
+    console.log(JSON.stringify(s, null, 1));
+    break;
+  }
   case "daily": {
     const day = need(a.day, "day");
     const r = await runDaily(store, cfg, day, { publish: !a["no-publish"], post: !a["no-post"], wait: !a["no-wait"], gpus, seeded: a.seeded });
@@ -116,6 +137,7 @@ switch (cmd) {
   case "import-archive": {
     const r = importArchive(store, need(a.from, "from"), need(a.to, "to"));
     log(`imported ${r.added} pages (${r.skipped} already stored) over ${r.days.length} days`);
+    writeLive(store, cfg.livePath);
     break;
   }
   case "backfill": {

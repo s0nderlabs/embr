@@ -1,25 +1,30 @@
-# systemd unit for the embr reader daemon (keeper host).
-#   sudo install -m 644 embr-reader.service /etc/systemd/system/
-#   sudo install -d -o embr -g embr -m 750 /var/lib/embr/readings
-#   /etc/embr/reader.env (root:embr 0640): EMBR_RPC_URL=..., EMBR_FILES_TOKEN=..., EMBR_POSTER_KEY=/etc/embr/keys/poster-standby.json
-#   sudo systemctl enable --now embr-reader
+# embr reader (apps/reader). Canonical copy: ops/deploy/systemd/embr-reader.service (installed by ops/deploy/deploy.sh).
+# PLACEHOLDER owned by the reader lane: the unit shape is final, the env file is theirs to fill.
+# Installed (not started) by ops/deploy/deploy.sh; start with SERVICES=api,reader.
 [Unit]
-Description=embr reader (hourly cloud reads, daily fix, standby poster)
+Description=embr reader (hourly cloud prices, evidence, standby poster)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
+Type=simple
 User=embr
 Group=embr
 WorkingDirectory=/opt/embr/apps/reader
-EnvironmentFile=/etc/embr/reader.env
-Environment=EMBR_DATA_DIR=/var/lib/embr/readings
-ExecStart=/usr/local/bin/bun src/main.ts run
+EnvironmentFile=/etc/embr/embr-reader.env
+ExecStart=/home/embr/.bun/bin/bun run /opt/embr/apps/reader/src/main.ts run
 Restart=always
 RestartSec=10
+TimeoutStopSec=20
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=embr-reader
 NoNewPrivileges=true
+PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=/var/lib/embr/readings
+ProtectHome=read-only
+ReadWritePaths=/var/lib/embr /home/embr/.bun
+ReadOnlyPaths=/etc/embr
 
 [Install]
 WantedBy=multi-user.target

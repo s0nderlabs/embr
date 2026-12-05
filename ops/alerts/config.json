@@ -1,0 +1,17 @@
+{
+  "apiHealth": "https://api.embr.s0nderlabs.com/health",
+  "box": "ubuntu@13.229.2.221",
+  "realGpus": ["H100", "H200", "B200"],
+  "demoGpu": "dH100",
+  "fixLateAfterUtcMin": 120,
+  "readerStaleSecs": 7200,
+  "keeperStaleSecs": 1800,
+  "primaryStaleSecs": 1500,
+  "apiDownConfirmRuns": 2,
+  "minSol": {
+    "keeper": 0.15,
+    "faucet-op": 0.1,
+    "cre-sim": 0.03,
+    "poster-standby": 0.02
+  }
+}
