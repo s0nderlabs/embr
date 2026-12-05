@@ -1,0 +1,12 @@
+{
+  "name": "@embr/phoenix",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "bun test",
+    "oracle": "cd ../../prototypes/phoenix-cpi/oracle && F=../../../packages/phoenix/test/fixtures/oracle.json && cargo run --release > $F.tmp && mv $F.tmp $F || { rm -f $F.tmp; exit 1; }"
+  }
+}

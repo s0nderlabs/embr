@@ -1,0 +1,162 @@
+{
+ "rpc": "https://api.devnet.solana.com",
+ "startLamports": 3686859429,
+ "baseMint": "5vZ9wsPDrByuyW6MyzYZWLFxQwcwGKftVQqoxnKXE6fp",
+ "quoteMint": "ADZKovCwHe9kJQ2zPg3t6WqYpV9pZ9FbBcZMbkb2SSgM",
+ "market": "EZEfD1aYWmFk24zbEiWVJjjipn8uGjZGCPAhg5nLtrvM",
+ "quoted": true,
+ "steps": [
+  {
+   "label": "create mints",
+   "sig": "5Fpd98YPvNdZgy8JrcNXj2duae8BgEUALYUhX5JDi3XidcVjh4bMYsqDiViAUpwt7VTVQvRhGGChB2uwEbkXLhjh"
+  },
+  {
+   "label": "init market",
+   "sig": "3fT9EVTNzRnHcAq9Fut3jSgKN62UJ2YtdecqGnA5MjLHNiYq7RNUCSmSR27NFwND4GtNLh2gPJmy1pdZ2Rmh9HzR"
+  },
+  {
+   "label": "activate + maker seat",
+   "sig": "3W29rxutYe2tMQkeChAQVhgcJmj9GymjpESCsLb4N7Gr5SSenshc1vUhqtRkZThHLzNnfYrLNREG7RoZotpmnsTu"
+  },
+  {
+   "label": "maker ATAs + mint",
+   "sig": "4QZatzKY8Hk8SJLkFc8kYsrdKBvJALrXmSAnpiNeM94HECQADYq8sBPX9qFarHCYsubza5WuPSiVacbKrGN54jTV"
+  },
+  {
+   "label": "maker quotes",
+   "sig": "rzF2Xusj1tSQeakfcUL5nGgNWfwG3X22JuTnySL2MrU4QjfJqLMYx7YtcNUszZGNVE4rfas2hLYJdQTDiPqp9jD"
+  },
+  {
+   "label": "init exec accounts",
+   "sig": "41NniqFGEh57cZETxfuMh4sdSUnnKomi6qKvvwe6LBNYWnm3coADpZF5NGjUpbGAMV2pBcSTbr13ycyA29HJe5AS"
+  },
+  {
+   "label": "CPI buy 4 Long @<=4.65",
+   "sig": "2pfJVEQB8hCTKZtxJSRH8DVgsKasKPXxejkGTeQZhbjCkKLwzq3fKutvMX7KhptVdnj4ZbBveSH6XTd6dkH5dhSV"
+  },
+  {
+   "label": "CPI sell 2 Long @>=4.40",
+   "sig": "2ctxsW3jckHHroZV2USkjTzhTJLJwiom1nvM293wbUhWcJjDeeFWudZsF8BPDgL7c2xPiU7wjLYAy1SZbti6TCjy"
+  },
+  {
+   "label": "user setup",
+   "sig": "d9sKwzTeTLNYkoubhjmhDrbhYYHpKv9cS2Kb8DPpnRSmxUpvuUpc2L1qD8ma8j7YxF2k1n5WvUtspoWiMSpZgVb"
+  },
+  {
+   "label": "user buy 1 Long @<=4.65",
+   "sig": "BjgjPPWnCuV2XHKfZBEeo4n3tHFmGrMFx4XUvYVR7jtdSZC2ZCLQgmyMuqHE3YjfmAXtgPmuY77HQU9FMZu1BLD"
+  },
+  {
+   "label": "user SOL back",
+   "sig": "5kdn2RgNMptMp1sq7VWLCyTgbwDTihev4jyyyJRv23XVu4o4yYJcY6ci8QFyhVejcTZ3JjxFXnH1xZkzGx45MXUm"
+  },
+  {
+   "label": "maker cancel all + withdraw",
+   "sig": "Jyd8ATczpWaZYhSen6vNTnELRXiwNKFeFHjc9NcRmG9UHAr96i85RQw2FHaTTCfpibWbd2aRZvUJNGu5UfJv1Yg"
+  },
+  {
+   "label": "retire + evict seat",
+   "sig": "4a8D8XTNDNe1qNMpaAuixM7PckFGmsfCmbMon3kWZp2s4oaa92zbg4QibMfS5EjMK8z5u8NMr7Q6WUMgyxMqv2LK"
+  },
+  {
+   "label": "Paused -> Closed -> Tombstoned",
+   "sig": "3MaPBkrREP5Ae21TzkkpoGGpxSdpY8JQuVHQjpNuHBJxgnQw92B1nVLRufwpRkFSckeP7XsMjonuuzykaGzqHeBr"
+  }
+ ],
+ "bookAfterQuotes": {
+  "bids": [
+   {
+    "price": "4500000",
+    "size": "10000000"
+   }
+  ],
+  "asks": [
+   {
+    "price": "4600000",
+    "size": "10000000"
+   },
+   {
+    "price": "4700000",
+    "size": "5000000"
+   }
+  ],
+  "traders": 1
+ },
+ "decoderMatchesQuotes": true,
+ "exec": {
+  "exec": "HyFZh5K8MJC1BDNNHHMpsF6tLKGD9Xz7UqEuEWkAwcHK",
+  "execUsd": "DKrNqbwAgagB1nPK75DbpmGQitKWMWiivJX3q56jddx8",
+  "execTok": "59WZ7mTiYxQd78XRoNvQGXmvh2NNxfqeNRMFjgomwM44"
+ },
+ "execReady": true,
+ "cpiBuy": {
+  "label": "CPI buy 4 Long @<=4.65",
+  "sig": "2pfJVEQB8hCTKZtxJSRH8DVgsKasKPXxejkGTeQZhbjCkKLwzq3fKutvMX7KhptVdnj4ZbBveSH6XTd6dkH5dhSV",
+  "cu": 38130,
+  "returnBase": "4000000",
+  "returnQuote": "18400000",
+  "baseDelta": "4000000",
+  "quoteDelta": "-18400000",
+  "cuLogs": [
+   "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 138 of 170523 compute units",
+   "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 167675 compute units",
+   "Program PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY consumed 582 of 165170 compute units",
+   "Program PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY consumed 21020 of 185070 compute units",
+   "Program 2xpwG6L7XQMa6EQ9uaS3NjfeWesoBCZHqYFQyh1R6M5k consumed 38130 of 200000 compute units"
+  ]
+ },
+ "cpiSell": {
+  "label": "CPI sell 2 Long @>=4.40",
+  "sig": "2ctxsW3jckHHroZV2USkjTzhTJLJwiom1nvM293wbUhWcJjDeeFWudZsF8BPDgL7c2xPiU7wjLYAy1SZbti6TCjy",
+  "cu": 38111,
+  "returnBase": "2000000",
+  "returnQuote": "9000000",
+  "baseDelta": "-2000000",
+  "quoteDelta": "9000000",
+  "cuLogs": [
+   "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 138 of 170539 compute units",
+   "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 167691 compute units",
+   "Program PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY consumed 582 of 165186 compute units",
+   "Program PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY consumed 21004 of 185070 compute units",
+   "Program 2xpwG6L7XQMa6EQ9uaS3NjfeWesoBCZHqYFQyh1R6M5k consumed 38111 of 200000 compute units"
+  ]
+ },
+ "cpiTooBigSim": {
+  "err": {
+   "InstructionError": [
+    0,
+    {
+     "Custom": 15
+    }
+   ]
+  },
+  "minFillLog": true
+ },
+ "userBuy": {
+  "user": "5fUn927ABqbn497m6anZgrRHD3dDm3aEjeKQt5C5cU8H",
+  "sig": "BjgjPPWnCuV2XHKfZBEeo4n3tHFmGrMFx4XUvYVR7jtdSZC2ZCLQgmyMuqHE3YjfmAXtgPmuY77HQU9FMZu1BLD",
+  "cu": 21020,
+  "base": "1000000",
+  "quote": "5400000"
+ },
+ "beforeTombstone": {
+  "status": "Active",
+  "bids": 0,
+  "asks": 0,
+  "traders": 0
+ },
+ "tombstone": {
+  "marketAccountAfter": null,
+  "adminGainLamports": 219045400
+ },
+ "endLamports": 3678997929,
+ "spentLamports": 7861500,
+ "program": {
+  "id": "2xpwG6L7XQMa6EQ9uaS3NjfeWesoBCZHqYFQyh1R6M5k",
+  "deploySig": "4HZg1mAMve5YJFouzHAm91EtceHXwKEH7bEe3Fndeq8M4iUTcDwZkVHynPB59yCHVvoyCbFnYYb6AVBzQKYHeg8",
+  "deployCostSol": 0.4874,
+  "closedReclaimedSol": 0.467035475,
+  "note": "built with cargo build-sbf --arch v3 (the default v0 is rejected by devnet); a first v0 deploy failed and its 0.507 SOL buffer was closed"
+ },
+ "adminBalanceAfterAllSol": 4.146028404
+}

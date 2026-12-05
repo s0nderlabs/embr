@@ -1,0 +1,16 @@
+# Test oracle only: prints Phoenix instructions built by the official phoenix-v1
+# crate so packages/phoenix can be checked byte for byte. Never shipped, never
+# a dependency of anything else. Own workspace (old solana-program 1.14.9).
+[workspace]
+
+[package]
+name = "phoenix-oracle"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+phoenix-v1 = "=0.2.4"
+solana-program = "=1.14.9"
+serde_json = "1"
+base64 = "0.21"
