@@ -1,0 +1,149 @@
+{
+  "cluster": "devnet",
+  "program": "embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj",
+  "phoenix": "PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY",
+  "keys": {
+    "admin": "Exbhf93oxME29ZxtgpVMyC9PHvTZ4dLnGi5uP5rgHer6",
+    "keeper": "FgtE6fU4rpwDPEKBr77dsukkBnvSs5x9fajiTCKGnuxP",
+    "faucet-op": "G5FTSGGzjiFeTRd7rSZ4paWs6B94Kx3J5p5dyMuVtLvZ",
+    "poster-standby": "F3htFnFLvCNtZo2L6Xdg9uSQ79MmUVSNd7YrxvAjTQZi",
+    "tusd-mint": "7tNVHBi11og11H8ZFNQo4mwmnQvg51YkNYJcGPSgPNzC",
+    "cre-sim": "AZJXHAixkBc24gtpNFmPBCiSSuBNXZ9g7ypi72gviZSe"
+  },
+  "gpus": {
+    "H100": {
+      "address": "3BrNAtwJnHwzNV4Z2PARkqutjKEFBLnwJKtSFcFB7w6e",
+      "demo": false,
+      "daySecs": 86400,
+      "epochTs": 0,
+      "epochDay": 0,
+      "firstDay": 20793,
+      "graceSecs": 21600
+    },
+    "H200": {
+      "address": "5getkb5LJozZcoHrmLaCVzT458hX3JZyitKbKJRyq9ae",
+      "demo": false,
+      "daySecs": 86400,
+      "epochTs": 0,
+      "epochDay": 0,
+      "firstDay": 20793,
+      "graceSecs": 21600
+    },
+    "B200": {
+      "address": "3yyeC6H3R5nhtJXh5fVXpLnktKc6gYR7vm5vYD9xZo8C",
+      "demo": false,
+      "daySecs": 86400,
+      "epochTs": 0,
+      "epochDay": 0,
+      "firstDay": 20793,
+      "graceSecs": 21600
+    },
+    "dH100": {
+      "address": "CfbiaHcLXLAj84gwc3fNkQPDg5TzgXYM17wrVP14wiqT",
+      "demo": true,
+      "daySecs": 600,
+      "epochTs": 1796486880,
+      "epochDay": 20727,
+      "firstDay": 20727,
+      "graceSecs": 300
+    }
+  },
+  "demo": {
+    "months": {
+      "24321": {
+        "month": 24321,
+        "label": "2026-10",
+        "series": "GaHhsGg4umnDJqAonKMrPTwLZswtKeRh7X8EgxMhFQae",
+        "longMint": "FdoT2WdjFJWqSsoP4mat4ehubzvq9wwqa5tthPjkRDBj",
+        "shortMint": "FU6RLr1PEoYJa6ycGU4H8fxdnKihPdn4VASMRinRm3em",
+        "sigs": {
+          "list": "4RCk5d4iyopgBQFJrF3Zs35FevAYPtjbN2Ab3wJvof2z4xRCjCLGVVpWRBkR3p6cEhVNvn6qXYnGttTHcLhDDRWp",
+          "long_init": "5u2XqJJff3MnzzLiPFSoL3qdwQ8Cgfh62RDY28Y3VEZp4KFt131D4M4TxdQFRRFxeZznutawL6RCuptyoQbXEu4d",
+          "long_activate": "aCRzPFzpfVTgrvEVY86vAoZH2Svn6irKb7QNwvphBQKP1dMRnBr6UuP3wXa2AAEeSwWvhya7CmYf6qvosCDhjSR",
+          "short_init": "4G5w4jU1BaS8szsRdo3qGWsuUZpTHkY5h2xDVfpv6zz5MpbwhxQZsiCtXDiqHKrY8dP74pjDWDVr6t2tpArKhiCE",
+          "short_activate": "5h8KWoVWbcSjcwy6YcjSKnjhRTgVqcU71kPvQGR1gJVvd2D9oAsCTrjwJSPXLQWJJVrB5DgyQuNiM314Q9gbfcd9",
+          "set_markets": "2353988jw5Y21gEjucKJoqU47SuNHTB97qaE2jks3gZWwPq35Eia3BRS7jqJPeq9BCVMUTSgMJ93VeBfRsyQkatu"
+        },
+        "longMarket": "13qDMcm37Ai5NCKh4rYeWVr8ZV7QASPCdU2F8Zd3yA6r",
+        "shortMarket": "9QR9hrqWxCorPfEAJhKmLzuxd8HmoyPTbZJLy8LAKBbY",
+        "marketsSet": true
+      }
+    },
+    "gpu": "CfbiaHcLXLAj84gwc3fNkQPDg5TzgXYM17wrVP14wiqT",
+    "fixes": {
+      "20728": "511Rzj9xhusEb99v4gqZFPGt3z4F6TkexwGCfXtoEtyvKXTsue3KCSw9KGbMXXsha9wRdqztSsSU4Gxd6jDr4L2U",
+      "20729": "52eY3vsymZjEqpovouiBXeAnfs7RsDadC2Vgs9HPSo9aVPnEeJtnrAQAGB3fagBwHjPY2wqpDDC5LYXGZJKXPWhR",
+      "20730": "2LHaTD3jEVfQskA7KJ1k3D1xzy64Agc6UjeDNgKCdDMXq6KuTqJVrYFs76KCxiokEXyPgs9D8ZnYJ2ahJawE4ZL"
+    }
+  },
+  "sigs": {
+    "fund_keeper_1796486377544": "3Wpa8MPuQj1SX78hLy3o4jqpiKagrKsbuZzaxuk57zHwt2EgX7fwJAidGrimLiUE8fzdkjm7jWvkWY4fqTJiLwpe",
+    "fund_faucet-op_1796486380159": "MW3ty6YxqVHggPhue3xnn99AWXSEDqYn2pMEVVkHd26fHoP3kW9r4uYQC9o6CybdL5quauo6TigDF95THGr9fP7",
+    "fund_poster-standby_1796486382799": "2U9fdZy8FgpYMsET5oQr4vwqZdjmLn2qGjt7UEYM14HaKb5PimXVBHYDvrUazgp5ydWHH2b63XruufHxbcxPsY2f",
+    "tusd_create": "2kMcuqejriMSVDVQKtFUgAAkmNUJSTVT7gTWtdfBGG79CzyNcvknJhb1Ryo6JrnZJbybphzPRjxYEDqwFs6HWfoX",
+    "initialize": "2ZPMBbcjUz3H8K2b5Fg42MeVqrNZ7ezGsDcg7ayNXCTaYn9nTzf3Kgg6uGvyxeuPi8JTTXNhpNBGsWtfKYAAgCGK",
+    "set_roles": "459TL1iskn7PcKr8vqZLdhCfVLt2PLnfJCf3m92rKxui5LB4RsEndAg9Cm32smUFhMVxhS4gi4Pxj7XuMvivSJsw",
+    "register_H100": "56TUcj8Skv2A1j41bkpU2L4gUAAaJBRTwxQnawbqPxHTbf6wCmsA4VSPAjnbxN2YJSqZ5YddV3vFNNXEgj2s4Zrt",
+    "register_H200": "Y8iK4gA6BT1kxE65GJTjyrcuzbWH2rGDCju1QiJ6u2pg7YgekDYoD1Gdgbz4oFTkNQZUr14sULWmzWe2a5Se2FX",
+    "register_B200": "Z59kPbpWbkumAKRJPxYrZmNP2uac2uMoEM5w9VqFGUwkeT5LFRe4kmcAaBdX87wEpndh9SXLTkHWeU7askeJcnQ",
+    "mint_float_keeper": "3ckjSuiUMMWsG7YKrT7XVMHbmREQhmp18xcRFPtXsFLvuTxHXu7HnPynXt1QwJS9ejv8dte27rWLRVbx5ENhuTLR",
+    "register_dH100": "2ZDnpzovCuNmdfbozNAvFWpGSRM5HX2cfoTfvBoHxb9RmUyHFCoUEL7r1xC8K2VuModkYDSe6K8S4Uk2y3jUbgDD"
+  },
+  "tusd": {
+    "mint": "7tNVHBi11og11H8ZFNQo4mwmnQvg51YkNYJcGPSgPNzC",
+    "metadata": "C9wPiUc3sm9T2JAVTbzwomgUkwiX6UpfKJBxs5fMKY6X",
+    "name": "embr test dollar",
+    "symbol": "tUSD",
+    "decimals": 6
+  },
+  "config": "Djebt9a1G2CyV5X84GwUBBVuWxijEuiqJaoNKyMhf567",
+  "exec": "DdYMA9ek8HoXWBpmSZgnUoGQY44E2x2VnUZ2QV4t5eXe",
+  "execUsd": "486WW3mf6GUpD67rWvuJFhKdXkr7bmaHBwKDqFBrBNLT",
+  "cre": {
+    "forwarderAuthority": "8VW7mk8k2rLSyp9ZsEREA1SncAQQxRHjUhhddHK2rP5K",
+    "transmitter": "AZJXHAixkBc24gtpNFmPBCiSSuBNXZ9g7ypi72gviZSe",
+    "workflowOwnerHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "workflowNameAscii": "6974fe65d6",
+    "forwarder": "mock"
+  },
+  "tombstoned": {
+    "EaRhxJPJ76Q6DmQqfoGFURp5UUsWu69VFz9fMim7iH9V": {
+      "sigs": {
+        "cancel_withdraw_Exbhf9": "5E7KMM1cr6snZ9fE5ENwKGbuhW1TnoCZAmv4nFocx48t98tiFguqgvGvVySNPxwDPdrMcnk7E9bjFmV3CcqgmWZW",
+        "evict_Exbhf9": "5AS6D8mTamQWxsn2rq4QSvg6RSbcH4WzSuWJB5k926SswfWsN9cqdyurvwvDgSuccjBqmuZUSbTHBSFDKFat3Hd6",
+        "evict_FzXAp4": "2GbuGPKvgE79KtCi9yrjiTSP1id6gM4GX83RubqPTFwdSZJVhqB636LJayz5QxWm3Ua9vcxb9wYjBNBW23KaD9S7",
+        "tombstone": "612UkEUEju1jT2agkqh681955uyPyr6H8NvU626ZSK1unoEmRcYndJbtQhEcDyCrLENstUhWqkaenAfoU5w5QPNF"
+      },
+      "recoveredLamports": "592081120"
+    }
+  },
+  "testWallet": {
+    "wallet": "3JNxGdhbBxX1PDwjGth97AJNW3FpAGcfbkMnNZ9q4ySb",
+    "series": "GaHhsGg4umnDJqAonKMrPTwLZswtKeRh7X8EgxMhFQae",
+    "positions": [
+      "5y9quYz7ZDHCFDAeUrkx7vs5whsuazdPNN52G6dZrX1H",
+      "8J95v6MZe22jyMuCYmDfcBnkCsZbvdehUnfsLhKZCm8C"
+    ],
+    "sigs": {
+      "faucet": "5a84TVQTjJ5cVo9b3GCYNLWv9f3TTiXfa3AvAb8cNxDuEgaYy65Wd35futrkEpcjtcHPrd781DGW2RW5Eq9UTLK6",
+      "phoenix_buy_stream": "SpLfwGnU3vsDKd8VPDYKRQa1tPGfdEqYisonLDnp5jJVbGDUkisCq9gaAqiM8bog2M5PdfFA1X21PQyPQaga7dE",
+      "mint_pair_stream_short": "XqxR8rrFndn7fUEVJ5W4z4LD2DvutoCdN9ftzz8Gn78AfST5vD5qtxM88GUcsrowjA9GRokb2X6uQHaAp7954oM"
+    }
+  },
+  "testIntent": {
+    "intent": "7f83UdRBRGHboPimEa6Ng5kwsgL2cBVL9dyM2LuRfMgU",
+    "series": "GaHhsGg4umnDJqAonKMrPTwLZswtKeRh7X8EgxMhFQae",
+    "create": "5sW4Af7o1feUPS2h3BXYVmjTcTY3XptGhPd1BZwQ8tpdcaJc9XgE5BmHCcmRkGeQ8gwehb18Uc3HnZepLypdZB7j"
+  },
+  "proofs": {
+    "note": "keeper run Dec 5 2026 from 16:06 UTC; dH100 day 2026-10-01 was posted by the CRE lane (flags CRE), later days by the keeper",
+    "phoenixBuyFromKeeperAsk_streamOutLong": "SpLfwGnU3vsDKd8VPDYKRQa1tPGfdEqYisonLDnp5jJVbGDUkisCq9gaAqiM8bog2M5PdfFA1X21PQyPQaga7dE",
+    "mintPair_streamOutShort": "XqxR8rrFndn7fUEVJ5W4z4LD2DvutoCdN9ftzz8Gn78AfST5vD5qtxM88GUcsrowjA9GRokb2X6uQHaAp7954oM",
+    "claimMany_k2": "jGvY2cBmgjvmp39YoieZ4cgkVwTPMMyBffZFabPYJbZHN8csj2ZCD1DH7EE3fqptKRMXHS3PU5EKm3iGkVModSb",
+    "claimMany_k3": "3ZTQLCDqXmeVwSqs3NN7oo3j2eCJiLiWWMpCvHFPJSZHYMF3kAtCueggSNw1RwebBwEK4DJCNmuxbBkXZmwgbgEV",
+    "firstQuotesLong": "5GVtrwykQTDRp92Tpn1MvhcVfZajveA6QChkxg6jQy1bTAuGzoheBpK9X1PAvqmrqb4LJpqQumiWe1LqRkxydrJH",
+    "firstQuotesShort": "5Zd1NNpi4nqpU7dHjKS7ZRmT6rGqSYgYWHU9rv8osAoLMAXgVN6cPoJnEckNkhs8M62oauGT5BQH27SB5C2oT2on",
+    "keeperMintPair": "2koK496cMA8SmLhRiiuBuFosQkVErvpJENH8Eaza3w1W27QkcqMqhe9N9WKHSqab9QZ1UhUY3EmYiG3oF2we13Zx",
+    "syncK1to2": "3RwRHD29awWbHRMSfJvAnsFrfBCph9yUzyY6SrALvkscnZCiQDna6yhmcfjGzo59eU4wi3NEkw2FnfJTJ5upYEeB"
+  }
+}

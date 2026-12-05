@@ -10,7 +10,40 @@
       "version": "0.1.0",
       "dependencies": {
         "@embr/client": "workspace:*",
+        "@embr/learn": "workspace:*",
+        "@embr/phoenix": "workspace:*",
+        "@embr/sources": "workspace:*",
+        "@solana/kit": "^8.6.0",
         "hono": "^4.10.0",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.3.0",
+        "typescript": "^5.9.0",
+      },
+    },
+    "apps/keeper": {
+      "name": "@embr/keeper",
+      "version": "0.1.0",
+      "dependencies": {
+        "@embr/client": "workspace:*",
+        "@embr/phoenix": "workspace:*",
+        "@solana/kit": "8.6.0",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.3.0",
+        "typescript": "^5.9.0",
+      },
+    },
+    "apps/reader": {
+      "name": "@embr/reader",
+      "version": "0.1.0",
+      "bin": {
+        "embr-reader": "src/main.ts",
+      },
+      "dependencies": {
+        "@embr/client": "workspace:*",
+        "@embr/sources": "workspace:*",
+        "@solana/kit": "^8.6.0",
       },
       "devDependencies": {
         "@types/bun": "^1.3.0",
@@ -21,6 +54,7 @@
       "name": "@embr/client",
       "version": "0.0.0",
       "dependencies": {
+        "@embr/phoenix": "workspace:*",
         "@solana/kit": "^8.6.0",
         "@solana/program-client-core": "^8.5.0",
       },
@@ -33,6 +67,9 @@
     "packages/learn": {
       "name": "@embr/learn",
       "version": "0.1.0",
+      "devDependencies": {
+        "@types/bun": "^1.3.0",
+      },
     },
     "packages/phoenix": {
       "name": "@embr/phoenix",
@@ -70,9 +107,13 @@
 
     "@embr/client": ["@embr/client@workspace:packages/client"],
 
+    "@embr/keeper": ["@embr/keeper@workspace:apps/keeper"],
+
     "@embr/learn": ["@embr/learn@workspace:packages/learn"],
 
     "@embr/phoenix": ["@embr/phoenix@workspace:packages/phoenix"],
+
+    "@embr/reader": ["@embr/reader@workspace:apps/reader"],
 
     "@embr/sources": ["@embr/sources@workspace:packages/sources"],
 
