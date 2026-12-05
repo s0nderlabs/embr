@@ -8,6 +8,9 @@ set -euo pipefail
 SRC="${1:?usage: box-build.sh <src-dir>}"
 LIB=embr
 AGAVE=4.1.2
+# Bytecode target. solana-verify defaults to sbpf v0, which devnet/mainnet no longer accept for
+# deploys ("sbpf_version required by the executable ... not enabled"); anchor build targets v3.
+ARCH=v3
 SV_VERSION=0.6.1
 SV="${SOLANA_VERIFY:-$HOME/verify/bin/solana-verify}"
 # Digest solana-verify v0.6.1 pins for Agave 4.1.2 (src/image_config.rs). Same image either way:
@@ -43,10 +46,11 @@ fi
 docker pull -q "$IMAGE" >/dev/null
 echo "image id: $(docker image inspect --format '{{.Id}}' "$IMAGE")"
 echo "solana-verify: $("$SV" --version)"
+echo "sbpf arch: $ARCH"
 echo "source commit: $(cat .source-commit 2>/dev/null || echo unknown)"
 
 t0=$(date +%s)
-"$SV" build --library-name "$LIB" "${BASE[@]}" 2>&1 | tee build.log
+"$SV" build --library-name "$LIB" --arch "$ARCH" "${BASE[@]}" 2>&1 | tee build.log
 t1=$(date +%s)
 
 SO="target/deploy/$LIB.so"

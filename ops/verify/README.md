@@ -131,3 +131,12 @@ The local half (same image, same flags, same hash rule) is what the rehearsal pr
   program key). Remove old run dirs by their exact name with `sudo rm -rf ~/verify/src-<name>`.
 - `ubuntu` was added to the `docker` group for this (Dec 6). The embr API does not use docker.
 - The image is 4.92 GB; the root disk had 31 GB free.
+
+## sbpf arch (Dec 6 2026)
+
+`solana-verify build` defaults to `--arch v0`. Devnet refuses to deploy a v0 executable
+("Detected sbpf_version required by the executable which are not enabled"), while `anchor build`
+targets v3, so `box-build.sh` passes `--arch v3`. Anyone re-running the verification (locally or the
+OtterSec remote job) must pass the same `--arch v3`, or the hash will not match. The first freeze at
+8e379ad (v0, executable hash 15f28757...) was never deployed for this reason.
+
