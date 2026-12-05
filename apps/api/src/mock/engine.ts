@@ -71,6 +71,7 @@ import {
 } from "@embr/client/src/constants";
 import { isoDate, monthLabel, usd, gpuHours, dayLabel } from "@embr/client/src/format";
 import { centRound as roundToTick, daysIn, firstDayOf, monthIndex } from "@embr/client/src/math";
+import { dailyPay, payoutBounds } from "@embr/client/src/previews";
 import { tokenName, tokenSymbol } from "@embr/client/src/registry";
 import { CLOUDS, COMPUTE_CHAIN, LABS, METHOD_TEXT, NEWS, TWO_WAYS } from "./content";
 import {
@@ -81,8 +82,6 @@ import {
   clamp,
   coneBounds as cone,
   fairValue as fairLong,
-  gLong,
-  gShort,
   owed,
   settleValue,
   type SeriesMath,
@@ -1515,13 +1514,13 @@ export class MockEngine {
     const book = se.books[side];
     const w = this.walk(action === "buy" ? book.asks : book.bids, q);
     const m = this.math(se);
-    const N = BigInt(se.n);
-    const left = BigInt(se.n - se.k);
-    const worstPay = side === "long" ? (q * gLong(m)) / (N * U) : (q * gShort(m)) / (N * U);
-    const bestPay = side === "long" ? (q * (m.s + left * m.cap)) / (N * U) : (q * (N * m.cap - m.s - left * m.floor)) / (N * U);
+    // money fields describe what can fill: when the book is too thin (ok:false) they are for
+    // maxFillable, never for the full requested q (UI nit, Dec 5). Payout and daily-pay math is
+    // the client's (packages/client/src/previews.ts), so mock, live and UI agree.
+    const qq = w.filled;
+    const { worst: worstPay, best: bestPay } = payoutBounds(m, side, qq);
     const cost = action === "buy" ? ceilDiv(w.num, U) : w.num / U;
-    const x = clamp(this.xOf(se), se.floor, se.cap);
-    const daily1 = side === "long" ? (q * (x - se.floor)) / (N * U) : (q * (se.cap - x)) / (N * U);
+    const daily1 = dailyPay(m, side, qq, this.xOf(se));
     const out: TradePreview = {
       ...base,
       ok: w.filled === q,

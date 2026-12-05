@@ -5,12 +5,20 @@
   "type": "module",
   "scripts": {
     "dev:mock": "bun run src/mock/server.ts",
+    "dev:live": "bun run src/server-live.ts",
+    "start:live": "bun run src/server-live.ts",
+    "record:live": "bun run src/live/record.ts",
     "gen:fixtures": "bun run scripts/gen-fixtures.ts",
     "test": "bun test",
+    "test:live": "bun test test/live",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@embr/client": "workspace:*",
+    "@embr/learn": "workspace:*",
+    "@embr/phoenix": "workspace:*",
+    "@embr/sources": "workspace:*",
+    "@solana/kit": "^8.6.0",
     "hono": "^4.10.0"
   },
   "devDependencies": {

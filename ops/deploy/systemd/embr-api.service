@@ -1,0 +1,30 @@
+# embr live API (apps/api/src/server-live.ts) on 127.0.0.1:8787, behind Caddy at
+# https://api.embr.s0nderlabs.com (reverse_proxy with flush_interval -1 for SSE).
+# Installed by ops/deploy/deploy.sh. Settings: /etc/embr/embr-api.env (template in ops/deploy/env).
+[Unit]
+Description=embr live API (REST + SSE relay + faucet)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=embr
+Group=embr
+WorkingDirectory=/opt/embr/apps/api
+EnvironmentFile=/etc/embr/embr-api.env
+ExecStart=/home/embr/.bun/bin/bun run /opt/embr/apps/api/src/server-live.ts
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=embr-api
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/embr /home/embr/.bun
+ReadOnlyPaths=/etc/embr
+
+[Install]
+WantedBy=multi-user.target

@@ -3,8 +3,9 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
-import type { ErrorCode, GpuId, MockAction, PreviewRequest, Side } from "@embr/client/src/types";
+import type { ErrorCode, GpuId, MockAction, Side } from "@embr/client/src/types";
 import { SSE_KEEPALIVE_SECS } from "@embr/client/src/constants";
+import { checkPreview } from "../live/validate";
 import { type MockEngine, type StreamEntry } from "./engine";
 
 export interface MockAppOptions {
@@ -141,9 +142,12 @@ export function createMockApp(engine: MockEngine, opts: MockAppOptions = {}) {
   });
 
   app.post("/v1/preview", async (c) => {
-    const b = await body<PreviewRequest>(c);
-    if (!b) return c.json(err("BadRequest", "JSON body required"), 400);
-    const r = engine.preview(b);
+    const raw = await body<unknown>(c);
+    if (raw === null) return c.json(err("BadRequest", "JSON body required"), 400);
+    // name the missing or bad field instead of surfacing a raw JS error (UI nit, Dec 5)
+    const chk = checkPreview(raw);
+    if (!chk.ok) return c.json(err("BadRequest", chk.message), 400);
+    const r = engine.preview(chk.req);
     if ("error" in r && !("ok" in r)) return c.json(r, r.error === "NotFound" ? 404 : 400);
     return c.json(r);
   });

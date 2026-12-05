@@ -1,0 +1,30 @@
+# embr keeper (apps/keeper: maker quotes on Phoenix, daily claims, demo clock, crank).
+# PLACEHOLDER owned by the keeper lane: the unit shape is final, the env file is theirs to fill.
+# Installed (not started) by ops/deploy/deploy.sh; start with SERVICES=api,keeper.
+[Unit]
+Description=embr keeper (maker, claims, demo clock)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=embr
+Group=embr
+WorkingDirectory=/opt/embr/apps/keeper
+EnvironmentFile=/etc/embr/embr-keeper.env
+ExecStart=/home/embr/.bun/bin/bun run /opt/embr/apps/keeper/src/main.ts
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=embr-keeper
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/embr /home/embr/.bun
+ReadOnlyPaths=/etc/embr
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+# embr reader (apps/reader: hourly cloud reads, daily evidence files, standby fix poster).
+# PLACEHOLDER owned by the reader lane: the unit shape is final, the env file is theirs to fill.
+# Installed (not started) by ops/deploy/deploy.sh; start with SERVICES=api,reader.
+[Unit]
+Description=embr reader (hourly cloud prices, evidence, standby poster)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=embr
+Group=embr
+WorkingDirectory=/opt/embr/apps/reader
+EnvironmentFile=/etc/embr/embr-reader.env
+ExecStart=/home/embr/.bun/bin/bun run /opt/embr/apps/reader/src/main.ts run
+Restart=always
+RestartSec=10
+TimeoutStopSec=20
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=embr-reader
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/embr /home/embr/.bun
+ReadOnlyPaths=/etc/embr
+
+[Install]
+WantedBy=multi-user.target

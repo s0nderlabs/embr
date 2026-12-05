@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Deploy embr to the AWS box (embr-box, ubuntu@13.229.2.221). Run from the Mac, repo root or anywhere:
+#
+#   ops/deploy/deploy.sh                    # sync + install + (re)start embr-api
+#   SERVICES=api,keeper ops/deploy/deploy.sh  # also start embr-keeper (env file must be filled)
+#   SKIP_SYNC=1 ops/deploy/deploy.sh        # only rewrite env files / keys and restart
+#
+# What it does:
+#   1. rsync the repo to /opt/embr as user embr (excludes target, node_modules, .git, .claude,
+#      keys and env files), so the box never receives a secret through the repo copy
+#   2. bun install --production as embr
+#   3. scp the keys a service needs into a private staging dir, install them in
+#      /etc/embr/secrets (mode 600, owner embr), then delete the staging copies
+#   4. write /etc/embr/<service>.env from ops/deploy/env/*.template, with the Helius URL read from
+#      the Mac keychain at deploy time (never printed, never stored in the repo)
+#   5. install the systemd units, daemon-reload, enable + restart the selected services
+#   6. check http://127.0.0.1:8787/health on the box
+# Secrets are never echoed: the Helius key only travels inside the env file over ssh.
+set -euo pipefail
+
+HOST="${EMBR_HOST:-ubuntu@13.229.2.221}"
+SSH_KEY="${EMBR_SSH_KEY:-$HOME/.config/embr/keys/embr-box.pem}"
+KEYS_DIR="${EMBR_KEYS_DIR:-$HOME/.config/embr/keys}"
+SERVICES="${SERVICES:-api}"
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+SSH=(ssh -i "$SSH_KEY" -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new "$HOST")
+BUN=/home/embr/.bun/bin/bun
+
+say() { printf '[deploy] %s\n' "$*"; }
+has() { [[ ",$SERVICES," == *",$1,"* ]]; }
+
+[[ -f "$SSH_KEY" ]] || { echo "missing ssh key $SSH_KEY" >&2; exit 1; }
+
+# Helius URL from the keychain (macOS); never printed
+HELIUS_KEY="$(security find-generic-password -s embr.helius-api-key -a api-key -w 2>/dev/null || true)"
+[[ -n "$HELIUS_KEY" ]] || { echo "Helius key not found in the keychain (embr.helius-api-key)" >&2; exit 1; }
+HELIUS_URL="https://devnet.helius-rpc.com/?api-key=${HELIUS_KEY}"
+
+# ---- 1. sync
+if [[ -z "${SKIP_SYNC:-}" ]]; then
+  say "rsync $REPO -> $HOST:/opt/embr"
+  rsync -az --delete \
+    --rsync-path="sudo -u embr rsync" \
+    -e "ssh -i $SSH_KEY -o StrictHostKeyChecking=accept-new" \
+    --exclude '.git/' --exclude '.claude/' --exclude 'node_modules/' --exclude 'target/' \
+    --exclude '**/target/' --exclude '.anchor/' --exclude 'test-ledger/' \
+    --exclude '*.pem' --exclude '.env' --exclude '.env.*' --exclude 'keys/' --exclude '*keypair*.json' \
+    --exclude 'apps/web/dist/' --exclude '.DS_Store' --exclude 'CLAUDE.md' --exclude '.worktrees/' \
+    "$REPO/" "$HOST:/opt/embr/"
+
+  # ---- 2. install
+  say "bun install --production (as embr)"
+  "${SSH[@]}" "cd /opt/embr && sudo -u embr -H $BUN install --production 2>&1 | tail -3"
+fi
+
+# ---- 3. keys (only the ones the selected services need)
+KEYS=()
+has api && KEYS+=(faucet-op.json)
+has keeper && KEYS+=(keeper.json)
+has reader && KEYS+=(poster-standby.json)
+if ((${#KEYS[@]})); then
+  "${SSH[@]}" 'install -d -m 700 "$HOME/.embr-incoming"'
+  for k in "${KEYS[@]}"; do
+    [[ -f "$KEYS_DIR/$k" ]] || { echo "missing key $KEYS_DIR/$k" >&2; exit 1; }
+    scp -q -p -i "$SSH_KEY" "$KEYS_DIR/$k" "$HOST:.embr-incoming/$k"
+    "${SSH[@]}" "sudo install -m 600 -o embr -g embr \"\$HOME/.embr-incoming/$k\" /etc/embr/secrets/$k && shred -u \"\$HOME/.embr-incoming/$k\""
+    say "key $k -> /etc/embr/secrets (600, embr)"
+  done
+fi
+
+# ---- 4. env files (Helius URL filled in here, sent over ssh stdin)
+write_env() {
+  local name="$1" tpl="$REPO/ops/deploy/env/$1.env.template"
+  [[ -f "$tpl" ]] || { echo "missing $tpl" >&2; exit 1; }
+  sed "s#__HELIUS_URL__#${HELIUS_URL}#g" "$tpl" | "${SSH[@]}" "sudo install -m 600 -o root -g root /dev/stdin /etc/embr/$name.env"
+  say "env /etc/embr/$name.env written"
+}
+has api && write_env embr-api
+has keeper && write_env embr-keeper
+has reader && write_env embr-reader
+
+# ---- 5. units
+say "install systemd units"
+"${SSH[@]}" "sudo install -d -o embr -g embr -m 750 /var/lib/embr /var/lib/embr/api /var/lib/embr/keeper /var/lib/embr/reader && \
+  for u in embr-api embr-keeper embr-reader; do sudo install -m 644 /opt/embr/ops/deploy/systemd/\$u.service /etc/systemd/system/\$u.service; done && \
+  sudo systemctl daemon-reload"
+for s in api keeper reader; do
+  if has "$s"; then
+    "${SSH[@]}" "sudo systemctl enable --quiet embr-$s && sudo systemctl restart embr-$s"
+    say "embr-$s restarted"
+  fi
+done
+
+# ---- 6. check
+if has api; then
+  say "waiting for embr-api /health"
+  for i in $(seq 1 20); do
+    if "${SSH[@]}" "curl -sf -m 5 http://127.0.0.1:8787/health >/dev/null"; then
+      "${SSH[@]}" "curl -s -m 5 http://127.0.0.1:8787/health | head -c 600; echo"
+      say "embr-api is up"
+      exit 0
+    fi
+    sleep 2
+  done
+  "${SSH[@]}" "sudo journalctl -u embr-api -n 40 --no-pager"
+  echo "embr-api did not come up" >&2
+  exit 1
+fi
