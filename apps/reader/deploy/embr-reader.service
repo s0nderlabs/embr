@@ -1,0 +1,25 @@
+# systemd unit for the embr reader daemon (keeper host).
+#   sudo install -m 644 embr-reader.service /etc/systemd/system/
+#   sudo install -d -o embr -g embr -m 750 /var/lib/embr/readings
+#   /etc/embr/reader.env (root:embr 0640): EMBR_RPC_URL=..., EMBR_FILES_TOKEN=..., EMBR_POSTER_KEY=/etc/embr/keys/poster-standby.json
+#   sudo systemctl enable --now embr-reader
+[Unit]
+Description=embr reader (hourly cloud reads, daily fix, standby poster)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=embr
+Group=embr
+WorkingDirectory=/opt/embr/apps/reader
+EnvironmentFile=/etc/embr/reader.env
+Environment=EMBR_DATA_DIR=/var/lib/embr/readings
+ExecStart=/usr/local/bin/bun src/main.ts run
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/embr/readings
+
+[Install]
+WantedBy=multi-user.target

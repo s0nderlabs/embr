@@ -1,23 +1,34 @@
 {
-  "schedule": "0 10 0 * * *",
+  "schedule": "0 45 0 * * *",
   "chainSelector": "16423721717087811551",
-  "receiverProgramId": "8DqKWo8ihN85eKCWXMK9M3evbWS1yoohTRy33oPXs3G5",
-  "forwarderProgramId": "7kuEAA3mSC1Tz8gQjnvH7bKFda9xSPRRin9SZbH49cNK",
+  "programId": "embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj",
   "forwarderState": "5Tipz3yhTBdVsDbaBxZkrp7Gjf3brGq5SKkxReefPMP7",
-  "forwarderAuthority": "2jRymS2izyt6njbuis7EqaUnYLwfh2a1ak7kYzEgRV9r",
-  "receiverAccounts": [
-    "cx1LSEYkXwKsVWH8LnqjQuF3nv7GRpRYY3SDKvQkNTW",
-    "6BgAgsCmvNnJEhnLLFwYYbkhfirKsVbxZVqtN84X6P84",
-    "Sysvar1nstructions1111111111111111111111111"
-  ],
-  "receiverWritable": [
-    false,
-    true,
-    false
-  ],
-  "gpuId": "H100SXM",
-  "sourceUrl": "https://api.verda.com/v1/instance-types",
-  "model": "H100",
+  "forwarderAuthority": "8VW7mk8k2rLSyp9ZsEREA1SncAQQxRHjUhhddHK2rP5K",
+  "configPda": "Djebt9a1G2CyV5X84GwUBBVuWxijEuiqJaoNKyMhf567",
+  "filesBase": "https://files.embr.s0nderlabs.com",
+  "methodHash": "3d79b19f89a94d2b40d6e5294d7806bb93295dc92ae669807d7d56005f5e8fbb",
   "dayOffset": -1,
-  "computeLimit": 200000
+  "checkPrev": true,
+  "spotCheck": {
+    "url": "https://api.verda.com/v1/instance-types",
+    "maxBytes": 250000
+  },
+  "computeLimit": 200000,
+  "targets": [
+    {
+      "gpu": "H100",
+      "onchainId": "H100",
+      "gpuIndex": "3BrNAtwJnHwzNV4Z2PARkqutjKEFBLnwJKtSFcFB7w6e"
+    },
+    {
+      "gpu": "H200",
+      "onchainId": "H200",
+      "gpuIndex": "5getkb5LJozZcoHrmLaCVzT458hX3JZyitKbKJRyq9ae"
+    },
+    {
+      "gpu": "B200",
+      "onchainId": "B200",
+      "gpuIndex": "3yyeC6H3R5nhtJXh5fVXpLnktKc6gYR7vm5vYD9xZo8C"
+    }
+  ]
 }

@@ -1,10 +1,13 @@
-# Chainlink CRE on Solana: what embr's on_report receives (P1 prototype result)
+# Chainlink CRE on Solana: how embr's daily fix is written by a CRE workflow
 
-Status, Dec 5 2026: **works end to end on Solana devnet.** A CRE workflow (TypeScript SDK) run with
-`cre workflow simulate --broadcast` fetched a public cloud price page, computed a per-GPU price,
-signed a report and delivered it through Chainlink's Solana forwarder into our own Anchor program,
-which validated the caller and the workflow identity, stored the fix and logged it. The account was
-read back from devnet.
+Status, Dec 5 2026: **the production workflow writes into `embr::on_report` on Solana devnet.**
+`apps/cre/embr-fix` fetches the published evidence file for a GPU and day, recomputes it with the
+method code itself, and writes `{gpu_id, day, values, held_mask, evidence_hash}` through Chainlink's
+mock forwarder into embr (`cre workflow simulate --broadcast`; Deploy Access is not enabled for the
+org). Proof tx (section 1): day 2026-10-01 on the demo-clock index `dH100`, flag CRE set.
+
+The P1 prototype (a separate receiver program, sections 1 and 9) proved the forwarder path first;
+it is kept for reference and its devnet program can be closed (section 8).
 
 Sources: docs.chain.link/cre (Solana write guide, forwarder directory, SDK reference, read via
 context7 and the browser on Dec 5), and the forwarder source in `smartcontractkit/chainlink-solana`
@@ -12,6 +15,23 @@ context7 and the browser on Dec 5), and the forwarder source in `smartcontractki
 layout. Everything below marked "observed" was measured on devnet or in LiteSVM, not taken from docs.
 
 ## 1. Devnet proof
+
+### 1.1 embr::on_report (production workflow, recompute path)
+
+| What | Value |
+|---|---|
+| Proof tx | `wy8ZLTmUqaqESSuuy3FPqmapFnPRga57nKnVEL6h28pjaFgzGeebCUquY4xEMtqDxbxhaTz4SjbcnRauxX8chPC` |
+| Index | `dH100` (demo clock, 600 s days with real dates), GpuIndex `CfbiaHcLXLAj84gwc3fNkQPDg5TzgXYM17wrVP14wiqT` |
+| Day | `20727` (2026-10-01), recomputed from the published `evidence/2026-10-01/H100.json` and its previous day's file |
+| Path | transmitter `AZJXHAixkBc24gtpNFmPBCiSSuBNXZ9g7ypi72gviZSe` -> mock forwarder `report` -> `embr::on_report` (FixPosted with 6 values, slot flag CRE) |
+| Compute | whole tx 17,877 CU, `on_report` 9,057 CU; fee 5,000 lamports |
+| Run | `bun scripts/proof-demo.ts` (section 7) |
+
+`ops/addresses.devnet.json` (`cre`, `proofs`) records the roles in force (mock forwarder, transmitter
+pin, simulator owner `0xaa..aa` and name `"6974fe65d6"`) and notes that later `dH100` days were posted
+by the keeper's demo role. Read any day back with `bun scripts/read-fix.ts --gpu dH100 --day 20727`.
+
+### 1.2 P1 prototype receiver (retired)
 
 | What | Value |
 |---|---|
@@ -27,10 +47,11 @@ layout. Everything below marked "observed" was measured on devnet or in LiteSVM,
 | Report 4 (owner + name + transmitter pin) | `5ZxJWENzHfuiAhmXKVJRdaZf438uN7RD46RuyukoWfuUcbrRzdoK3h9AVdKVPjqwvyu9kA2Utobq6xhQdntdW918` |
 | Negative (wrong expected owner) | no tx: preflight failed with `WrongWorkflowOwner` (6002), CLI printed `txStatus=FATAL receiver=REVERTED fee=0` |
 
-Read back after report 4 (`bun scripts/read-fix.ts`): gpu `H100SXM`, day `20791` (2026-12-04),
-values `[5560000]` ($5.56, Verda H100 SXM5 on-demand per GPU, cent rounded; reports 1 to 4 used an
-early rule, the median over every instance size, which the workflow no longer uses: it now reads the
-page with the keeper's own Verda parser, `packages/sources/src/parsers/verda.ts`, see section 4),
+Read back after report 4 (with the prototype's own read-back script, since replaced by the embr
+`read-fix.ts`): gpu `H100SXM`, day `20791` (2026-12-04), values `[5560000]` ($5.56, Verda H100 SXM5
+on-demand per GPU, cent rounded; reports 1 to 4 read one live Verda page with an early rule, the
+median over every instance size; the production workflow instead recomputes published evidence,
+section 4.4),
 evidence hash `7607704b...e6f664`, workflow_cid `11..11`, workflow_name `"6974fe65d6"`,
 workflow_owner `0xaa..aa`, report_id `0001`, metadata_len 64, count 4.
 
@@ -112,14 +133,11 @@ signatures. workflow_name = the ASCII of the first 10 hex chars of `sha256(workf
 workflow will carry its real workflow id and owner; read them from the first real delivery
 (`ReportStored` event / stored account) and set them with `set_roles`.
 
-## 4. TARGET: the interface embr::on_report must implement
+## 4. The interface embr::on_report implements
 
-**This section is the target, not a description of the tree.** The `OnReport` in
-`programs/embr/src/instructions/index.rs` today is a placeholder (`[forwarder: Signer, config,
-gpu_index]`, no instructions sysvar, owner and name always required, report without `held_mask`).
-Wired to the real forwarder it fails: the forwarder puts `forwarder_state` (not a signer) at
-position 0, so Anchor rejects account 0 as `AccountNotSigner` and every CRE delivery reverts. The
-program lane must change it to the shape below before CRE can post to embr.
+`OnReport` in `programs/embr/src/instructions/index.rs` has this shape (implemented and proven on
+devnet, section 1.1). The forwarder puts `forwarder_state` (not a signer) at position 0, so the
+earlier placeholder with a signer there could never have accepted a delivery.
 
 ### 4.1 Accounts, in this exact order
 
@@ -168,9 +186,9 @@ held_mask     u16           bit i set = values[i] is a HELD value (status uses n
 evidence_hash [u8; 32]      sha256 of the canonical evidence file (embr-evidence/1) for this GPU and day
 ```
 
-The prototype receiver and today's workflow still use the earlier payload without `held_mask`
-(`{gpu_id, day, values, evidence_hash}`); the bindings are generated from the prototype IDL, so
-they change when the workflow is pointed at embr's IDL.
+The workflow's bindings (`contracts/solana/ts/generated/Embr.ts`, `writeReportFromFixReport`) are
+generated from embr's IDL (`contracts/solana/src/idl/embr.json` = `packages/client/idl/embr.json`).
+Only the P1 prototype used the earlier payload without `held_mask`.
 
 ### 4.3 Validation order
 
@@ -206,29 +224,35 @@ Errors the prototype uses (map them to embr's error enum): WrongForwarder, BadMe
 WrongWorkflowOwner, NameNeedsOwner, WrongWorkflowName, BadReport, WrongGpu, WrongTransmitter,
 StaleDay.
 
-### 4.4 Production plan: recompute from the published evidence
+### 4.4 The production workflow: recompute from the published evidence
 
-Today's workflow (P1) reads ONE page (Verda) with the keeper's Verda parser and posts that single
-value. It proves the CRE path, not the index: a real fix is the median over every panel cloud's day
-value from 24 hourly readings, which one 5-minute CRE run cannot observe. The production design
-(lands with the keeper in P2):
+A real fix is the median over every panel cloud's day value from 24 hourly readings, which one
+5-minute CRE run cannot observe. So the keeper observes and CRE re-derives:
 
-1. The keeper reads every cloud hourly and publishes, per GPU per day, the canonical evidence file
-   (`embr-evidence/1`, docs/METHOD.md) at a fixed public URL.
-2. The CRE workflow fetches that file for each GPU (one HTTP call per GPU, well under the 15-call
-   and 250 KB limits), checks `sha256(evidence bytes) == evidence_hash` claimed inside the run, and
-   **recomputes** every cloud's day value, FRESH/HELD/OUT, the values list, `held_mask` and the
-   median with the same method code (`packages/sources` formula, pure TS, bundled into the WASM).
-   Any mismatch with the file aborts the run.
-3. It spot-checks live: for clouds whose page fits the 250 KB response cap, fetch the page now and
-   require the current reading to be consistent with the file's latest hourly reading for that cloud
-   (same parser, same value); larger pages are skipped and the skip is logged.
-4. It writes `{gpu_id, day, values, held_mask, evidence_hash}` through the forwarder to
-   `embr::on_report` (one GPU per report, 3 writes per run).
+1. The reader (`apps/reader`) reads every cloud hourly and, at 00:30 UTC, publishes per GPU per day
+   the canonical evidence file (`embr-evidence/1`, docs/METHOD.md) at
+   `https://files.embr.s0nderlabs.com/evidence/<day>/<GPU>.json` (write-once Worker,
+   `ops/files-worker`; it serves the sha256 it stored at PUT time as `x-embr-sha256`).
+2. The workflow (`apps/cre/embr-fix/main.ts`, cron 00:45 UTC) fetches that file for each GPU and,
+   with `checkPrev`, the previous day's file (one or two HTTP calls per GPU, under the 15-call and
+   250 KB limits). `verify.ts` **recomputes** every cloud's hourly selection, OK count, day value,
+   FRESH/HELD/OUT and miss count, then values, `held_mask`, n, fresh, held, median, status and action,
+   with the same method code (`packages/sources` formula, bundled into the WASM). The file must be
+   canonical JSON with the index method hash, and its bytes must hash to `x-embr-sha256`. HELD values
+   are proven against the previous day's file. Only a 404 for that file means "no previous file"
+   (holds are then read from the file and the log says `holds=file`); any other status refuses the
+   GPU. Any mismatch refuses that GPU and fails the run (non-zero exit).
+3. Spot check: one live GET of Verda's instance-types page (the one panel page under the 250 KB
+   cap), parsed with the keeper's Verda parser and compared with the file's last Verda reading.
+   **Logged, not enforced**: Verda reprices most days, and a failed fetch (timeout, DNS/TLS, page over
+   the cap) is logged as "spot check unavailable" without stopping the run.
+4. `evidence_hash = sha256(file bytes)`; one report per GPU through the forwarder to
+   `embr::on_report` (3 writes per run). A day that did not price (action CARRY) is not written.
 
 So CRE adds an independent recomputation and a live spot check on top of the keeper, and the posted
 `evidence_hash` is the hash of the same file anyone can download to redo the median. The standby
-keeper (`posters[0]`) still posts or carries if the CRE run did not land by the grace deadline.
+keeper (`posters[0]`, the reader) waits until 01:30 UTC, then posts the same values with `post_fix`
+or carries with `carry_fix` if the CRE write did not land.
 
 ## 5. Limits that shape embr (CLI `cre workflow limits export`, enforced by simulate)
 
@@ -265,50 +289,52 @@ keeper (`posters[0]`) still posts or carries if the CRE run did not land by the 
 One-time setup (from `apps/cre/embr-fix`):
 
 ```bash
-bun install                                     # cre-sdk pinned to 1.22.0
-bun scripts/make-env.ts                         # writes ../.env (0600) from the sim keys, prints no secrets
-bun run bindings                                # IDL in contracts/solana/src/idl -> typed writer
-# receiver config + PDA + workflow config (mock forwarder); add identity + transmitter pin:
-bun scripts/setup-receiver.ts --forwarder mock \
-  --owner aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --name 36393734666536356436 \
-  --transmitter AZJXHAixkBc24gtpNFmPBCiSSuBNXZ9g7ypi72gviZSe
+bun install                  # cre-sdk pinned to 1.22.0
+bun scripts/make-env.ts      # writes ../.env (0600) from the sim keys, prints no secrets
+bun run bindings             # contracts/solana/src/idl/embr.json -> generated Embr.ts (emdash stripped)
+bun scripts/make-config.ts   # config.staging.json (mock forwarder) from ops/addresses.devnet.json
 bun test && npx tsc --noEmit -p .
 ```
 
-`setup-receiver` on an existing config keeps every guard you do not pass (owner, name, transmitter
-are read back from chain), so re-running it to add another fix PDA never switches a guard off. Clear
-one on purpose with `none` (`--transmitter none` once the Keystone forwarder is live). On the mock
-forwarder it refuses to leave the transmitter pin off unless `--allow-unpinned`. It prints the
-guards it is about to write.
+The roles on embr's `Config` (`cre_forwarder` = forwarder_authority, `cre_transmitter`,
+`cre_workflow_owner`, `cre_workflow_name`) are written by `set_roles` in `ops/bootstrap.ts`, not by a
+CRE script. On the mock forwarder the transmitter pin must stay set (section 4.3).
 
 Run once (from `apps/cre`):
 
 ```bash
 cre workflow simulate embr-fix --target staging-settings --non-interactive --trigger-index 0              # dry run, no tx
 cre workflow simulate embr-fix --target staging-settings --non-interactive --trigger-index 0 --broadcast  # real devnet tx
-cd embr-fix && bun scripts/read-fix.ts
+cd embr-fix && bun scripts/read-fix.ts --gpu H100
 ```
 
 Daily (simulate-only world): run the broadcast command from a scheduler once per real day, after the
-day closes, e.g. 00:10 UTC (07:10 WIB). Crontab on the keeper host (AWS); simulate was only run here with
-the CLI logged in (`cre login`), whether a fresh host needs the login was not checked:
+reader publishes (00:30 UTC) and before the standby deadline (01:30 UTC): **00:45 UTC** (07:45 WIB),
+the same as `schedule` (`0 45 0 * * *`) in the config, which simulate itself ignores. Crontab on the
+keeper host; simulate was only run here with the CLI logged in (`cre login`), whether a fresh host
+needs the login was not checked:
 
 ```
-10 0 * * * cd /path/embr/apps/cre && cre workflow simulate embr-fix --target staging-settings --non-interactive --trigger-index 0 --broadcast >> /var/log/embr-cre.log 2>&1
+45 0 * * * cd /path/embr/apps/cre && cre workflow simulate embr-fix --target staging-settings --non-interactive --trigger-index 0 --broadcast >> /var/log/embr-cre.log 2>&1 || <alert>
 ```
 
-A write that does not land (tx not SUCCESS, receiver REVERTED, or any error message) throws
-`fix write failed: ...`, so `cre workflow simulate` exits non-zero (observed: exit 1 on a dry run
-with a mismatched gpu, `Custom:6006`). Wire the cron line to alert on a non-zero exit (e.g.
-`|| <alert>`), not only to append to the log.
+A refused GPU or a write that does not land (tx not SUCCESS, receiver REVERTED, or any error
+message) throws `fix run failed: ...` after the other GPUs were tried, so `cre workflow simulate`
+exits non-zero. Wire the cron line to alert on that, not only to append to the log.
 
-The workflow posts day `today - 1` (`dayOffset: -1`), matching post_fix's "day has ended" rule. The
-standby keeper (posters[0]) should carry or post if the CRE run did not land by the grace deadline.
+The workflow posts day `today - 1` (`dayOffset: -1`), matching post_fix's "day has ended" rule.
 
-If Deploy Access is granted later: `bun scripts/setup-receiver.ts --forwarder prod --write-only`
-(writes `config.production.json`), `cre workflow deploy embr-fix --target production-settings`, then
-`set_roles` with the Keystone forwarder_authority, the real workflow owner/name from the first
-delivery, and transmitter pin = zero. Pause with `cre workflow pause embr-fix`.
+Proof on the demo clock (`dH100`): `bun scripts/proof-demo.ts` waits for the index's next day to
+end, writes `config.proof.json` with `make-config.ts --proof dH100 --evidence-date <date> --day <N>`
+(one target, recomputing the published H100 evidence of the same real date) and runs simulate with
+`--target proof-settings --broadcast`. If the keeper's demo role posts first (DayNotNext, 6005) it
+tries the next day.
+
+If Deploy Access is granted later: `bun scripts/make-config.ts --forwarder prod` (writes
+`config.production.json`, Keystone forwarder), `cre workflow deploy embr-fix --target
+production-settings`, then `set_roles` with the Keystone forwarder_authority, the real workflow
+owner/name from the first delivery, and transmitter pin = zero. Pause with `cre workflow pause
+embr-fix`.
 
 ## 8. Cost on devnet (this lane)
 
@@ -316,7 +342,7 @@ Program rent 0.424 SOL (164,568 bytes; measured ~2,577 lamports per byte on devn
 old 6,960), two config PDAs + one fix PDA ~0.004 SOL, transmitter funded with 0.05 SOL, 5,000
 lamports per report. Program and accounts are left in place so the run can be repeated; close the
 program with `solana program close 8DqKWo8ihN85eKCWXMK9M3evbWS1yoohTRy33oPXs3G5 -u devnet -k <admin>`
-to recover ~0.42 SOL once embr::on_report is live.
+to recover ~0.42 SOL; embr::on_report is live (section 1.1), so the prototype is no longer needed.
 
 ## 9. Files
 
@@ -326,6 +352,10 @@ to recover ~0.42 SOL once embr::on_report is live.
   need `target/fixtures/mock_forwarder.so` and `target/deploy/cre_receiver.so` (`anchor build`);
   if either is missing they FAIL with a pointer instead of passing silently. `EMBR_SKIP_LITESVM=1`
   skips them on purpose.
-- `apps/cre/` CRE project: `project.yaml`, `.env.example`, `embr-fix/` workflow (`main.ts`, pure
-  helpers `fix.ts` + `fix.test.ts` (the Verda value comes from `packages/sources`, not a copy), `workflow.yaml`, `config.staging.json` (mock),
-  `config.production.json` (Keystone), IDL + generated bindings, `scripts/` setup, read-back, env).
+- `apps/cre/` CRE project: `project.yaml`, `.env.example`, `README.md`, and the `embr-fix/`
+  workflow: `main.ts` (cron handler), `verify.ts` (pure recomputation, no CRE imports) +
+  `verify.test.ts` (parity with `@embr/sources`: canonical bytes, panels, synthetic and archived
+  evidence, tampering refused), `workflow.yaml` (staging, proof, production targets),
+  `config.staging.json` (mock), `config.proof.json` (demo-clock proof), `config.production.json`
+  (Keystone), `contracts/solana/` embr IDL + generated bindings, and `scripts/`: `make-env.ts`,
+  `make-config.ts`, `proof-demo.ts`, `read-fix.ts`, `common.ts`.

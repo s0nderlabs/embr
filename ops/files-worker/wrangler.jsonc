@@ -1,0 +1,16 @@
+// embr-files Worker: evidence, method and token files for embr (files.embr.s0nderlabs.com).
+// PUT_TOKEN is a Worker secret (wrangler secret put PUT_TOKEN), mirrored in the Mac Keychain as
+// embr.files-put-token. The custom domain is attached with the Workers domains API (README.md).
+{
+  "name": "embr-files",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "kv_namespaces": [
+    {
+      "binding": "FILES",
+      "id": "0eb082dac66f4eff8f7924fd61a3d27f"
+    }
+  ],
+  "observability": { "enabled": true }
+}

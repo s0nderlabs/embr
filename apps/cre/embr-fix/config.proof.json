@@ -1,0 +1,23 @@
+{
+  "schedule": "0 45 0 * * *",
+  "chainSelector": "16423721717087811551",
+  "programId": "embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj",
+  "forwarderState": "5Tipz3yhTBdVsDbaBxZkrp7Gjf3brGq5SKkxReefPMP7",
+  "forwarderAuthority": "8VW7mk8k2rLSyp9ZsEREA1SncAQQxRHjUhhddHK2rP5K",
+  "configPda": "Djebt9a1G2CyV5X84GwUBBVuWxijEuiqJaoNKyMhf567",
+  "filesBase": "https://files.embr.s0nderlabs.com",
+  "methodHash": "3d79b19f89a94d2b40d6e5294d7806bb93295dc92ae669807d7d56005f5e8fbb",
+  "dayOffset": -1,
+  "checkPrev": true,
+  "spotCheck": null,
+  "computeLimit": 200000,
+  "targets": [
+    {
+      "gpu": "H100",
+      "onchainId": "dH100",
+      "gpuIndex": "CfbiaHcLXLAj84gwc3fNkQPDg5TzgXYM17wrVP14wiqT",
+      "day": 20727,
+      "evidenceDate": "2026-10-01"
+    }
+  ]
+}

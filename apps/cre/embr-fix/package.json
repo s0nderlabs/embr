@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "bun test",
     "bindings": "cre generate-bindings solana --language typescript && perl -CSD -pi -e 's/\\x{2014}/-/g' contracts/solana/ts/generated/*.ts",
-    "setup-receiver": "bun scripts/setup-receiver.ts",
-    "read-fix": "bun scripts/read-fix.ts"
+    "make-config": "bun scripts/make-config.ts",
+    "read-fix": "bun scripts/read-fix.ts",
+    "proof-demo": "bun scripts/proof-demo.ts"
   },
   "license": "UNLICENSED",
   "dependencies": {

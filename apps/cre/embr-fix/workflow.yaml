@@ -1,4 +1,6 @@
 # embr daily fix workflow. Same target names as ../project.yaml.
+# staging-settings: daily run for H100/H200/B200 (mock forwarder, simulate --broadcast from cron)
+# proof-settings:   one-off run from config.proof.json (scripts/make-config.ts --proof ...)
 staging-settings:
   user-workflow:
     workflow-name: "embr-fix"
@@ -6,6 +8,15 @@ staging-settings:
   workflow-artifacts:
     workflow-path: "./main.ts"
     config-path: "./config.staging.json"
+    secrets-path: ""
+
+proof-settings:
+  user-workflow:
+    workflow-name: "embr-fix"
+    deployment-registry: "private"
+  workflow-artifacts:
+    workflow-path: "./main.ts"
+    config-path: "./config.proof.json"
     secrets-path: ""
 
 production-settings:

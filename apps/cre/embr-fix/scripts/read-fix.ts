@@ -1,51 +1,18 @@
-// Reads the prototype receiver's Fix PDA back from devnet and prints it.
-//   bun scripts/read-fix.ts [--gpu H100SXM]
+// Reads an embr GpuIndex from devnet and prints its state and the ring slot of a day.
+//   bun scripts/read-fix.ts --gpu dH100 [--day N]     (default day: next_day - 1)
 import { parseArgs } from "node:util";
-import { configPda, connection, fixPda, retry } from "./common";
+import { connection, decodeGpuIndex, gpuPda } from "./common";
 
-const { values: a } = parseArgs({ options: { gpu: { type: "string", default: "H100SXM" } } });
-const conn = connection();
-const fix = fixPda(a.gpu!);
-const info = await retry(() => conn.getAccountInfo(fix));
-if (!info) throw new Error(`no fix account ${fix.toBase58()}`);
-const d = info.data;
-let o = 8; // anchor discriminator
-const take = (n: number) => { const b = d.subarray(o, o + n); o += n; return b; };
-const gpu = take(8);
-const day = d.readUInt32LE(o); o += 4;
-const n = d[o]; o += 1;
-const values: number[] = [];
-for (let i = 0; i < 16; i++) { values.push(d.readUInt32LE(o)); o += 4; }
-const evidence = take(32);
-const cid = take(32);
-const name = take(10);
-const owner = take(20);
-const reportId = take(2);
-const metaLen = d.readUInt16LE(o); o += 2;
-const count = d.readUInt32LE(o); o += 4;
-const ts = d.readBigInt64LE(o); o += 8;
-const slot = d.readBigUInt64LE(o); o += 8;
-const civil = (x: number) => new Date(x * 86_400_000).toISOString().slice(0, 10);
-const cfg = await retry(() => conn.getAccountInfo(configPda()));
+const { values: a } = parseArgs({ options: { gpu: { type: "string", default: "H100" }, day: { type: "string" } } });
+const pda = gpuPda(a.gpu!);
+const info = await connection().getAccountInfo(pda, "confirmed");
+if (!info) throw new Error(`no GpuIndex ${pda.toBase58()}`);
+const g = decodeGpuIndex(info.data);
+const day = a.day ? Number(a.day) : g.nextDay - 1;
+const s = g.slot(day);
+const STATUS = ["FULL", "DEGRADED", "DEMO", "CARRIED"];
 console.log(JSON.stringify({
-  fixAccount: fix.toBase58(),
-  owner: info.owner.toBase58(),
-  gpuId: Buffer.from(gpu).toString("ascii").replace(/\0+$/, ""),
-  day, dayDate: civil(day), n,
-  values: values.slice(0, n),
-  valuesUsd: values.slice(0, n).map((v) => v / 1e6),
-  evidenceHash: Buffer.from(evidence).toString("hex"),
-  workflowCid: Buffer.from(cid).toString("hex"),
-  workflowNameHex: Buffer.from(name).toString("hex"),
-  workflowNameAscii: Buffer.from(name).toString("latin1"),
-  workflowOwner: "0x" + Buffer.from(owner).toString("hex"),
-  reportId: Buffer.from(reportId).toString("hex"),
-  metadataLen: metaLen, count,
-  postedTs: Number(ts), postedIso: new Date(Number(ts) * 1000).toISOString(), postedSlot: Number(slot),
-  configExpect: cfg ? {
-    forwarderAuthority: new (await import("@solana/web3.js")).PublicKey(cfg.data.subarray(40, 72)).toBase58(),
-    workflowOwner: "0x" + Buffer.from(cfg.data.subarray(72, 92)).toString("hex"),
-    workflowNameHex: Buffer.from(cfg.data.subarray(92, 102)).toString("hex"),
-    transmitter: new (await import("@solana/web3.js")).PublicKey(cfg.data.subarray(102, 134)).toBase58(),
-  } : null,
+  gpuIndex: pda.toBase58(), gpuId: g.gpuId, nextDay: g.nextDay, hasFirst: g.hasFirst, firstDay: g.firstDay, lastValue: g.lastValue,
+  daySecs: g.daySecs, epochDay: g.epochDay, methodHash: g.methodHash,
+  slot: s.day === day ? { ...s, statusName: STATUS[s.status], cre: (s.flags & 2) !== 0, late: (s.flags & 1) !== 0, postedIso: new Date(s.postedTs * 1000).toISOString() } : `no fix for day ${day} in the ring`,
 }, null, 2));

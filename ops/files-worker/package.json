@@ -1,0 +1,11 @@
+{
+  "name": "embr-files-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "deploy": "bunx wrangler deploy",
+    "dev": "bunx wrangler dev"
+  }
+}
