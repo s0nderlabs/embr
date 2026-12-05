@@ -6,8 +6,8 @@
   "walletKeyFile": "e2e-wallet-20261205T171455.json",
   "agent": "BVBcU5rcDPY4SuCrqXyoaDaF172AZcHVrbhwNQ4QCWTJ",
   "agentKeyFile": "e2e-agent-20261205T171455.json",
-  "series": "GaHhsGg4umnDJqAonKMrPTwLZswtKeRh7X8EgxMhFQae",
-  "month": 24321,
+  "series": "HjqcZDfsbfC5ZDojYpamFdh9UgbrCkyuez4YHWsm3Fbe",
+  "month": 24322,
   "positions": {
     "lockCostLong": "BKUckqzEB86eGjns1BLBqoTrJJPCQwjnuPzSXHpsfwt4",
     "streamShort": "HBai75aTZVEny3JqqMQi6g71acs3uAABUnck5t8Z2NSB",
@@ -15,7 +15,9 @@
     "expiringApproval": "GdMKdt1BqYkThqTVg58GyyPuj4TYuUuKGyGpSJsTpKqX",
     "expireAt": "0",
     "approvalExpiry": "0",
-    "cancelIntent": "4wAv7v1ME4dbVqu699SvhAfpVMGB118aYDkbTqcYUoCM"
+    "cancelIntent": "4wAv7v1ME4dbVqu699SvhAfpVMGB118aYDkbTqcYUoCM",
+    "tradeIntent": "96P7czm4gHRTY5XGPzjs1gixwf4SPHcyNp1d2L8eJ57C",
+    "tradeApproval": "GgY8xWh45ipvUCyoLx1X6ncUGqfUpGniAYK6FL6d23B9"
   },
   "tokensKept": {
     "long": "1000000",
@@ -29,6 +31,20 @@
         "--skip-trading"
       ],
       "finishedAt": "2026-12-05T17:19:00.860Z"
+    },
+    "trading": {
+      "startedAt": "2026-12-05T22:19:15.123Z",
+      "flags": [
+        "--phase"
+      ],
+      "finishedAt": "2026-12-05T22:28:56.913Z"
+    },
+    "final": {
+      "startedAt": "2026-12-05T22:16:21.582Z",
+      "flags": [
+        "--phase"
+      ],
+      "finishedAt": "2026-12-05T22:16:30.888Z"
     }
   },
   "steps": [
@@ -488,6 +504,275 @@
       "how": "deferred",
       "note": "month 24321 is not final yet; kept 1 Long + 0.5 Short and the open Short position HBai75aTZVEny3JqqMQi6g71acs3uAABUnck5t8Z2NSB: run `bun ops/e2e.ts --phase final` after the month ends",
       "at": "2026-12-05T17:19:00.859Z"
+    },
+    {
+      "phase": "trading",
+      "step": "createAgentAllowance for the trading phase",
+      "instructions": [
+        "create_allowance"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:15:42.507Z",
+      "signature": "5mgFk4DjJnECuVbHzueQgx3zsgB5Wq5n6yKPLHVTdond1nV4NWCfoSBgsgMYmKpTPm3R5ZtkwLMZyFP5pokabx1A",
+      "explorer": "https://explorer.solana.com/tx/5mgFk4DjJnECuVbHzueQgx3zsgB5Wq5n6yKPLHVTdond1nV4NWCfoSBgsgMYmKpTPm3R5ZtkwLMZyFP5pokabx1A?cluster=devnet"
+    },
+    {
+      "phase": "trading",
+      "step": "createIntent that fires on the next fix (ABOVE $0.10, buy 0.1 Long <= ask + 5%)",
+      "instructions": [
+        "create_intent"
+      ],
+      "ok": false,
+      "how": "live",
+      "at": "2026-12-05T22:15:44.821Z",
+      "error": "null is not an object (evaluating 'data.length')"
+    },
+    {
+      "phase": "trading",
+      "step": "agent_trade (agent signs; 0.1 Long within its cap, tokens to the owner)",
+      "instructions": [
+        "agent_trade"
+      ],
+      "ok": false,
+      "how": "live",
+      "at": "2026-12-05T22:15:45.797Z",
+      "error": "null is not an object (evaluating 'data.length')"
+    },
+    {
+      "phase": "trading",
+      "step": "request_approval above the cap (0.2 Long), for the owner to approve",
+      "instructions": [
+        "request_approval"
+      ],
+      "ok": false,
+      "how": "live",
+      "at": "2026-12-05T22:15:46.840Z",
+      "error": "null is not an object (evaluating 'data.length')"
+    },
+    {
+      "phase": "trading",
+      "step": "revokeAgentAllowance",
+      "instructions": [
+        "revoke_allowance"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:15:47.891Z",
+      "signature": "3JoLpYG5pJi2qTjeV8531h83RdtrCsH9rHawHURerzB61o3KmFvnGyzGPVLXUJdmYeASffArArWBvFzQCoafTxdT",
+      "explorer": "https://explorer.solana.com/tx/3JoLpYG5pJi2qTjeV8531h83RdtrCsH9rHawHURerzB61o3KmFvnGyzGPVLXUJdmYeASffArArWBvFzQCoafTxdT?cluster=devnet"
+    },
+    {
+      "phase": "final",
+      "step": "settleTokens 1 Long",
+      "instructions": [
+        "settle"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:16:23.402Z",
+      "signature": "4Vbf2ykfoJbnLRWzbeEwadtcFGAih6UNrhshT8SzkefNjskJQL5tCXgMzzgsjD777EtjeaNF6a7gh1RAXJCNSEJ2",
+      "explorer": "https://explorer.solana.com/tx/4Vbf2ykfoJbnLRWzbeEwadtcFGAih6UNrhshT8SzkefNjskJQL5tCXgMzzgsjD777EtjeaNF6a7gh1RAXJCNSEJ2?cluster=devnet"
+    },
+    {
+      "phase": "final",
+      "step": "settleTokens 0.5 Short",
+      "instructions": [
+        "settle"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:16:26.165Z",
+      "signature": "dWjf7Ej8MPNZ3sggRNdfR6gKUUovf61yjh8rENQqB3Mvc4uPUGai4z2ZgXuuSXadL8utpEG5wQ6M11HFUofeFQs",
+      "explorer": "https://explorer.solana.com/tx/dWjf7Ej8MPNZ3sggRNdfR6gKUUovf61yjh8rENQqB3Mvc4uPUGai4z2ZgXuuSXadL8utpEG5wQ6M11HFUofeFQs?cluster=devnet"
+    },
+    {
+      "phase": "final",
+      "step": "reclaim_position_rent of the closed Short position",
+      "instructions": [
+        "reclaim_position_rent"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:16:28.791Z",
+      "signature": "3LViwMiE4mnXoGZMpssdh3aTN6Qwj4ksc7V9PzYK2zkjbZriZ6XiCcesiiF2w17b6jytNxDtPLPN7tkwkwedywdn",
+      "explorer": "https://explorer.solana.com/tx/3LViwMiE4mnXoGZMpssdh3aTN6Qwj4ksc7V9PzYK2zkjbZriZ6XiCcesiiF2w17b6jytNxDtPLPN7tkwkwedywdn?cluster=devnet"
+    },
+    {
+      "phase": "trading",
+      "step": "createAgentAllowance for the trading phase",
+      "instructions": [
+        "create_allowance"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:16:36.412Z",
+      "signature": "4bB1J9nBRhh1qJGFDNGUuz6y1rqmLgjNcxyWaS14b3o3noSUZ3uw35k2qecQL7Cz85ohQWknVWkmPisMDHaMTiBE",
+      "explorer": "https://explorer.solana.com/tx/4bB1J9nBRhh1qJGFDNGUuz6y1rqmLgjNcxyWaS14b3o3noSUZ3uw35k2qecQL7Cz85ohQWknVWkmPisMDHaMTiBE?cluster=devnet"
+    },
+    {
+      "phase": "trading",
+      "step": "createIntent that fires on the next fix (ABOVE $0.10, buy 0.1 Long <= ask + 5%)",
+      "instructions": [
+        "create_intent"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:16:38.547Z",
+      "signature": "4n8q2jqjpqE4nP6BtjbD5VvbFViyyK4x91vWzsdn4ZsPbj8WsxSWNVVfAzPCmi5ZjB4HD9ya7sPz7DQN6U3jXDj1",
+      "explorer": "https://explorer.solana.com/tx/4n8q2jqjpqE4nP6BtjbD5VvbFViyyK4x91vWzsdn4ZsPbj8WsxSWNVVfAzPCmi5ZjB4HD9ya7sPz7DQN6U3jXDj1?cluster=devnet",
+      "note": "intent E4AghcW7CLN8wubmLiY9gkveboAiVuLcZP2fpWzqFNq6, max $4.5700"
+    },
+    {
+      "phase": "trading",
+      "step": "execute_intent (anyone; Phoenix CPI, tokens to the owner)",
+      "instructions": [
+        "execute_intent"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:16:42.078Z",
+      "signature": "hj7R58XesMDwahv93qJaL9e27cHK9Mv4Xzxg4qpUP6XE7mjuZ6BNNam86kQN8eQtk2BumuyGetSdyywzPAFm7Hw",
+      "explorer": "https://explorer.solana.com/tx/hj7R58XesMDwahv93qJaL9e27cHK9Mv4Xzxg4qpUP6XE7mjuZ6BNNam86kQN8eQtk2BumuyGetSdyywzPAFm7Hw?cluster=devnet",
+      "note": "+0.1 Long to the owner"
+    },
+    {
+      "phase": "trading",
+      "step": "agent_trade (agent signs; 0.1 Long within its cap, tokens to the owner)",
+      "instructions": [
+        "agent_trade"
+      ],
+      "ok": false,
+      "how": "live",
+      "at": "2026-12-05T22:18:38.870Z",
+      "error": "SlippageTooHigh (not enough on the book at your price: the Phoenix IOC could not fill in full at the limit): SlippageTooHigh (not enough on the book at your price: the Phoenix IOC could not fill in full at the limit) in instruction 1"
+    },
+    {
+      "phase": "trading",
+      "step": "request_approval above the cap (0.2 Long), for the owner to approve",
+      "instructions": [
+        "request_approval"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:18:40.885Z",
+      "signature": "5wYnK6U6vWziYt9iHZrAtFSi9NJpfZL7L371v21TddVeWaxW6mWfB8Psfhyqh6hFBbi9cDGmCR71xBrvBDCa8zgZ",
+      "explorer": "https://explorer.solana.com/tx/5wYnK6U6vWziYt9iHZrAtFSi9NJpfZL7L371v21TddVeWaxW6mWfB8Psfhyqh6hFBbi9cDGmCR71xBrvBDCa8zgZ?cluster=devnet",
+      "note": "approval 5M4yZ7BDmdTm1UsvN8gE6nnGsL1Hdp86WfBufZF9bXGY"
+    },
+    {
+      "phase": "trading",
+      "step": "approveAgentTrade (owner signs; Phoenix CPI)",
+      "instructions": [
+        "approve_trade"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:18:44.334Z",
+      "signature": "5vQXKgjsCXVQgVMB5BJ1WpyDC1UmTqfeFrn7fgvjbGihu8XQsjzPrtWGDf5XPq6Lm9ZogYxUgKjYxz8eJiYnrvcF",
+      "explorer": "https://explorer.solana.com/tx/5vQXKgjsCXVQgVMB5BJ1WpyDC1UmTqfeFrn7fgvjbGihu8XQsjzPrtWGDf5XPq6Lm9ZogYxUgKjYxz8eJiYnrvcF?cluster=devnet",
+      "note": "+0.2 Long to the owner"
+    },
+    {
+      "phase": "trading",
+      "step": "revokeAgentAllowance",
+      "instructions": [
+        "revoke_allowance"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:18:47.783Z",
+      "signature": "2kH2C9w3YN4uwpP65Ebn5L9tZpD7FAj6hgsLu1TsQnjRwjhMdWNWaSEf7aK7WBvqi2z9ZUTXVW44hi9fmnwqjiSG",
+      "explorer": "https://explorer.solana.com/tx/2kH2C9w3YN4uwpP65Ebn5L9tZpD7FAj6hgsLu1TsQnjRwjhMdWNWaSEf7aK7WBvqi2z9ZUTXVW44hi9fmnwqjiSG?cluster=devnet"
+    },
+    {
+      "phase": "trading",
+      "step": "createAgentAllowance for the trading phase",
+      "instructions": [
+        "create_allowance"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:19:17.063Z",
+      "signature": "3B4imZVxjdC1XTHmTLy9xSdauLvmPqVFvPKWWMNBC5vwBdSjJfGZcgtKRNWBjUdEjejwBniUpyXwgyxkRGLhGb8u",
+      "explorer": "https://explorer.solana.com/tx/3B4imZVxjdC1XTHmTLy9xSdauLvmPqVFvPKWWMNBC5vwBdSjJfGZcgtKRNWBjUdEjejwBniUpyXwgyxkRGLhGb8u?cluster=devnet"
+    },
+    {
+      "phase": "trading",
+      "step": "createIntent that fires on the next fix (ABOVE $0.10, buy 0.1 Long <= ask + 5%)",
+      "instructions": [
+        "create_intent"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:19:20.021Z",
+      "signature": "5Ju7UAKXFUFkcu2VS19B3tRUagPHAtMLTZMvg7HMZP3vLB84gNJ2XDgGmqZra7tJV6U9zKr9dGP2v5QXsvW7uuSq",
+      "explorer": "https://explorer.solana.com/tx/5Ju7UAKXFUFkcu2VS19B3tRUagPHAtMLTZMvg7HMZP3vLB84gNJ2XDgGmqZra7tJV6U9zKr9dGP2v5QXsvW7uuSq?cluster=devnet",
+      "note": "intent 96P7czm4gHRTY5XGPzjs1gixwf4SPHcyNp1d2L8eJ57C, max $4.7600"
+    },
+    {
+      "phase": "trading",
+      "step": "execute_intent (anyone; Phoenix CPI, tokens to the owner)",
+      "instructions": [
+        "execute_intent"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:19:24.414Z",
+      "signature": "Q61QhWhb5CLBJMLMLtQXrc2L9yhSJ4jjL1jjpx4yawt9Y2k1ubrPKtB2FjqxFpKWxQ2wA4Aoz8rzxEy7SE1GKk8",
+      "explorer": "https://explorer.solana.com/tx/Q61QhWhb5CLBJMLMLtQXrc2L9yhSJ4jjL1jjpx4yawt9Y2k1ubrPKtB2FjqxFpKWxQ2wA4Aoz8rzxEy7SE1GKk8?cluster=devnet",
+      "note": "+0.1 Long to the owner"
+    },
+    {
+      "phase": "trading",
+      "step": "agent_trade (agent signs; 0.1 Long within its cap, tokens to the owner)",
+      "instructions": [
+        "agent_trade"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:28:43.878Z",
+      "signature": "3k5zKskrfJkWCwz7mT43By6eTxo34tzfwfhMKk6gmp2k6dMQyySVMv8pxvWngkRdS6sDVDPtsq8Cos81TXTVRDvL",
+      "explorer": "https://explorer.solana.com/tx/3k5zKskrfJkWCwz7mT43By6eTxo34tzfwfhMKk6gmp2k6dMQyySVMv8pxvWngkRdS6sDVDPtsq8Cos81TXTVRDvL?cluster=devnet",
+      "note": "+0.1 Long to the owner"
+    },
+    {
+      "phase": "trading",
+      "step": "request_approval above the cap (0.2 Long), for the owner to approve",
+      "instructions": [
+        "request_approval"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:28:47.775Z",
+      "signature": "2qC6GRJePUKA6qjxqr663U4g55CHhcM2qbnDBc3oFwyhaPqVcHtZyiVKXxuiw4oDaca4DPGh7w3PoTGhoTg7EwYX",
+      "explorer": "https://explorer.solana.com/tx/2qC6GRJePUKA6qjxqr663U4g55CHhcM2qbnDBc3oFwyhaPqVcHtZyiVKXxuiw4oDaca4DPGh7w3PoTGhoTg7EwYX?cluster=devnet",
+      "note": "approval GgY8xWh45ipvUCyoLx1X6ncUGqfUpGniAYK6FL6d23B9"
+    },
+    {
+      "phase": "trading",
+      "step": "approveAgentTrade (owner signs; Phoenix CPI)",
+      "instructions": [
+        "approve_trade"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:28:51.199Z",
+      "signature": "2ytxgHfDa8Dda3Yvr3wLehhW4SRaDf9xum3e7CwU6D4xFfp9WAwjcE2YPDJSpgFN7ZAG4ycdbVjPse9ptyg24gKD",
+      "explorer": "https://explorer.solana.com/tx/2ytxgHfDa8Dda3Yvr3wLehhW4SRaDf9xum3e7CwU6D4xFfp9WAwjcE2YPDJSpgFN7ZAG4ycdbVjPse9ptyg24gKD?cluster=devnet",
+      "note": "+0.2 Long to the owner"
+    },
+    {
+      "phase": "trading",
+      "step": "revokeAgentAllowance",
+      "instructions": [
+        "revoke_allowance"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T22:28:54.602Z",
+      "signature": "w4yTQKgPHbmvLLPosDipMNMYvKViEfSVpyS39btMn4kVpQNe5dEtoxZnqhHK9CqSRbZuSW3oNuMSVFVSAUjU13V",
+      "explorer": "https://explorer.solana.com/tx/w4yTQKgPHbmvLLPosDipMNMYvKViEfSVpyS39btMn4kVpQNe5dEtoxZnqhHK9CqSRbZuSW3oNuMSVFVSAUjU13V?cluster=devnet"
     }
   ],
   "coverage": {
@@ -656,11 +941,16 @@
       ]
     },
     "settle": {
-      "how": "deferred",
+      "how": "live",
       "steps": [
-        "settle + reclaim_position_rent"
+        "settle + reclaim_position_rent",
+        "settleTokens 1 Long",
+        "settleTokens 0.5 Short"
       ],
-      "signatures": []
+      "signatures": [
+        "4Vbf2ykfoJbnLRWzbeEwadtcFGAih6UNrhshT8SzkefNjskJQL5tCXgMzzgsjD777EtjeaNF6a7gh1RAXJCNSEJ2",
+        "dWjf7Ej8MPNZ3sggRNdfR6gKUUovf61yjh8rENQqB3Mvc4uPUGai4z2ZgXuuSXadL8utpEG5wQ6M11HFUofeFQs"
+      ]
     },
     "sync": {
       "how": "live",
@@ -672,29 +962,42 @@
       ]
     },
     "reclaim_position_rent": {
-      "how": "deferred",
+      "how": "live",
       "steps": [
-        "settle + reclaim_position_rent"
+        "settle + reclaim_position_rent",
+        "reclaim_position_rent of the closed Short position"
       ],
-      "signatures": []
+      "signatures": [
+        "3LViwMiE4mnXoGZMpssdh3aTN6Qwj4ksc7V9PzYK2zkjbZriZ6XiCcesiiF2w17b6jytNxDtPLPN7tkwkwedywdn"
+      ]
     },
     "create_intent": {
       "how": "live",
       "steps": [
         "createIntent (ABOVE $990, buy 0.1 Long <= $5.00)",
-        "createIntent with a 45 s expiry"
+        "createIntent with a 45 s expiry",
+        "createIntent that fires on the next fix (ABOVE $0.10, buy 0.1 Long <= ask + 5%)",
+        "createIntent that fires on the next fix (ABOVE $0.10, buy 0.1 Long <= ask + 5%)",
+        "createIntent that fires on the next fix (ABOVE $0.10, buy 0.1 Long <= ask + 5%)"
       ],
       "signatures": [
         "2z3boCVxQ7pzUEVS7ZYMuLu8aFc9VWfUsH4yRXZzzDAMQXcTAjiN2mSU97bJGEWAPGqqHUsnCconhAMDu9ARzWqK",
-        "PjNwVU9SHotmwMMZbfp4D7HCwZc3fbfPqfNdpQbpBebJqqRLcDZtU93j4bHcAjhG8CMa3yfwKXDzsraxFbNE7xc"
+        "PjNwVU9SHotmwMMZbfp4D7HCwZc3fbfPqfNdpQbpBebJqqRLcDZtU93j4bHcAjhG8CMa3yfwKXDzsraxFbNE7xc",
+        "4n8q2jqjpqE4nP6BtjbD5VvbFViyyK4x91vWzsdn4ZsPbj8WsxSWNVVfAzPCmi5ZjB4HD9ya7sPz7DQN6U3jXDj1",
+        "5Ju7UAKXFUFkcu2VS19B3tRUagPHAtMLTZMvg7HMZP3vLB84gNJ2XDgGmqZra7tJV6U9zKr9dGP2v5QXsvW7uuSq"
       ]
     },
     "execute_intent": {
-      "how": "skipped",
+      "how": "live",
       "steps": [
-        "Phoenix CPI paths"
+        "Phoenix CPI paths",
+        "execute_intent (anyone; Phoenix CPI, tokens to the owner)",
+        "execute_intent (anyone; Phoenix CPI, tokens to the owner)"
       ],
-      "signatures": []
+      "signatures": [
+        "hj7R58XesMDwahv93qJaL9e27cHK9Mv4Xzxg4qpUP6XE7mjuZ6BNNam86kQN8eQtk2BumuyGetSdyywzPAFm7Hw",
+        "Q61QhWhb5CLBJMLMLtQXrc2L9yhSJ4jjL1jjpx4yawt9Y2k1ubrPKtB2FjqxFpKWxQ2wA4Aoz8rzxEy7SE1GKk8"
+      ]
     },
     "cancel_intent": {
       "how": "live",
@@ -717,10 +1020,16 @@
     "create_allowance": {
       "how": "live",
       "steps": [
-        "createAgentAllowance: $5 pocket, $0.50 a trade, 3 a day, 1 day"
+        "createAgentAllowance: $5 pocket, $0.50 a trade, 3 a day, 1 day",
+        "createAgentAllowance for the trading phase",
+        "createAgentAllowance for the trading phase",
+        "createAgentAllowance for the trading phase"
       ],
       "signatures": [
-        "aaaRQwDsvoSJ9xHx2kCtEBCcdSdevh3xTiGEhuLpEKJSYcKTMkSMMFw67vELX3D5UdkBhuKTZAjEhtK2NwgHJAg"
+        "aaaRQwDsvoSJ9xHx2kCtEBCcdSdevh3xTiGEhuLpEKJSYcKTMkSMMFw67vELX3D5UdkBhuKTZAjEhtK2NwgHJAg",
+        "5mgFk4DjJnECuVbHzueQgx3zsgB5Wq5n6yKPLHVTdond1nV4NWCfoSBgsgMYmKpTPm3R5ZtkwLMZyFP5pokabx1A",
+        "4bB1J9nBRhh1qJGFDNGUuz6y1rqmLgjNcxyWaS14b3o3noSUZ3uw35k2qecQL7Cz85ohQWknVWkmPisMDHaMTiBE",
+        "3B4imZVxjdC1XTHmTLy9xSdauLvmPqVFvPKWWMNBC5vwBdSjJfGZcgtKRNWBjUdEjejwBniUpyXwgyxkRGLhGb8u"
       ]
     },
     "update_allowance": {
@@ -733,27 +1042,42 @@
       ]
     },
     "agent_trade": {
-      "how": "skipped",
+      "how": "live",
       "steps": [
-        "Phoenix CPI paths"
+        "Phoenix CPI paths",
+        "agent_trade (agent signs; 0.1 Long within its cap, tokens to the owner)",
+        "agent_trade (agent signs; 0.1 Long within its cap, tokens to the owner)",
+        "agent_trade (agent signs; 0.1 Long within its cap, tokens to the owner)"
       ],
-      "signatures": []
+      "signatures": [
+        "3k5zKskrfJkWCwz7mT43By6eTxo34tzfwfhMKk6gmp2k6dMQyySVMv8pxvWngkRdS6sDVDPtsq8Cos81TXTVRDvL"
+      ]
     },
     "request_approval": {
       "how": "live",
       "steps": [
-        "request_approval by the agent (0.2 Long, above its cap), expires in 45 s"
+        "request_approval by the agent (0.2 Long, above its cap), expires in 45 s",
+        "request_approval above the cap (0.2 Long), for the owner to approve",
+        "request_approval above the cap (0.2 Long), for the owner to approve",
+        "request_approval above the cap (0.2 Long), for the owner to approve"
       ],
       "signatures": [
-        "5B86ewFVPRGfFJ4JAvkrgq3BDTeLBtbnskj6A4zM9kDyoJjTAgAxnk1n1AyrTtTt1oSMDyTHq1CpvmbdGD2sg2M3"
+        "5B86ewFVPRGfFJ4JAvkrgq3BDTeLBtbnskj6A4zM9kDyoJjTAgAxnk1n1AyrTtTt1oSMDyTHq1CpvmbdGD2sg2M3",
+        "5wYnK6U6vWziYt9iHZrAtFSi9NJpfZL7L371v21TddVeWaxW6mWfB8Psfhyqh6hFBbi9cDGmCR71xBrvBDCa8zgZ",
+        "2qC6GRJePUKA6qjxqr663U4g55CHhcM2qbnDBc3oFwyhaPqVcHtZyiVKXxuiw4oDaca4DPGh7w3PoTGhoTg7EwYX"
       ]
     },
     "approve_trade": {
-      "how": "skipped",
+      "how": "live",
       "steps": [
-        "Phoenix CPI paths"
+        "Phoenix CPI paths",
+        "approveAgentTrade (owner signs; Phoenix CPI)",
+        "approveAgentTrade (owner signs; Phoenix CPI)"
       ],
-      "signatures": []
+      "signatures": [
+        "5vQXKgjsCXVQgVMB5BJ1WpyDC1UmTqfeFrn7fgvjbGihu8XQsjzPrtWGDf5XPq6Lm9ZogYxUgKjYxz8eJiYnrvcF",
+        "2ytxgHfDa8Dda3Yvr3wLehhW4SRaDf9xum3e7CwU6D4xFfp9WAwjcE2YPDJSpgFN7ZAG4ycdbVjPse9ptyg24gKD"
+      ]
     },
     "close_approval": {
       "how": "live",
@@ -767,10 +1091,16 @@
     "revoke_allowance": {
       "how": "live",
       "steps": [
-        "revokeAgentAllowance (escrow refunded, allowance closed)"
+        "revokeAgentAllowance (escrow refunded, allowance closed)",
+        "revokeAgentAllowance",
+        "revokeAgentAllowance",
+        "revokeAgentAllowance"
       ],
       "signatures": [
-        "3yXnA16QV4WpPBVCNherQXzTN4D7YneME9tD4FDry6CLM4bGCZPsie8oCf33LzJugFX43t6fVP1YuWJtBqYppLpE"
+        "3yXnA16QV4WpPBVCNherQXzTN4D7YneME9tD4FDry6CLM4bGCZPsie8oCf33LzJugFX43t6fVP1YuWJtBqYppLpE",
+        "3JoLpYG5pJi2qTjeV8531h83RdtrCsH9rHawHURerzB61o3KmFvnGyzGPVLXUJdmYeASffArArWBvFzQCoafTxdT",
+        "2kH2C9w3YN4uwpP65Ebn5L9tZpD7FAj6hgsLu1TsQnjRwjhMdWNWaSEf7aK7WBvqi2z9ZUTXVW44hi9fmnwqjiSG",
+        "w4yTQKgPHbmvLLPosDipMNMYvKViEfSVpyS39btMn4kVpQNe5dEtoxZnqhHK9CqSRbZuSW3oNuMSVFVSAUjU13V"
       ]
     },
     "faucet": {

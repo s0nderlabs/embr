@@ -292,15 +292,31 @@ const cfg = decodeConfig((await raw(book.config!))!);
 const dGpuAddr = address(book.gpus.dH100!.address);
 const gpuNow = async () => decodeGpuIndex((await raw(dGpuAddr))!);
 
-/** The live demo series: unfinished, markets set, lowest month; or the recorded one when resuming. */
+const isLive = (s: Series) => s.k < s.n && s.longMarket !== "11111111111111111111111111111111";
+
+/** The live demo series: unfinished, markets set, lowest month; or the recorded one when resuming.
+ *  The trading phase needs open Phoenix books, so it moves on to the live month when the recorded
+ *  one has finished (the keeper closes a finished month's markets when it rolls). Candidates come
+ *  from the address book plus the live API, since the keeper lists later demo months itself. */
 async function pickSeries(): Promise<{ address: Address; data: Series }> {
-  if (run.series) return { address: address(run.series), data: decodeSeries((await raw(run.series))!) };
-  const months = Object.values(book.demo.months).sort((a, b) => a.month - b.month);
-  for (const m of months) {
-    const d = await raw(m.series);
+  if (run.series) {
+    const data = decodeSeries((await raw(run.series))!);
+    if (PHASE !== "trading" || isLive(data)) return { address: address(run.series), data };
+    console.log(`  recorded series ${run.series} is no longer live (k ${data.k}/${data.n}); picking the live demo month`);
+  }
+  const cands = new Map<string, number>();
+  for (const m of Object.values(book.demo.months)) cands.set(m.series, m.month);
+  try {
+    const list = (await (await fetch(`${API}/v1/series`)).json()) as { gpu: string; month: number; address: string }[];
+    for (const x of list) if (x.gpu === "dH100") cands.set(x.address, x.month);
+  } catch {
+    /* API down: the address book alone */
+  }
+  for (const [addr] of [...cands].sort((a, b) => a[1] - b[1])) {
+    const d = await raw(addr);
     if (!d) continue;
     const s = decodeSeries(d);
-    if (s.k < s.n && s.longMarket !== "11111111111111111111111111111111") return { address: address(m.series), data: s };
+    if (isLive(s)) return { address: address(addr), data: s };
   }
   throw new Error("no live demo series with markets");
 }
