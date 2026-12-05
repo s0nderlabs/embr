@@ -93,7 +93,9 @@ export type ProgramErrorCode =
   | "TradesPerDayExceeded" | "EscrowShort" | "ApprovalExpired" | "FaucetCooldown" | "FaucetCapReached"
   | "MathOverflow"
   // in the skeleton IDL beyond DESIGN.md section 7
-  | "NotFaucetOperator" | "BadParams" | "BadAccount" | "BadSide" | "ApprovalNotPending" | "NotImplemented";
+  | "NotFaucetOperator" | "BadParams" | "BadAccount" | "BadSide" | "ApprovalNotPending" | "NotImplemented"
+  // appended after the skeleton (IDL codes 6048..6052)
+  | "BadHeldMask" | "WrongTransmitter" | "NotUpgradeAuthority" | "ApprovalNotExpired" | "BadDate";
 export type ApiErrorCode = "RateLimited" | "TurnstileFailed" | "NotFound" | "BadRequest" | "Internal";
 /** Raised client-side (before or after sending), never by the program. */
 export type ClientErrorCode =

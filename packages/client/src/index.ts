@@ -9,3 +9,12 @@ export * from "./sse";
 export * from "./format";
 export * from "./registry";
 export * as math from "./math";
+// Chain side (lane B): PDAs, decoders, RPC config, transaction builder, actions, previews.
+export * from "./pda";
+export * from "./decode";
+export * from "./config";
+export * from "./tx";
+export * from "./previews";
+export * from "./actions";
+// The Codama client of the IDL, as a namespace (instruction builders, codecs, error constants).
+export * as generated from "./generated";
