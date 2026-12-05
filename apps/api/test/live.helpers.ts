@@ -173,7 +173,7 @@ export function loadTx(name: string) {
 }
 
 export const VIEW = {
-  evidenceBase: "https://files.embr.s0nderlabs.com",
+  evidenceBase: "https://files.embr.s0nderlabs.com/evidence",
   publicRpcHttp: "https://api.devnet.solana.com",
   publicRpcWs: "wss://api.devnet.solana.com",
   publicRpcFallbackHttp: "https://api.devnet.solana.com",

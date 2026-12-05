@@ -92,7 +92,7 @@ export function loadEnv(e: Record<string, string | undefined> = process.env): Li
     publicRpcFallbackHttp: e.EMBR_PUBLIC_RPC_FALLBACK_HTTP || PUBLIC_DEVNET_HTTP,
     publicRpcFallbackWs: e.EMBR_PUBLIC_RPC_FALLBACK_WS || PUBLIC_DEVNET_WS,
     programId: e.EMBR_PROGRAM_ID || "embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj",
-    evidenceBase: (e.EMBR_EVIDENCE_BASE || "https://files.embr.s0nderlabs.com").replace(/\/$/, ""),
+    evidenceBase: (e.EMBR_EVIDENCE_BASE || "https://files.embr.s0nderlabs.com/evidence").replace(/\/$/, ""),
     mcpUrl: e.EMBR_MCP_URL || "https://api.embr.s0nderlabs.com/mcp",
     webBase: (e.EMBR_WEB_BASE || "https://embr.s0nderlabs.com").replace(/\/$/, ""),
     privyAppId: e.EMBR_PRIVY_APP_ID || "cmxacvilz01j60hjmqavbv4cx",

@@ -1,6 +1,7 @@
 // Evidence files (embr-evidence/1) from the files host, fetched on demand, checked against the
 // on-chain evidence hash, and cached by hash. Only verified files feed the cloud panels.
 import { verifyEvidence } from "@embr/sources";
+import { readFileSync } from "node:fs";
 import { isoDate } from "@embr/client/src/format";
 
 export interface EvidenceCloud {
@@ -26,6 +27,32 @@ export interface EvidenceDoc {
 
 export function evidenceUrl(base: string, gpu: string, day: number, demoSeries?: string | null): string {
   return demoSeries ? `${base}/demo/${demoSeries}/${day}.json` : `${base}/${isoDate(day)}/${gpu}.json`;
+}
+
+// A demo index (dH100) replays real seed days: each demo fix carries the evidence hash of the
+// real day it replays, so the file that matches the on-chain hash is that real day's file.
+const seedDays = new Map<string, Map<string, string>>(); // gpu -> evidence hash -> real day
+function seedDayFor(gpu: string, hash: string): string | null {
+  let m = seedDays.get(gpu);
+  if (!m) {
+    m = new Map();
+    try {
+      const p = new URL(`../../../../packages/sources/seed/${gpu}.json`, import.meta.url).pathname;
+      const j = JSON.parse(readFileSync(p, "utf8")) as { points: { day: string; evidence_hash: string }[] };
+      for (const pt of j.points) m.set(pt.evidence_hash.toLowerCase(), pt.day);
+    } catch {
+      /* no seed for this gpu: demo links stay on the /demo path */
+    }
+    seedDays.set(gpu, m);
+  }
+  return m.get(hash.toLowerCase()) ?? null;
+}
+
+/** Evidence link for a demo fix: the replayed real day's file when the hash is a seed hash. */
+export function demoEvidenceUrl(base: string, demoGpu: string, day: number, hash: string, demoSeries: string | null): string {
+  const real = demoGpu.replace(/^d/, "");
+  const d = seedDayFor(real, hash);
+  return d ? `${base}/${d}/${real}.json` : evidenceUrl(base, demoGpu, day, demoSeries);
 }
 
 export class EvidenceCache {

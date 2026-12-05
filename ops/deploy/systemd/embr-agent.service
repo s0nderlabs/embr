@@ -1,0 +1,42 @@
+# embr agent server (apps/agent/src/main.ts): the hosted MCP door on 127.0.0.1:8790.
+# Caddy routes https://api.embr.s0nderlabs.com/mcp* here; the API proxies POST /v1/agent/pair to
+# http://127.0.0.1:8790/internal/pair with the shared x-embr-pair-secret.
+# Settings: /etc/embr/embr-agent.env (template: apps/agent/deploy/embr-agent.env.template).
+# Before the first start (as root):
+#   install -d -m 700 -o embr -g embr /etc/embr/secrets/agents
+#   install -m 600 -o embr -g embr agent-gas.json /etc/embr/secrets/agent-gas.json
+[Unit]
+Description=embr agent server (MCP connector for AI assistants)
+After=network-online.target embr-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=embr
+Group=embr
+WorkingDirectory=/opt/embr/apps/agent
+EnvironmentFile=/etc/embr/embr-agent.env
+ExecStart=/home/embr/.bun/bin/bun run /opt/embr/apps/agent/src/main.ts
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=embr-agent
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+StateDirectory=embr/agent
+StateDirectoryMode=0700
+# agent keys are written here (one file per pairing, mode 600); the rest of /etc/embr stays read-only
+ReadWritePaths=/var/lib/embr/agent /etc/embr/secrets/agents /home/embr/.bun
+ReadOnlyPaths=/etc/embr
+
+[Install]
+WantedBy=multi-user.target

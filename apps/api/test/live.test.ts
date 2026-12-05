@@ -101,7 +101,7 @@ describe("views on the demo-month scenario", () => {
     expect(t.value).toBe("4700000");
     expect(t.prevValue).toBe("4550000");
     expect(t.writer).toBe("cre");
-    expect(t.evidenceUrl).toBe(`https://files.embr.s0nderlabs.com/demo/${SERIES}/${DEMO.epochDay + 4}.json`);
+    expect(t.evidenceUrl).toBe(`https://files.embr.s0nderlabs.com/evidence/demo/${SERIES}/${DEMO.epochDay + 4}.json`);
     const h = V.indexHistory(st, "dH100")!;
     expect(h.points.map((p) => p.value)).toEqual(DEMO.values.map(String));
     expect(h.points.every((p) => !p.seeded)).toBe(true);

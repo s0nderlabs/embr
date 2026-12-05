@@ -3,6 +3,7 @@
 #
 #   ops/deploy/deploy.sh                    # sync + install + (re)start embr-api
 #   SERVICES=api,keeper ops/deploy/deploy.sh  # also start embr-keeper (env file must be filled)
+#   SERVICES=api,agent ops/deploy/deploy.sh   # also start embr-agent (MCP door, 127.0.0.1:8790)
 #   SKIP_SYNC=1 ops/deploy/deploy.sh        # only rewrite env files / keys and restart
 #
 # What it does:
@@ -42,6 +43,17 @@ if has reader; then
   [[ -n "$FILES_TOKEN" ]] || { echo "files PUT token not found in the keychain (embr.files-put-token)" >&2; exit 1; }
 fi
 
+# agent pair secret (shared by embr-api and embr-agent); never printed. Created once, kept in the
+# keychain, so redeploying either service keeps the two env files in step.
+PAIR_SECRET=""
+if has api || has agent; then
+  PAIR_SECRET="$(security find-generic-password -s embr.agent-pair-secret -a secret -w 2>/dev/null || true)"
+  if [[ -z "$PAIR_SECRET" ]]; then
+    security add-generic-password -s embr.agent-pair-secret -a secret -w "$(openssl rand -hex 32)"
+    PAIR_SECRET="$(security find-generic-password -s embr.agent-pair-secret -a secret -w)"
+  fi
+fi
+
 # ---- 1. sync
 if [[ -z "${SKIP_SYNC:-}" ]]; then
   say "rsync $REPO -> $HOST:/opt/embr"
@@ -64,6 +76,7 @@ KEYS=()
 has api && KEYS+=(faucet-op.json)
 has keeper && KEYS+=(keeper.json)
 has reader && KEYS+=(poster-standby.json)
+has agent && KEYS+=(agent-gas.json)
 if ((${#KEYS[@]})); then
   "${SSH[@]}" 'install -d -m 700 "$HOME/.embr-incoming"'
   for k in "${KEYS[@]}"; do
@@ -78,19 +91,21 @@ fi
 write_env() {
   local name="$1" tpl="$REPO/ops/deploy/env/$1.env.template"
   [[ -f "$tpl" ]] || { echo "missing $tpl" >&2; exit 1; }
-  sed -e "s#__HELIUS_URL__#${HELIUS_URL}#g" -e "s#__FILES_TOKEN__#${FILES_TOKEN}#g" "$tpl" | "${SSH[@]}" "sudo install -m 600 -o root -g root /dev/stdin /etc/embr/$name.env"
+  sed -e "s#__HELIUS_URL__#${HELIUS_URL}#g" -e "s#__FILES_TOKEN__#${FILES_TOKEN}#g" -e "s#__AGENT_PAIR_SECRET__#${PAIR_SECRET}#g" "$tpl" | "${SSH[@]}" "sudo install -m 600 -o root -g root /dev/stdin /etc/embr/$name.env"
   say "env /etc/embr/$name.env written"
 }
 has api && write_env embr-api
 has keeper && write_env embr-keeper
 has reader && write_env embr-reader
+has agent && write_env embr-agent
 
 # ---- 5. units
 say "install systemd units"
 "${SSH[@]}" "sudo install -d -o embr -g embr -m 750 /var/lib/embr /var/lib/embr/api /var/lib/embr/keeper /var/lib/embr/reader /var/lib/embr/readings /var/lib/embr/archive && \
-  for u in embr-api embr-keeper embr-reader; do sudo install -m 644 /opt/embr/ops/deploy/systemd/\$u.service /etc/systemd/system/\$u.service; done && \
+  sudo install -d -o embr -g embr -m 700 /etc/embr/secrets/agents && \
+  for u in embr-api embr-keeper embr-reader embr-agent; do sudo install -m 644 /opt/embr/ops/deploy/systemd/\$u.service /etc/systemd/system/\$u.service; done && \
   sudo systemctl daemon-reload"
-for s in api keeper reader; do
+for s in api keeper reader agent; do
   if has "$s"; then
     "${SSH[@]}" "sudo systemctl enable --quiet embr-$s && sudo systemctl restart embr-$s"
     say "embr-$s restarted"

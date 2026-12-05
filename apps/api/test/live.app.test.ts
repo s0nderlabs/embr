@@ -59,7 +59,7 @@ describe("routes", () => {
     expect((await (await get("/v1/method/H100")).json()).clouds.length).toBe(6);
     const r = await get("/v1/evidence/H100/2026-12-06");
     expect(r.status).toBe(302);
-    expect(r.headers.get("location")).toBe("https://files.embr.s0nderlabs.com/2026-12-06/H100.json");
+    expect(r.headers.get("location")).toBe("https://files.embr.s0nderlabs.com/evidence/2026-12-06/H100.json");
   });
 
   test("stats and status", async () => {

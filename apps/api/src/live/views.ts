@@ -13,7 +13,7 @@ import { CLOUD_INFO, PANELS, methodHash } from "@embr/sources";
 import type { AllowanceState, ApprovalState, GpuState, IntentState, PositionState, RingFix, SeriesState } from "./chain";
 import { latestFix } from "./chain";
 import type { EvidenceDoc } from "./evidence";
-import { evidenceUrl } from "./evidence";
+import { demoEvidenceUrl, evidenceUrl } from "./evidence";
 import { type BookSide, CLASSIC_RENT, type TradeContext, tradePreview } from "@embr/client/src/previews";
 import type { LiveState } from "./state";
 
@@ -194,8 +194,9 @@ export function demoSeriesFor(st: LiveState, g: GpuState, day: number): string |
   return se?.address ?? null;
 }
 
-export function evidenceUrlFor(st: LiveState, o: ViewOptions, g: GpuState, day: number): string {
-  return evidenceUrl(o.evidenceBase, g.id, day, demoSeriesFor(st, g, day));
+export function evidenceUrlFor(st: LiveState, o: ViewOptions, g: GpuState, day: number, hash?: string): string {
+  const series = demoSeriesFor(st, g, day);
+  return g.demo && hash ? demoEvidenceUrl(o.evidenceBase, g.id, day, hash, series) : evidenceUrl(o.evidenceBase, g.id, day, series);
 }
 
 const cloudState = (carry: string): CloudState => (carry === "FRESH" ? "ok" : carry === "HELD" ? "stale" : "failed");
@@ -232,7 +233,7 @@ export function indexToday(st: LiveState, o: ViewOptions, gpu: GpuId, now: numbe
     writer: f.writer,
     postedTs: f.postedTs,
     signature: st.fixSignature(gpu, f.day) ?? "",
-    evidenceUrl: evidenceUrlFor(st, o, g, f.day),
+    evidenceUrl: evidenceUrlFor(st, o, g, f.day, f.evidenceHash),
     evidenceHash: f.evidenceHash,
     methodHash: g.methodHash,
     clouds: ev

@@ -98,7 +98,7 @@ export function createLiveApp(d: LiveAppDeps) {
     const g = st.gpuById.get(gpu);
     const f = g ? latestFix(g) : null;
     if (!g || !f || f.status === "carried" || /^0+$/.test(f.evidenceHash)) return null;
-    return d.evidence.get(V.evidenceUrlFor(st, view, g, f.day), f.evidenceHash);
+    return d.evidence.get(V.evidenceUrlFor(st, view, g, f.day, f.evidenceHash), f.evidenceHash);
   }
 
   async function readerLive(gpu: GpuId): Promise<V.ReaderLive | null> {
