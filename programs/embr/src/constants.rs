@@ -37,6 +37,25 @@ pub const RING: usize = 96;
 pub const MAX_VALUES: usize = 16;
 /// Seconds in a UTC day (agent trades-per-day window, real index clock).
 pub const SECS_PER_DAY: i64 = 86_400;
+/// Days `sync` may apply inside another instruction (a month has at most 31).
+pub const SYNC_ALL: u8 = 31;
+
+/// Daily Position nonce spaces (DESIGN 4, "Position nonces"). `["pos", series, owner, nonce]`
+/// is one address space per owner, so nonces an agent picks are kept apart from the owner's:
+/// an intent's position_nonce has the top bit clear, an agent_trade nonce has the top two bits
+/// `10`, a daily approval nonce `11`. Not IDL constants (the interface is unchanged).
+pub const AGENT_NONCE_BIT: u64 = 1 << 63;
+pub const APPROVAL_NONCE_BIT: u64 = 1 << 62;
+const NONCE_SPACE_MASK: u64 = AGENT_NONCE_BIT | APPROVAL_NONCE_BIT;
+/// Top two bits of an agent_trade nonce.
+pub const AGENT_TRADE_NONCES: u64 = AGENT_NONCE_BIT;
+/// Top two bits of a daily approval nonce.
+pub const APPROVAL_NONCES: u64 = AGENT_NONCE_BIT | APPROVAL_NONCE_BIT;
+
+/// Top two bits of a Position nonce (compare with AGENT_TRADE_NONCES / APPROVAL_NONCES).
+pub const fn nonce_space(nonce: u64) -> u64 {
+    nonce & NONCE_SPACE_MASK
+}
 
 // ---- PDA seeds (DESIGN 4) ----
 
@@ -96,8 +115,9 @@ pub const CLOSE_UNSTREAM: u8 = 1;
 
 // ---- Phoenix (DESIGN 8) ----
 
-/// Phoenix Legacy (v1) program id, same on devnet and mainnet. Config.phoenix_program
-/// is set to this at initialize; the constant exists for address constraints and clients.
+/// Phoenix Legacy (v1) program id, same on devnet and mainnet. initialize requires
+/// Config.phoenix_program to equal it, so the account constraints (config.phoenix_program) and
+/// the Swap CPI (this constant) always name the same program.
 pub const PHOENIX_PROGRAM_ID: Pubkey = pubkey!("PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY");
 /// Phoenix log authority: static PDA ["log"] of the Phoenix program.
 pub const PHOENIX_LOG_AUTHORITY: Pubkey = pubkey!("7aDTsspkQNGKmrexAN7FLx9oxU3iPczSSvHNggyuqYkR");

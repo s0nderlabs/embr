@@ -1,10 +1,21 @@
 //! Trading through Phoenix: intents ("If..." triggers), AI agent allowances and approvals.
 //!
 //! Escrow for intents and allowances lives in `exec_usd` (owned by the Exec PDA), accounted
-//! per Intent / AgentAllowance. The Phoenix Swap CPI itself (trader = Exec PDA, IOC, full fill,
-//! limit = max_price) is TODO(phoenix): it lands once the CPI prototype answers. Until then the
-//! three trade handlers run every check and then fail with NotImplemented.
-use anchor_lang::prelude::*;
+//! per Intent / AgentAllowance. The three trade paths (execute_intent, agent_trade,
+//! approve_trade) share one routine (`buy_and_deliver`): a Phoenix `Swap` CPI with the Exec PDA
+//! as trader (IOC bid, limit = max_price, full fill required) on the series' own market for the
+//! side, then the bought tokens go to the OWNER (token transfer, or burned into a daily
+//! Position). Spent and received are measured from the reloaded token balances, never taken
+//! from Phoenix's word, and every spend is bounded by the authorizing Intent / AgentAllowance /
+//! Approval (docs/PHOENIX.md section 5, "Production requirements").
+use anchor_lang::{
+    prelude::*,
+    solana_program::{
+        instruction::{AccountMeta, Instruction},
+        program::invoke_signed,
+    },
+    system_program,
+};
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
 use crate::{constants::*, error::EmbrError, events::*, state::*, util::*};
@@ -20,13 +31,301 @@ fn check_side_market(series: &Series, side: u8, market: &Pubkey) -> Result<()> {
     Ok(())
 }
 
-/// Shared validation of a buy routed through Phoenix.
-fn check_trade(series: &Series, side: u8, q: u64, max_price: u32) -> Result<u64> {
+/// Terms of a buy routed through Phoenix (side, amount, price); returns its spend bound
+/// ceil(max_price * q / U). Whether the month is still open is checked after a sync: in
+/// `buy_and_deliver` for the three trade paths, `is_final_after_sync` at create_intent.
+fn check_trade(side: u8, q: u64, max_price: u32) -> Result<u64> {
     check_side(side)?;
     check_trade_q(q)?;
     check_price(max_price)?;
-    require!(!series.is_final(), EmbrError::MonthFinal);
     escrow_for(max_price, q)
+}
+
+/// A daily trade opens its Position at `["pos", series, owner, nonce]`; the nonce must sit in
+/// the space of whoever chose it (constants: AGENT_TRADE_NONCES, APPROVAL_NONCES), so an agent
+/// can never take the address an owner's intent will need. Non-daily trades open nothing.
+fn check_position_nonce(daily: bool, nonce: u64, space: u64) -> Result<()> {
+    require!(!daily || nonce_space(nonce) == space, EmbrError::BadParams);
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------------------------
+// Phoenix Swap CPI (docs/PHOENIX.md sections 3 to 5)
+// ---------------------------------------------------------------------------------------------
+
+/// Phoenix instruction tag and enum codes for the Swap CPI.
+mod phx {
+    pub const IX_SWAP: u8 = 0;
+    pub const PACKET_IOC: u8 = 2;
+    pub const SIDE_BID: u8 = 0;
+}
+
+/// Phoenix `Swap` data: an ImmediateOrCancel bid that must fill `num_base_lots` in full at no
+/// more than `price_in_ticks`, paid from the trader's wallet (65 bytes, docs/PHOENIX.md 4).
+fn ioc_buy_data(price_in_ticks: u64, num_base_lots: u64) -> Vec<u8> {
+    let mut d = Vec::with_capacity(65);
+    d.extend_from_slice(&[phx::IX_SWAP, phx::PACKET_IOC, phx::SIDE_BID, 1]); // price Some
+    d.extend_from_slice(&price_in_ticks.to_le_bytes());
+    d.extend_from_slice(&num_base_lots.to_le_bytes()); // num_base_lots
+    d.extend_from_slice(&0u64.to_le_bytes()); // num_quote_lots
+    d.extend_from_slice(&num_base_lots.to_le_bytes()); // min_base_lots_to_fill = full fill
+    d.extend_from_slice(&0u64.to_le_bytes()); // min_quote_lots_to_fill
+    d.extend_from_slice(&[0, 0]); // self trade Abort, match_limit None
+    d.extend_from_slice(&0u128.to_le_bytes()); // client_order_id
+    d.extend_from_slice(&[0, 0, 0]); // use_only_deposited_funds false, no slot / time expiry
+    d
+}
+
+/// Everything one Phoenix buy plus delivery needs. Built by `trade_accounts!` from any of the
+/// three trade account structs (they share field names).
+struct TradeCtx<'a, 'info> {
+    usd_mint: Pubkey,
+    gpu_index: &'a AccountLoader<'info, GpuIndex>,
+    series: &'a mut Account<'info, Series>,
+    side_mint: AccountInfo<'info>,
+    owner: Pubkey,
+    owner_tok: AccountInfo<'info>,
+    owner_usd: AccountInfo<'info>,
+    position: AccountInfo<'info>,
+    /// Pays the rent of a daily Position and becomes its rent_payer.
+    payer: AccountInfo<'info>,
+    vault: AccountInfo<'info>,
+    exec: AccountInfo<'info>,
+    exec_bump: u8,
+    exec_usd: &'a mut Account<'info, TokenAccount>,
+    exec_tok: &'a mut Account<'info, TokenAccount>,
+    phoenix_program: AccountInfo<'info>,
+    log_authority: AccountInfo<'info>,
+    market: AccountInfo<'info>,
+    base_vault: AccountInfo<'info>,
+    quote_vault: AccountInfo<'info>,
+    token_program: AccountInfo<'info>,
+    system_program: AccountInfo<'info>,
+}
+
+macro_rules! trade_accounts {
+    ($a:expr, $owner:expr, $payer:expr) => {
+        TradeCtx {
+            usd_mint: $a.config.usd_mint,
+            gpu_index: &$a.gpu_index,
+            series: &mut *$a.series,
+            side_mint: $a.side_mint.to_account_info(),
+            owner: $owner,
+            owner_tok: $a.owner_tok.to_account_info(),
+            owner_usd: $a.owner_usd.to_account_info(),
+            position: $a.position.to_account_info(),
+            payer: $payer,
+            vault: $a.vault.to_account_info(),
+            exec: $a.exec.to_account_info(),
+            exec_bump: $a.exec.bump,
+            exec_usd: &mut *$a.exec_usd,
+            exec_tok: &mut *$a.exec_tok,
+            phoenix_program: $a.phoenix_program.to_account_info(),
+            log_authority: $a.phoenix_log_authority.to_account_info(),
+            market: $a.market.to_account_info(),
+            base_vault: $a.base_vault.to_account_info(),
+            quote_vault: $a.quote_vault.to_account_info(),
+            token_program: $a.token_program.to_account_info(),
+            system_program: $a.system_program.to_account_info(),
+        }
+    };
+}
+
+/// Result of one trade: tUSD that left exec_usd and the Position opened (default if none).
+struct Filled {
+    spent: u64,
+    position: Pubkey,
+}
+
+/// Syncs the series and requires the month to still be open, then buys exactly `q` of `side`
+/// on the series' Phoenix market at no more than `max_price` and for no more than `max_spend`
+/// tUSD out of exec_usd, then delivers to the owner: the tokens themselves, or (daily) a
+/// Position opened with the bought tokens burned. The caller has already checked the
+/// authorization (intent, allowance or approval) that `max_spend` comes from.
+#[allow(clippy::too_many_arguments)]
+fn buy_and_deliver(
+    t: &mut TradeCtx,
+    side: u8,
+    q: u64,
+    max_price: u32,
+    max_spend: u64,
+    daily: bool,
+    position_nonce: u64,
+    now: i64,
+) -> Result<Filled> {
+    // The month must be open as of now, for every path and both deliveries: sync first.
+    let series_key = t.series.key();
+    sync_series(t.series, series_key, &*t.gpu_index.load()?, now, SYNC_ALL)?;
+    require!(!t.series.is_final(), EmbrError::MonthFinal);
+
+    // Pins: the series market for the side, the header's mints and vaults. The Phoenix program
+    // is pinned by the account constraint (config.phoenix_program == PHOENIX_PROGRAM_ID since
+    // initialize). Phoenix itself re-checks the vault PDAs and the trader's token accounts.
+    check_side_market(t.series, side, &t.market.key())?;
+    let base_mint = t.series.mint_for(side);
+    require_keys_eq!(t.side_mint.key(), base_mint, EmbrError::BadMint);
+    phoenix::check_market(&t.market, &base_mint, &t.usd_mint, Some((&t.base_vault.key(), &t.quote_vault.key())))?;
+
+    // ---- the swap ----
+    let tok_before = t.exec_tok.amount;
+    let usd_before = t.exec_usd.amount;
+    let ix = Instruction {
+        program_id: PHOENIX_PROGRAM_ID,
+        accounts: vec![
+            AccountMeta::new_readonly(PHOENIX_PROGRAM_ID, false),
+            AccountMeta::new_readonly(PHOENIX_LOG_AUTHORITY, false),
+            AccountMeta::new(t.market.key(), false),
+            AccountMeta::new_readonly(t.exec.key(), true),
+            AccountMeta::new(t.exec_tok.key(), false),
+            AccountMeta::new(t.exec_usd.key(), false),
+            AccountMeta::new(t.base_vault.key(), false),
+            AccountMeta::new(t.quote_vault.key(), false),
+            AccountMeta::new_readonly(t.token_program.key(), false),
+        ],
+        data: ioc_buy_data(max_price as u64 / TICK as u64, q / TRADE_LOT),
+    };
+    let bump = [t.exec_bump];
+    invoke_signed(
+        &ix,
+        &[
+            t.phoenix_program.clone(),
+            t.log_authority.clone(),
+            t.market.clone(),
+            t.exec.clone(),
+            t.exec_tok.to_account_info(),
+            t.exec_usd.to_account_info(),
+            t.base_vault.clone(),
+            t.quote_vault.clone(),
+            t.token_program.clone(),
+        ],
+        &[&exec_signer(&bump)],
+    )?;
+    t.exec_tok.reload()?;
+    t.exec_usd.reload()?;
+    let received = t.exec_tok.amount.checked_sub(tok_before).ok_or(EmbrError::FillIncomplete)?;
+    let spent = usd_before.checked_sub(t.exec_usd.amount).ok_or(EmbrError::FillIncomplete)?;
+    require!(received == q, EmbrError::FillIncomplete);
+    require!(spent <= max_spend, EmbrError::PriceAboveMax);
+
+    // ---- delivery to the owner ----
+    let tp = t.token_program.clone();
+    if !daily {
+        transfer_tokens(&tp, &t.exec_tok.to_account_info(), &t.owner_tok, &t.exec, &[&exec_signer(&bump)], q)?;
+        return Ok(Filled { spent, position: Pubkey::default() });
+    }
+    let position = open_position(t, side, q, position_nonce)?;
+    Ok(Filled { spent, position })
+}
+
+/// Daily delivery on a series `buy_and_deliver` just synced: burn the bought tokens from
+/// exec_tok and open the owner's Position at `["pos", series, owner, nonce]` exactly like
+/// stream_out (payee = owner, paid_now to the owner's tUSD account, rent from `payer`).
+fn open_position(t: &mut TradeCtx, side: u8, q: u64, nonce: u64) -> Result<Pubkey> {
+    let series_key = t.series.key();
+    let tp = t.token_program.clone();
+    let bump = [t.exec_bump];
+    burn_tokens(&tp, &t.side_mint, &t.exec_tok.to_account_info(), &t.exec, &[&exec_signer(&bump)], q)?;
+    let paid_now = t.series.owed(side, q)?;
+    {
+        let month = t.series.month.to_le_bytes();
+        let sbump = [t.series.bump];
+        let gpu = t.series.gpu_index;
+        let seeds: [&[u8]; 4] = [SERIES_SEED, gpu.as_ref(), month.as_ref(), sbump.as_ref()];
+        transfer_tokens(&tp, &t.vault, &t.owner_usd, &t.series.to_account_info(), &[&seeds], paid_now)?;
+    }
+
+    // Create the Position account (PDA of this program), tolerating a pre-funded address.
+    let nonce_le = nonce.to_le_bytes();
+    let (expected, pbump) =
+        Pubkey::find_program_address(&[POSITION_SEED, series_key.as_ref(), t.owner.as_ref(), &nonce_le], &crate::ID);
+    require_keys_eq!(t.position.key(), expected, EmbrError::BadAccount);
+    let pbump_arr = [pbump];
+    let pseeds: [&[u8]; 5] = [POSITION_SEED, series_key.as_ref(), t.owner.as_ref(), &nonce_le, &pbump_arr];
+    let space = 8 + Position::INIT_SPACE;
+    create_pda(&t.payer, &t.position, &t.system_program, space, &pseeds)?;
+
+    let s = &mut *t.series;
+    let id = s.next_position_id;
+    s.next_position_id += 1;
+    s.ledger = s.ledger.checked_sub(paid_now).ok_or(EmbrError::MathOverflow)?;
+    if side == SIDE_LONG {
+        s.long_in_positions = s.long_in_positions.checked_add(q).ok_or(EmbrError::MathOverflow)?;
+    } else {
+        s.short_in_positions = s.short_in_positions.checked_add(q).ok_or(EmbrError::MathOverflow)?;
+    }
+    let p = Position {
+        series: series_key,
+        owner: t.owner,
+        payee: t.owner,
+        rent_payer: t.payer.key(),
+        id,
+        nonce,
+        side,
+        daily: true,
+        closed: false,
+        opened_k: s.k,
+        q,
+        paid: paid_now,
+        bump: pbump,
+        reserved: [0; 64],
+    };
+    {
+        let mut data = t.position.try_borrow_mut_data()?;
+        let mut w: &mut [u8] = &mut data;
+        p.try_serialize(&mut w)?;
+    }
+    emit!(PositionOpened {
+        series: series_key,
+        position: expected,
+        owner: t.owner,
+        payee: t.owner,
+        side,
+        q,
+        paid_now,
+    });
+    Ok(expected)
+}
+
+/// System-program creation of a PDA owned by this program, like Anchor's `init`: works when the
+/// address was already sent lamports (transfer the shortfall, allocate, assign).
+fn create_pda<'info>(
+    payer: &AccountInfo<'info>,
+    target: &AccountInfo<'info>,
+    system: &AccountInfo<'info>,
+    space: usize,
+    seeds: &[&[u8]],
+) -> Result<()> {
+    require_keys_eq!(*target.owner, system_program::ID, EmbrError::BadAccount);
+    require!(target.data_is_empty(), EmbrError::BadAccount);
+    let rent = Rent::get()?.minimum_balance(space);
+    let have = target.lamports();
+    let sp = system.key();
+    if have == 0 {
+        return system_program::create_account(
+            CpiContext::new_with_signer(
+                sp,
+                system_program::CreateAccount { from: payer.clone(), to: target.clone() },
+                &[seeds],
+            ),
+            rent,
+            space as u64,
+            &crate::ID,
+        );
+    }
+    if rent > have {
+        system_program::transfer(
+            CpiContext::new(sp, system_program::Transfer { from: payer.clone(), to: target.clone() }),
+            rent - have,
+        )?;
+    }
+    system_program::allocate(
+        CpiContext::new_with_signer(sp, system_program::Allocate { account_to_allocate: target.clone() }, &[seeds]),
+        space as u64,
+    )?;
+    system_program::assign(
+        CpiContext::new_with_signer(sp, system_program::Assign { account_to_assign: target.clone() }, &[seeds]),
+        &crate::ID,
+    )
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -75,7 +374,13 @@ pub fn handle_create_intent(
     expiry: i64,
 ) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
-    let escrow = check_trade(&ctx.accounts.series, side, q, max_price)?;
+    let escrow = check_trade(side, q, max_price)?;
+    require!(
+        !is_final_after_sync(&ctx.accounts.series, &*ctx.accounts.gpu_index.load()?, now)?,
+        EmbrError::MonthFinal
+    );
+    // The owner's space: top bit clear, so no agent nonce can ever match it.
+    require!(!daily || position_nonce & AGENT_NONCE_BIT == 0, EmbrError::BadParams);
     require!(trigger_kind == TRIGGER_ABOVE || trigger_kind == TRIGGER_BELOW, EmbrError::BadParams);
     check_price(trigger_value)?;
     require!(expiry > now, EmbrError::IntentExpired);
@@ -282,24 +587,61 @@ pub struct ExecuteIntent<'info> {
 
 pub fn handle_execute_intent(ctx: Context<ExecuteIntent>) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
-    let a = &ctx.accounts;
+    let a = &mut *ctx.accounts;
     let i = &a.intent;
     require!(now < i.expiry, EmbrError::IntentExpired);
-    let gpu = a.gpu_index.load()?;
-    let newest = gpu.newest().ok_or(EmbrError::FixTooOld)?;
-    require!(newest.day >= i.created_day, EmbrError::FixTooOld);
-    let triggered = match i.trigger_kind {
-        TRIGGER_ABOVE => newest.value >= i.trigger_value,
-        _ => newest.value <= i.trigger_value,
+    // The trigger reads the newest fix, which must be a later day than the one the intent was
+    // created on (created_day = next_day at creation), so an intent never fires on a fix that
+    // was already known when it was placed.
+    let (fix_day, fix_value) = {
+        let gpu = a.gpu_index.load()?;
+        let newest = gpu.newest().ok_or(EmbrError::FixTooOld)?;
+        require!(newest.day >= i.created_day, EmbrError::FixTooOld);
+        let triggered = match i.trigger_kind {
+            TRIGGER_ABOVE => newest.value >= i.trigger_value,
+            _ => newest.value <= i.trigger_value,
+        };
+        require!(triggered, EmbrError::IntentNotTriggered);
+        (newest.day, newest.value)
     };
-    require!(triggered, EmbrError::IntentNotTriggered);
-    check_side_market(&a.series, i.side, &a.market.key())?;
-    // TODO(phoenix): CPI Phoenix Swap (IOC, trader = Exec PDA, quote = exec_usd, base = exec_tok,
-    // limit = max_price, num_base_lots = q / TRADE_LOT, full fill). Measure spent / received
-    // from balances (FillIncomplete, PriceAboveMax). Deliver: transfer to owner_tok, or (daily)
-    // burn from exec_tok, create Position at `position` (rent from executor), pay paid_now to
-    // owner_usd from the vault. Refund escrow - spent to owner_usd. Emit IntentExecuted.
-    err!(EmbrError::NotImplemented)
+    let (side, q, max_price, daily, pos_nonce, escrow, owner) =
+        (i.side, i.q, i.max_price, i.daily, i.position_nonce, i.escrow, i.owner);
+    // Re-derive the bound from the intent's own terms: never spend more than its escrow.
+    let bound = escrow_for(max_price, q)?.min(escrow);
+
+    let payer = a.executor.to_account_info();
+    let filled = {
+        let mut t = trade_accounts!(a, owner, payer);
+        buy_and_deliver(&mut t, side, q, max_price, bound, daily, pos_nonce, now)?
+    };
+
+    // Refund the unspent escrow; the Intent itself is closed to its rent_payer on exit.
+    let refund = escrow - filled.spent;
+    let bump = [a.exec.bump];
+    transfer_tokens(
+        &a.token_program.to_account_info(),
+        &a.exec_usd.to_account_info(),
+        &a.owner_usd.to_account_info(),
+        &a.exec.to_account_info(),
+        &[&exec_signer(&bump)],
+        refund,
+    )?;
+    a.intent.escrow = 0;
+    emit!(IntentExecuted {
+        intent: a.intent.key(),
+        owner,
+        series: a.series.key(),
+        executor: a.executor.key(),
+        side,
+        daily,
+        position: filled.position,
+        fix_day,
+        fix_value,
+        spent: filled.spent,
+        q,
+        refund,
+    });
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -523,20 +865,42 @@ pub fn handle_agent_trade(
     daily: bool,
     nonce: u64,
 ) -> Result<()> {
-    let _ = (daily, nonce);
     let now = Clock::get()?.unix_timestamp;
-    let cost = check_trade(&ctx.accounts.series, side, q, max_price)?;
-    check_side_market(&ctx.accounts.series, side, &ctx.accounts.market.key())?;
-    let al = &mut ctx.accounts.allowance;
-    check_allowance_live(al, now)?;
-    roll_day(al, now);
-    require!(al.trades_today < al.trades_per_day, EmbrError::TradesPerDayExceeded);
-    require!(cost <= al.cap_per_trade, EmbrError::CapExceeded);
-    require!(cost <= al.escrow, EmbrError::EscrowShort);
-    // TODO(phoenix): same Phoenix CPI path as execute_intent, paid from the allowance escrow;
-    // tokens or Position (seeds nonce) go to the owner; spent += cost, escrow -= cost,
-    // trades_today += 1; emit AgentTrade.
-    err!(EmbrError::NotImplemented)
+    let cost = check_trade(side, q, max_price)?;
+    check_position_nonce(daily, nonce, AGENT_TRADE_NONCES)?;
+    let a = &mut *ctx.accounts;
+    {
+        let al = &mut a.allowance;
+        check_allowance_live(al, now)?;
+        roll_day(al, now);
+        require!(al.trades_today < al.trades_per_day, EmbrError::TradesPerDayExceeded);
+        require!(cost <= al.cap_per_trade, EmbrError::CapExceeded);
+        require!(cost <= al.escrow, EmbrError::EscrowShort);
+    }
+    let owner = a.allowance.owner;
+    let payer = a.rent_payer.to_account_info();
+    let filled = {
+        let mut t = trade_accounts!(a, owner, payer);
+        buy_and_deliver(&mut t, side, q, max_price, cost, daily, nonce, now)?
+    };
+
+    // Debit what actually left exec_usd; the unspent part of `cost` stays in the escrow.
+    let al = &mut a.allowance;
+    al.spent = al.spent.checked_add(filled.spent).ok_or(EmbrError::MathOverflow)?;
+    al.escrow = al.escrow.checked_sub(filled.spent).ok_or(EmbrError::EscrowShort)?;
+    al.trades_today += 1;
+    emit!(AgentTrade {
+        allowance: al.key(),
+        owner,
+        agent: al.agent,
+        series: a.series.key(),
+        side,
+        q,
+        spent: filled.spent,
+        daily,
+        position: filled.position,
+    });
+    Ok(())
 }
 
 #[derive(Accounts)]
@@ -574,7 +938,11 @@ pub fn handle_request_approval(
     expires_ts: i64,
 ) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
-    let cost = check_trade(&ctx.accounts.series, side, q, max_price)?;
+    let cost = check_trade(side, q, max_price)?;
+    check_position_nonce(daily, nonce, APPROVAL_NONCES)?;
+    // A stored k == N is final for certain (k never goes back); a month that is final only once
+    // synced is refused by approve_trade, which syncs before it trades.
+    require!(!ctx.accounts.series.is_final(), EmbrError::MonthFinal);
     let al = &ctx.accounts.allowance;
     check_allowance_live(al, now)?;
     require!(expires_ts > now, EmbrError::ApprovalExpired);
@@ -687,15 +1055,37 @@ pub fn handle_approve_trade(ctx: Context<ApproveTrade>) -> Result<()> {
     // An Approval exists only while pending: execution closes it (no replay).
     let ap = &ctx.accounts.approval;
     require!(now < ap.expires_ts, EmbrError::ApprovalExpired);
-    let cost = check_trade(&ctx.accounts.series, ap.side, ap.q, ap.max_price)?;
-    check_side_market(&ctx.accounts.series, ap.side, &ctx.accounts.market.key())?;
+    let cost = check_trade(ap.side, ap.q, ap.max_price)?;
     let al = &ctx.accounts.allowance;
     check_allowance_live(al, now)?;
     // Outside the per-trade cap and daily count, but within escrow.
     require!(cost <= al.escrow, EmbrError::EscrowShort);
-    // TODO(phoenix): same Phoenix CPI path as execute_intent; tokens or Position (seeds
-    // approval.nonce) go to the owner; spent += cost, escrow -= cost; emit ApprovalExecuted.
-    err!(EmbrError::NotImplemented)
+    let (side, q, max_price, daily, nonce) = (ap.side, ap.q, ap.max_price, ap.daily, ap.nonce);
+
+    let a = &mut *ctx.accounts;
+    let owner = a.owner.key();
+    let payer = a.rent_payer.to_account_info();
+    let filled = {
+        let mut t = trade_accounts!(a, owner, payer);
+        buy_and_deliver(&mut t, side, q, max_price, cost, daily, nonce, now)?
+    };
+
+    // Debit what actually left exec_usd; the Approval is closed to its rent_payer on exit.
+    let al = &mut a.allowance;
+    al.spent = al.spent.checked_add(filled.spent).ok_or(EmbrError::MathOverflow)?;
+    al.escrow = al.escrow.checked_sub(filled.spent).ok_or(EmbrError::EscrowShort)?;
+    emit!(ApprovalExecuted {
+        approval: a.approval.key(),
+        allowance: al.key(),
+        owner,
+        series: a.series.key(),
+        side,
+        q,
+        spent: filled.spent,
+        daily,
+        position: filled.position,
+    });
+    Ok(())
 }
 
 #[derive(Accounts)]

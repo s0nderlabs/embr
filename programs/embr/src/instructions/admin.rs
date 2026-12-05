@@ -65,7 +65,9 @@ pub fn handle_initialize(ctx: Context<Initialize>, params: InitializeParams) -> 
     let mint = &ctx.accounts.usd_mint;
     check_fresh_mint(mint, &ctx.accounts.config.key())?;
     require!(params.drip_period_secs > 0, EmbrError::BadParams);
-    require!(params.phoenix_program != Pubkey::default(), EmbrError::BadParams);
+    // One Phoenix program everywhere: the account constraints read config.phoenix_program and
+    // the Swap CPI uses PHOENIX_PROGRAM_ID, so the two must be the same key.
+    require_keys_eq!(params.phoenix_program, PHOENIX_PROGRAM_ID, EmbrError::BadParams);
 
     let config = &mut ctx.accounts.config;
     config.admin = ctx.accounts.admin.key();
@@ -262,51 +264,11 @@ pub struct SetMarkets<'info> {
     pub short_market: UncheckedAccount<'info>,
 }
 
-/// Byte offsets inside a Phoenix Legacy MarketHeader (repr(C), all fields 8-aligned).
-mod phoenix_header {
-    pub const STATUS: usize = 8;
-    pub const BASE_DECIMALS: usize = 40;
-    pub const BASE_MINT: usize = 48;
-    pub const BASE_LOT_SIZE: usize = 112;
-    pub const QUOTE_DECIMALS: usize = 120;
-    pub const QUOTE_MINT: usize = 128;
-    pub const QUOTE_LOT_SIZE: usize = 192;
-    pub const TICK_SIZE: usize = 200;
-    pub const LEN: usize = 576;
-    pub const STATUS_ACTIVE: u64 = 1;
-}
-
-fn read_u64(d: &[u8], o: usize) -> u64 {
-    u64::from_le_bytes(d[o..o + 8].try_into().unwrap())
-}
-
-fn read_u32(d: &[u8], o: usize) -> u32 {
-    u32::from_le_bytes(d[o..o + 4].try_into().unwrap())
-}
-
-/// Checks a Phoenix MarketHeader against the DESIGN 8 convention: base = `base_mint`,
-/// quote = tUSD, both 6 decimals, base lot 10_000 atoms (100 lots per token),
-/// quote lot 1 atom, tick 10_000 atoms per base unit ($0.01), status Active.
-fn check_market(info: &AccountInfo, base_mint: &Pubkey, usd_mint: &Pubkey) -> Result<()> {
-    use phoenix_header::*;
-    let data = info.try_borrow_data()?;
-    require!(data.len() >= LEN, EmbrError::BadMarket);
-    require!(read_u64(&data, STATUS) == STATUS_ACTIVE, EmbrError::BadMarket);
-    require!(&data[BASE_MINT..BASE_MINT + 32] == base_mint.as_ref(), EmbrError::BadMarket);
-    require!(&data[QUOTE_MINT..QUOTE_MINT + 32] == usd_mint.as_ref(), EmbrError::BadMarket);
-    require!(read_u32(&data, BASE_DECIMALS) == DECIMALS as u32, EmbrError::BadMarket);
-    require!(read_u32(&data, QUOTE_DECIMALS) == DECIMALS as u32, EmbrError::BadMarket);
-    require!(read_u64(&data, BASE_LOT_SIZE) == TRADE_LOT, EmbrError::BadMarket);
-    require!(read_u64(&data, QUOTE_LOT_SIZE) == 1, EmbrError::BadMarket);
-    require!(read_u64(&data, TICK_SIZE) == TICK as u64, EmbrError::BadMarket);
-    Ok(())
-}
-
 pub fn handle_set_markets(ctx: Context<SetMarkets>) -> Result<()> {
     let usd = ctx.accounts.config.usd_mint;
     let series = &mut ctx.accounts.series;
-    check_market(&ctx.accounts.long_market.to_account_info(), &series.long_mint, &usd)?;
-    check_market(&ctx.accounts.short_market.to_account_info(), &series.short_mint, &usd)?;
+    phoenix::check_market(&ctx.accounts.long_market.to_account_info(), &series.long_mint, &usd, None)?;
+    phoenix::check_market(&ctx.accounts.short_market.to_account_info(), &series.short_mint, &usd, None)?;
     series.long_market = ctx.accounts.long_market.key();
     series.short_market = ctx.accounts.short_market.key();
     emit!(MarketsSet {

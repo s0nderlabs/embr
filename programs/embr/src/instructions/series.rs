@@ -11,9 +11,6 @@ use crate::{
     util::*,
 };
 
-/// Days `sync` may apply inside another instruction (a month has at most 31).
-const SYNC_ALL: u8 = 31;
-
 macro_rules! series_seeds {
     ($s:expr, $month:ident, $bump:ident) => {
         let $month = $s.month.to_le_bytes();

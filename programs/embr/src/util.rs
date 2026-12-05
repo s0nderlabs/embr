@@ -62,20 +62,25 @@ impl Series {
     }
 }
 
+fn sync_window(series: &Series) -> SyncWindow {
+    SyncWindow { start_day: series.start_day, start_ts: series.start_ts, day_secs: series.day_secs }
+}
+
+fn ring_slot(gpu: &GpuIndex, d: u32) -> RingSlot {
+    let f = gpu.slot(d);
+    RingSlot { day: f.day, value: f.value }
+}
+
 /// Apply every ended day the ring can answer, up to `max_days` (embr_math::sync). Emits
 /// FixApplied per day. Returns the number of days applied.
 pub fn sync_series(series: &mut Series, series_key: Pubkey, gpu: &GpuIndex, now: i64, max_days: u8) -> Result<u8> {
     let mut st = series.math();
-    let w = SyncWindow { start_day: series.start_day, start_ts: series.start_ts, day_secs: series.day_secs };
     let applied = embr_math::sync(
         &mut st,
-        &w,
+        &sync_window(series),
         now,
         max_days,
-        |d| {
-            let f = gpu.slot(d);
-            RingSlot { day: f.day, value: f.value }
-        },
+        |d| ring_slot(gpu, d),
         |a| {
             emit!(crate::events::FixApplied {
                 series: series_key,
@@ -92,6 +97,14 @@ pub fn sync_series(series: &mut Series, series_key: Pubkey, gpu: &GpuIndex, now:
     series.s = st.s;
     series.last_x = st.last_x;
     Ok(applied)
+}
+
+/// Whether the series is final once synced to `now`, without writing it (for handlers that
+/// hold the series read-only). Same days as `sync_series(.., SYNC_ALL)`, no events.
+pub fn is_final_after_sync(series: &Series, gpu: &GpuIndex, now: i64) -> Result<bool> {
+    let mut st = series.math();
+    embr_math::sync(&mut st, &sync_window(series), now, SYNC_ALL, |d| ring_slot(gpu, d), |_| {}).embr()?;
+    Ok(st.k >= st.n)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -196,4 +209,69 @@ pub fn burn_tokens<'info>(
         ),
         amount,
     )
+}
+
+// ---------------------------------------------------------------------------------------------
+// Phoenix Legacy MarketHeader (DESIGN 8, docs/PHOENIX.md 3)
+// ---------------------------------------------------------------------------------------------
+
+/// The one reader of a Phoenix MarketHeader, used by set_markets and by every trade.
+pub mod phoenix {
+    use super::*;
+
+    /// Byte offsets inside a Phoenix Legacy MarketHeader (repr(C), little endian, 8-aligned).
+    const DISCRIMINANT: u64 = 8_167_313_896_524_341_111;
+    const STATUS: usize = 8;
+    const BASE_DECIMALS: usize = 40;
+    const BASE_MINT: usize = 48;
+    const BASE_VAULT: usize = 80;
+    const BASE_LOT_SIZE: usize = 112;
+    const QUOTE_DECIMALS: usize = 120;
+    const QUOTE_MINT: usize = 128;
+    const QUOTE_VAULT: usize = 160;
+    const QUOTE_LOT_SIZE: usize = 192;
+    const TICK_SIZE: usize = 200;
+    const HEADER_LEN: usize = 576;
+    const STATUS_ACTIVE: u64 = 1;
+
+    fn read_u64(d: &[u8], o: usize) -> u64 {
+        u64::from_le_bytes(d[o..o + 8].try_into().unwrap())
+    }
+
+    fn read_u32(d: &[u8], o: usize) -> u32 {
+        u32::from_le_bytes(d[o..o + 4].try_into().unwrap())
+    }
+
+    fn key_at(d: &[u8], o: usize) -> &[u8] {
+        &d[o..o + 32]
+    }
+
+    /// A market embr lists and trades on: a Phoenix MarketHeader, status Active, base =
+    /// `base_mint`, quote = tUSD, both 6 decimals, base lot TRADE_LOT (100 lots per token),
+    /// quote lot 1 atom, tick TICK per base unit ($0.01). With `vaults` (the trade path) the
+    /// header must also name the base and quote vaults passed in. Together with the series pin
+    /// this keeps a look-alike market from ever being listed or traded against.
+    pub fn check_market(
+        info: &AccountInfo,
+        base_mint: &Pubkey,
+        usd_mint: &Pubkey,
+        vaults: Option<(&Pubkey, &Pubkey)>,
+    ) -> Result<()> {
+        let d = info.try_borrow_data()?;
+        require!(d.len() >= HEADER_LEN, EmbrError::BadMarket);
+        require!(read_u64(&d, 0) == DISCRIMINANT, EmbrError::BadMarket);
+        require!(read_u64(&d, STATUS) == STATUS_ACTIVE, EmbrError::BadMarket);
+        require!(key_at(&d, BASE_MINT) == base_mint.as_ref(), EmbrError::BadMarket);
+        require!(key_at(&d, QUOTE_MINT) == usd_mint.as_ref(), EmbrError::BadMarket);
+        require!(read_u32(&d, BASE_DECIMALS) == DECIMALS as u32, EmbrError::BadMarket);
+        require!(read_u32(&d, QUOTE_DECIMALS) == DECIMALS as u32, EmbrError::BadMarket);
+        require!(read_u64(&d, BASE_LOT_SIZE) == TRADE_LOT, EmbrError::BadMarket);
+        require!(read_u64(&d, QUOTE_LOT_SIZE) == 1, EmbrError::BadMarket);
+        require!(read_u64(&d, TICK_SIZE) == TICK as u64, EmbrError::BadMarket);
+        if let Some((base_vault, quote_vault)) = vaults {
+            require!(key_at(&d, BASE_VAULT) == base_vault.as_ref(), EmbrError::BadMarket);
+            require!(key_at(&d, QUOTE_VAULT) == quote_vault.as_ref(), EmbrError::BadMarket);
+        }
+        Ok(())
+    }
 }

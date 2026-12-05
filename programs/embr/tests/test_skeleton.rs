@@ -94,6 +94,21 @@ fn initialize_needs_upgrade_authority() {
     env.svm.airdrop(&stranger.pubkey(), SOL).unwrap();
     let ix = env.initialize_ix(&stranger.pubkey(), 1_000 * U);
     env.fails(&[ix], &[&stranger], code(EmbrError::NotUpgradeAuthority));
+    // Any Phoenix program other than PHOENIX_PROGRAM_ID is refused (the Swap CPI uses the
+    // constant, so a different config value would only make every trade fail).
+    let admin = env.admin.insecure_clone();
+    let mut ix = env.initialize_ix(&admin.pubkey(), 1_000 * U);
+    ix.data = embr::instruction::Initialize {
+        params: embr::InitializeParams {
+            drip_amount: 1_000 * U,
+            drip_lamports: SOL / 10,
+            drip_period_secs: 86_400,
+            faucet_cap_total: 1_000 * U,
+            phoenix_program: Pubkey::new_unique(),
+        },
+    }
+    .data();
+    env.fails(&[ix], &[&admin], code(EmbrError::BadParams));
     env.initialize(1_000 * U);
     let cfg: Config = env.account(&env.config);
     assert_eq!(cfg.admin, env.admin.pubkey());

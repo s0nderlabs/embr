@@ -3,6 +3,8 @@
 //! the admin as upgrade authority so `initialize` accepts it.
 #![allow(dead_code)]
 
+pub mod phoenix;
+
 use {
     anchor_lang::{
         solana_program::{
@@ -97,12 +99,17 @@ impl Env {
     }
 
     pub fn send(&mut self, ixs: &[Instruction], signers: &[&Keypair]) -> Result<Vec<String>, String> {
+        self.send_cu(ixs, signers).map(|(logs, _)| logs)
+    }
+
+    /// Like `send`, plus the compute units the transaction consumed.
+    pub fn send_cu(&mut self, ixs: &[Instruction], signers: &[&Keypair]) -> Result<(Vec<String>, u64), String> {
         self.svm.expire_blockhash();
         let payer = signers[0].pubkey();
         let msg = Message::new_with_blockhash(ixs, Some(&payer), &self.svm.latest_blockhash());
         let tx = VersionedTransaction::try_new(VersionedMessage::Legacy(msg), signers).unwrap();
         match self.svm.send_transaction(tx) {
-            Ok(meta) => Ok(meta.logs),
+            Ok(meta) => Ok((meta.logs, meta.compute_units_consumed)),
             Err(e) => Err(format!("{:?} {:?}", e.err, e.meta.logs)),
         }
     }
