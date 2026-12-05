@@ -23,3 +23,7 @@ keys/
 
 # os
 .DS_Store
+
+# drill / throwaway keys (also written outside the repo by default)
+fresh-*.json
+ops/drill/

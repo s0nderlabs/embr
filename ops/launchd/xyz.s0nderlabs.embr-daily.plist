@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- embr daily judging-week check (ops/daily/check.ts): 08:30 and 20:30 local (WIB, UTC+7) =
+     01:30 and 13:30 UTC. Reads only. Install: ops/launchd/install.sh embr-daily -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>xyz.s0nderlabs.embr-daily</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/bun</string>
+		<string>run</string>
+		<string>/Users/alkautsar/Documents/s0nderlabs/embr/ops/daily/check.ts</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/Users/alkautsar/.local/share/solana/install/active_release/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict>
+			<key>Hour</key>
+			<integer>8</integer>
+			<key>Minute</key>
+			<integer>30</integer>
+		</dict>
+		<dict>
+			<key>Hour</key>
+			<integer>20</integer>
+			<key>Minute</key>
+			<integer>30</integer>
+		</dict>
+	</array>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>StandardOutPath</key>
+	<string>/Users/alkautsar/Library/Logs/embr/daily.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/alkautsar/Library/Logs/embr/daily.log</string>
+</dict>
+</plist>

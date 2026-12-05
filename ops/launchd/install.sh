@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Install (or reload) embr's Mac launchd jobs into ~/Library/LaunchAgents and verify them.
-#   ops/launchd/install.sh                 all four jobs
+#   ops/launchd/install.sh                 all five jobs
 #   ops/launchd/install.sh embr-cre        one job
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$HOME/Library/Logs/embr" "$HOME/Library/LaunchAgents"
-jobs=("${@:-embr-cre embr-alerts embr-alerts-pull embr-archive-sync}")
+jobs=("${@:-embr-cre embr-alerts embr-alerts-pull embr-archive-sync embr-daily}")
 for j in ${jobs[@]}; do
   label="xyz.s0nderlabs.$j"; dst="$HOME/Library/LaunchAgents/$label.plist"
   plutil -lint "$DIR/$label.plist" >/dev/null

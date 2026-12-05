@@ -1,0 +1,22 @@
+{
+  "realGpus": ["H100", "H200", "B200"],
+  "demoGpu": "dH100",
+  "filesBase": "https://files.embr.s0nderlabs.com",
+  "apiBase": "https://api.embr.s0nderlabs.com",
+  "mcpUrl": "https://api.embr.s0nderlabs.com/mcp",
+  "fixLateAfterUtcMin": 120,
+  "creMissedAfterUtcMin": 60,
+  "demoStaleSecs": 1800,
+  "rollDueSecs": 5400,
+  "resolveProgram": "res6ZAEgHkdPp7ffkUaGnqS8qcKwxTEmBJ3Xo5YdmSZ",
+  "minSol": {
+    "admin": 2,
+    "keeper": 0.15,
+    "faucet-op": 0.1,
+    "poster-standby": 0.02,
+    "agent-gas": 0.05
+  },
+  "keyFiles": {
+    "agent-gas": "~/.config/embr/keys/agent-gas.json"
+  }
+}
