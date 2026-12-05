@@ -29,7 +29,7 @@ layout. Everything below marked "observed" was measured on devnet or in LiteSVM,
 
 `ops/addresses.devnet.json` (`cre`, `proofs`) records the roles in force (mock forwarder, transmitter
 pin, simulator owner `0xaa..aa` and name `"6974fe65d6"`) and notes that later `dH100` days were posted
-by the keeper's demo role. Read any day back with `bun scripts/read-fix.ts --gpu dH100 --day 20727`.
+by the keeper's demo role. Read the newest day back with `bun scripts/read-fix.ts --gpu dH100 --latest` (a demo day stays in the 96-slot ring for about 16 hours; a real day for 96 days, so `--day N` works for recent days only).
 
 ### 1.2 P1 prototype receiver (retired)
 
