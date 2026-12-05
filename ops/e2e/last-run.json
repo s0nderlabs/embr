@@ -1,0 +1,786 @@
+{
+  "cluster": "devnet",
+  "program": "embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj",
+  "api": "https://api.embr.s0nderlabs.com",
+  "wallet": "9eAUKUJ31zygyPUPnBWNnHoVTxpFScLLwp4rC9e83iZ9",
+  "walletKeyFile": "e2e-wallet-20261205T171455.json",
+  "agent": "BVBcU5rcDPY4SuCrqXyoaDaF172AZcHVrbhwNQ4QCWTJ",
+  "agentKeyFile": "e2e-agent-20261205T171455.json",
+  "series": "GaHhsGg4umnDJqAonKMrPTwLZswtKeRh7X8EgxMhFQae",
+  "month": 24321,
+  "positions": {
+    "lockCostLong": "BKUckqzEB86eGjns1BLBqoTrJJPCQwjnuPzSXHpsfwt4",
+    "streamShort": "HBai75aTZVEny3JqqMQi6g71acs3uAABUnck5t8Z2NSB",
+    "expireIntent": "D5YexQbMXcp7JfmrjdymvLSSnZL23ZrPQrkrof9KBaec",
+    "expiringApproval": "GdMKdt1BqYkThqTVg58GyyPuj4TYuUuKGyGpSJsTpKqX",
+    "expireAt": "0",
+    "approvalExpiry": "0",
+    "cancelIntent": "4wAv7v1ME4dbVqu699SvhAfpVMGB118aYDkbTqcYUoCM"
+  },
+  "tokensKept": {
+    "long": "1000000",
+    "short": "500000"
+  },
+  "phases": {
+    "all": {
+      "startedAt": "2026-12-05T17:16:04.661Z",
+      "flags": [
+        "--resume",
+        "--skip-trading"
+      ],
+      "finishedAt": "2026-12-05T17:19:00.860Z"
+    }
+  },
+  "steps": [
+    {
+      "phase": "all",
+      "step": "faucet drip through the live API",
+      "instructions": [
+        "faucet"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:14:56.767Z",
+      "signature": "5y8JgG5axcEtWChShVqYr6M2j2uaCeZQydgbghSssE4MBoJBQ8GobGn5HcSchzNJcb3XqMgqMWctf4s4PfuUc4sd",
+      "explorer": "https://explorer.solana.com/tx/5y8JgG5axcEtWChShVqYr6M2j2uaCeZQydgbghSssE4MBoJBQ8GobGn5HcSchzNJcb3XqMgqMWctf4s4PfuUc4sd?cluster=devnet",
+      "note": "$10000.0000 tUSD + 0.02 SOL"
+    },
+    {
+      "phase": "all",
+      "step": "SOL top-up from the keeper key (rent for positions, intents, approvals)",
+      "instructions": [],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:14:59.456Z",
+      "signature": "dBrMpFCYGs369esyYiQDspvXXweUodUxnAJ5xMv2DP9EBD4yeeVdYVCdm5dhj1HoUerBiWxsUR7bNsaz82cE1XV",
+      "explorer": "https://explorer.solana.com/tx/dBrMpFCYGs369esyYiQDspvXXweUodUxnAJ5xMv2DP9EBD4yeeVdYVCdm5dhj1HoUerBiWxsUR7bNsaz82cE1XV?cluster=devnet",
+      "note": "0.03 SOL (wallet had 0.02)"
+    },
+    {
+      "phase": "all",
+      "step": "fund the agent with SOL for its own fees and approval rent",
+      "instructions": [],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:01.547Z",
+      "signature": "TPrMfeQ1SeEd2K5GG2UbCWc5fsKnGpCvME6VPQdEWHhu7DNfPWqzZfWi569Br77Q8CiYEvC7Pk3W1VPaGj8PT9s",
+      "explorer": "https://explorer.solana.com/tx/TPrMfeQ1SeEd2K5GG2UbCWc5fsKnGpCvME6VPQdEWHhu7DNfPWqzZfWi569Br77Q8CiYEvC7Pk3W1VPaGj8PT9s?cluster=devnet",
+      "note": "0.008 SOL"
+    },
+    {
+      "phase": "all",
+      "step": "lockCost: Phoenix buy 0.1 Long from the keeper's asks + stream_out (daily) in one tx",
+      "instructions": [
+        "stream_out"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:03.634Z",
+      "signature": "4XQtEzAJzJMWPujjPWVv6nf5egG81G85RzHcC9iXuZ87BW2grrpihL9ha3Q5dCxRAHoTizNTuzPDMiqkoKQBAQ4r",
+      "explorer": "https://explorer.solana.com/tx/4XQtEzAJzJMWPujjPWVv6nf5egG81G85RzHcC9iXuZ87BW2grrpihL9ha3Q5dCxRAHoTizNTuzPDMiqkoKQBAQ4r?cluster=devnet",
+      "note": "position BKUckqzEB86eGjns1BLBqoTrJJPCQwjnuPzSXHpsfwt4"
+    },
+    {
+      "phase": "all",
+      "step": "mintPair 2 (2 Long + 2 Short for 2 x cap)",
+      "instructions": [
+        "mint_pair"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:06.738Z",
+      "signature": "7gWFGh44Tsjb3f3ZDYPZYVPzT1dNF7yzTZSVP45qTDZDkvz1MZXKTHuKfzQShMxw1cg5EmiTzn7i3wKJSuUyZpu",
+      "explorer": "https://explorer.solana.com/tx/7gWFGh44Tsjb3f3ZDYPZYVPzT1dNF7yzTZSVP45qTDZDkvz1MZXKTHuKfzQShMxw1cg5EmiTzn7i3wKJSuUyZpu?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "redeemPair 0.5",
+      "instructions": [
+        "redeem_pair"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:09.103Z",
+      "signature": "zyauZ5YCZ3HYfTqHAk6Ted84GHNjLTjWcgnrmxAnT2CbYvc2Tyiy2ZbhT6KRayF7zyyCeH5YdB2LyM1XQG2J8Ai",
+      "explorer": "https://explorer.solana.com/tx/zyauZ5YCZ3HYfTqHAk6Ted84GHNjLTjWcgnrmxAnT2CbYvc2Tyiy2ZbhT6KRayF7zyyCeH5YdB2LyM1XQG2J8Ai?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "streamOut 1 Short (daily position from held tokens)",
+      "instructions": [
+        "stream_out"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:11.523Z",
+      "signature": "3m4vjJQFbvbT7QGp7VsxqoUQYZ6Eop1K2oS5zEfcBFQK9vXzkfbuzhWEBAaXwdXH2Y8G3mwzQdWxcmqSBUUjeh77",
+      "explorer": "https://explorer.solana.com/tx/3m4vjJQFbvbT7QGp7VsxqoUQYZ6Eop1K2oS5zEfcBFQK9vXzkfbuzhWEBAaXwdXH2Y8G3mwzQdWxcmqSBUUjeh77?cluster=devnet",
+      "note": "position HBai75aTZVEny3JqqMQi6g71acs3uAABUnck5t8Z2NSB"
+    },
+    {
+      "phase": "all",
+      "step": "setPayout: the Short position pays the agent's wallet",
+      "instructions": [
+        "set_payout"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:13.866Z",
+      "signature": "3k6zdn6nM18CkCxtpDPuMznCUsbfUnzPQFq8wVNtYDz7fvp7matiqjvAdi8sYRoyBLHo8wpy58p5sSg1ZWxNZYD7",
+      "explorer": "https://explorer.solana.com/tx/3k6zdn6nM18CkCxtpDPuMznCUsbfUnzPQFq8wVNtYDz7fvp7matiqjvAdi8sYRoyBLHo8wpy58p5sSg1ZWxNZYD7?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "sync the series (anyone)",
+      "instructions": [
+        "sync"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:15.962Z",
+      "signature": "2P1vm2gG5xf9KJMnknMqRLtzQwa3t8bPm1roxJQgDbeNKhQgER45Q8JA5aUVYJNZ1d61bt3kSeksK5hXfcGPZv5e",
+      "explorer": "https://explorer.solana.com/tx/2P1vm2gG5xf9KJMnknMqRLtzQwa3t8bPm1roxJQgDbeNKhQgER45Q8JA5aUVYJNZ1d61bt3kSeksK5hXfcGPZv5e?cluster=devnet",
+      "note": "k 6/31"
+    },
+    {
+      "phase": "all",
+      "step": "createIntent (ABOVE $990, buy 0.1 Long <= $5.00)",
+      "instructions": [
+        "create_intent"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:18.830Z",
+      "signature": "2z3boCVxQ7pzUEVS7ZYMuLu8aFc9VWfUsH4yRXZzzDAMQXcTAjiN2mSU97bJGEWAPGqqHUsnCconhAMDu9ARzWqK",
+      "explorer": "https://explorer.solana.com/tx/2z3boCVxQ7pzUEVS7ZYMuLu8aFc9VWfUsH4yRXZzzDAMQXcTAjiN2mSU97bJGEWAPGqqHUsnCconhAMDu9ARzWqK?cluster=devnet",
+      "note": "intent 4wAv7v1ME4dbVqu699SvhAfpVMGB118aYDkbTqcYUoCM, escrow $0.50"
+    },
+    {
+      "phase": "all",
+      "step": "cancelIntent (escrow back)",
+      "instructions": [
+        "cancel_intent"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:21.251Z",
+      "signature": "A64up5AZaPLhifznbmWutKeknNp98PAzgtrbkceYNyZ2kbH2SgKhoHEEKtWYdszWoyja8KAcSkCJ7wEZzj46t71",
+      "explorer": "https://explorer.solana.com/tx/A64up5AZaPLhifznbmWutKeknNp98PAzgtrbkceYNyZ2kbH2SgKhoHEEKtWYdszWoyja8KAcSkCJ7wEZzj46t71?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "createIntent with a 45 s expiry",
+      "instructions": [
+        "create_intent"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:23.759Z",
+      "signature": "PjNwVU9SHotmwMMZbfp4D7HCwZc3fbfPqfNdpQbpBebJqqRLcDZtU93j4bHcAjhG8CMa3yfwKXDzsraxFbNE7xc",
+      "explorer": "https://explorer.solana.com/tx/PjNwVU9SHotmwMMZbfp4D7HCwZc3fbfPqfNdpQbpBebJqqRLcDZtU93j4bHcAjhG8CMa3yfwKXDzsraxFbNE7xc?cluster=devnet",
+      "note": "intent D5YexQbMXcp7JfmrjdymvLSSnZL23ZrPQrkrof9KBaec"
+    },
+    {
+      "phase": "all",
+      "step": "createAgentAllowance: $5 pocket, $0.50 a trade, 3 a day, 1 day",
+      "instructions": [
+        "create_allowance"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:26.141Z",
+      "signature": "aaaRQwDsvoSJ9xHx2kCtEBCcdSdevh3xTiGEhuLpEKJSYcKTMkSMMFw67vELX3D5UdkBhuKTZAjEhtK2NwgHJAg",
+      "explorer": "https://explorer.solana.com/tx/aaaRQwDsvoSJ9xHx2kCtEBCcdSdevh3xTiGEhuLpEKJSYcKTMkSMMFw67vELX3D5UdkBhuKTZAjEhtK2NwgHJAg?cluster=devnet",
+      "note": "allowance 752U8YkqExwXzj9DpeEGannfm4kGEeViEudhrExdDo5A"
+    },
+    {
+      "phase": "all",
+      "step": "updateAgentAllowance: +$1 budget, $0.60 a trade",
+      "instructions": [
+        "update_allowance"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:28.223Z",
+      "signature": "2xnRk2GxGnyRZGMm4nsWeTC1dRSgeL3sp6pBVvCmALjHMZEr2q9tgceVsFJuW1eAcf4xEMy8N2hiUZsd3YbmZhWS",
+      "explorer": "https://explorer.solana.com/tx/2xnRk2GxGnyRZGMm4nsWeTC1dRSgeL3sp6pBVvCmALjHMZEr2q9tgceVsFJuW1eAcf4xEMy8N2hiUZsd3YbmZhWS?cluster=devnet",
+      "note": "budget $6.0000, escrow $6.0000, cap $0.6000"
+    },
+    {
+      "phase": "all",
+      "step": "request_approval by the agent (0.2 Long, above its cap), expires in 45 s",
+      "instructions": [
+        "request_approval"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:15:31.364Z",
+      "signature": "5B86ewFVPRGfFJ4JAvkrgq3BDTeLBtbnskj6A4zM9kDyoJjTAgAxnk1n1AyrTtTt1oSMDyTHq1CpvmbdGD2sg2M3",
+      "explorer": "https://explorer.solana.com/tx/5B86ewFVPRGfFJ4JAvkrgq3BDTeLBtbnskj6A4zM9kDyoJjTAgAxnk1n1AyrTtTt1oSMDyTHq1CpvmbdGD2sg2M3?cluster=devnet",
+      "note": "approval GdMKdt1BqYkThqTVg58GyyPuj4TYuUuKGyGpSJsTpKqX"
+    },
+    {
+      "phase": "all",
+      "step": "set_roles with the live values (idempotent)",
+      "instructions": [
+        "set_roles"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:16:07.022Z",
+      "signature": "4yNWNfGyHrewGY8xXDQUST9tqZTcPCNkA3aHr1YhWuKdqRCi8e3oodzmij5ALasWJvDdxKunVqJmNhuFo1FdRiC6",
+      "explorer": "https://explorer.solana.com/tx/4yNWNfGyHrewGY8xXDQUST9tqZTcPCNkA3aHr1YhWuKdqRCi8e3oodzmij5ALasWJvDdxKunVqJmNhuFo1FdRiC6?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "set_faucet_params with the live values (idempotent)",
+      "instructions": [
+        "set_faucet_params"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:16:09.477Z",
+      "signature": "3A8pb7avHbSif63cCn6XbxzHPS7Y5DTs8KeMwQdbe85DBCYvCjKPgJiXmZchsCRtG84vDRXENZhEAuDCZvSAiKag",
+      "explorer": "https://explorer.solana.com/tx/3A8pb7avHbSif63cCn6XbxzHPS7Y5DTs8KeMwQdbe85DBCYvCjKPgJiXmZchsCRtG84vDRXENZhEAuDCZvSAiKag?cluster=devnet",
+      "note": "drip $10000.0000 + 0.02 SOL every 86400 s, cap $50000000.0000"
+    },
+    {
+      "phase": "all",
+      "step": "set_posters on dH100 with the live posters (idempotent)",
+      "instructions": [
+        "set_posters"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:16:11.469Z",
+      "signature": "52afMaZG5sAAnR1Ja1pM1kwdQFpZ5Vq4zaVJycg1vagvqWA6bxGnrBdBxjiCLkoRXVwU4hyy4nnTHPhMRSmZbeHb",
+      "explorer": "https://explorer.solana.com/tx/52afMaZG5sAAnR1Ja1pM1kwdQFpZ5Vq4zaVJycg1vagvqWA6bxGnrBdBxjiCLkoRXVwU4hyy4nnTHPhMRSmZbeHb?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "set_markets on the demo series with its own markets (idempotent)",
+      "instructions": [
+        "set_markets"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:16:14.389Z",
+      "signature": "2ENbu5iZBcLUyacmsv6MvahMQXQeyGD3UNRuqJSs3fvkhNXJCVqQUDgGkfqLie8zJ2NVUE2cPMHzbpDLMEPK7Vqm",
+      "explorer": "https://explorer.solana.com/tx/2ENbu5iZBcLUyacmsv6MvahMQXQeyGD3UNRuqJSs3fvkhNXJCVqQUDgGkfqLie8zJ2NVUE2cPMHzbpDLMEPK7Vqm?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "mint_float 0.01 tUSD to the test wallet",
+      "instructions": [
+        "mint_float"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:16:16.716Z",
+      "signature": "2PAjJdj3D36diuCkaKbx5hoNcmDBDGNjqnMm8hsiR3CZ8hUh5Xd3WLCknSsczNPsenTTm2aNAtKxuW7MQyxfWzZ1",
+      "explorer": "https://explorer.solana.com/tx/2PAjJdj3D36diuCkaKbx5hoNcmDBDGNjqnMm8hsiR3CZ8hUh5Xd3WLCknSsczNPsenTTm2aNAtKxuW7MQyxfWzZ1?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "initialize (bootstrap tx) + guard: only the upgrade authority",
+      "instructions": [
+        "initialize"
+      ],
+      "ok": true,
+      "how": "reference",
+      "at": "2026-12-05T17:16:18.843Z",
+      "signature": "2ZPMBbcjUz3H8K2b5Fg42MeVqrNZ7ezGsDcg7ayNXCTaYn9nTzf3Kgg6uGvyxeuPi8JTTXNhpNBGsWtfKYAAgCGK",
+      "explorer": "https://explorer.solana.com/tx/2ZPMBbcjUz3H8K2b5Fg42MeVqrNZ7ezGsDcg7ayNXCTaYn9nTzf3Kgg6uGvyxeuPi8JTTXNhpNBGsWtfKYAAgCGK?cluster=devnet",
+      "note": "slot 529796268, 2026-12-05T15:59:46.000Z; live guard: a stranger's initialize is refused (Config already exists) (simulated, nothing sent)"
+    },
+    {
+      "phase": "all",
+      "step": "register_gpu (bootstrap tx for dH100) + guard: admin only",
+      "instructions": [
+        "register_gpu"
+      ],
+      "ok": true,
+      "how": "reference",
+      "at": "2026-12-05T17:16:19.654Z",
+      "signature": "2ZDnpzovCuNmdfbozNAvFWpGSRM5HX2cfoTfvBoHxb9RmUyHFCoUEL7r1xC8K2VuModkYDSe6K8S4Uk2y3jUbgDD",
+      "explorer": "https://explorer.solana.com/tx/2ZDnpzovCuNmdfbozNAvFWpGSRM5HX2cfoTfvBoHxb9RmUyHFCoUEL7r1xC8K2VuModkYDSe6K8S4Uk2y3jUbgDD?cluster=devnet",
+      "note": "slot 529797263, 2026-12-05T16:03:45.000Z; live guard: the fresh wallet is refused with NotAdmin (simulated, nothing sent)"
+    },
+    {
+      "phase": "all",
+      "step": "list_series (the keeper listed this demo month)",
+      "instructions": [
+        "list_series"
+      ],
+      "ok": true,
+      "how": "reference",
+      "at": "2026-12-05T17:16:20.457Z",
+      "signature": "4RCk5d4iyopgBQFJrF3Zs35FevAYPtjbN2Ab3wJvof2z4xRCjCLGVVpWRBkR3p6cEhVNvn6qXYnGttTHcLhDDRWp",
+      "explorer": "https://explorer.solana.com/tx/4RCk5d4iyopgBQFJrF3Zs35FevAYPtjbN2Ab3wJvof2z4xRCjCLGVVpWRBkR3p6cEhVNvn6qXYnGttTHcLhDDRWp?cluster=devnet",
+      "note": "slot 529800856, 2026-12-05T16:18:10.000Z"
+    },
+    {
+      "phase": "all",
+      "step": "post_fix (the keeper's latest demo fix) + guard: posters only",
+      "instructions": [
+        "post_fix"
+      ],
+      "ok": true,
+      "how": "reference",
+      "at": "2026-12-05T17:16:20.732Z",
+      "signature": "2LHaTD3jEVfQskA7KJ1k3D1xzy64Agc6UjeDNgKCdDMXq6KuTqJVrYFs76KCxiokEXyPgs9D8ZnYJ2ahJawE4ZL",
+      "explorer": "https://explorer.solana.com/tx/2LHaTD3jEVfQskA7KJ1k3D1xzy64Agc6UjeDNgKCdDMXq6KuTqJVrYFs76KCxiokEXyPgs9D8ZnYJ2ahJawE4ZL?cluster=devnet",
+      "note": "slot 529808471, 2026-12-05T16:48:40.000Z; live guard: the fresh wallet is refused with NotPoster (simulated, nothing sent)"
+    },
+    {
+      "phase": "all",
+      "step": "on_report (CRE mock forwarder delivered a demo fix) + guard: forwarder only",
+      "instructions": [
+        "on_report"
+      ],
+      "ok": true,
+      "how": "reference",
+      "at": "2026-12-05T17:16:22.086Z",
+      "signature": "wy8ZLTmUqaqESSuuy3FPqmapFnPRga57nKnVEL6h28pjaFgzGeebCUquY4xEMtqDxbxhaTz4SjbcnRauxX8chPC",
+      "explorer": "https://explorer.solana.com/tx/wy8ZLTmUqaqESSuuy3FPqmapFnPRga57nKnVEL6h28pjaFgzGeebCUquY4xEMtqDxbxhaTz4SjbcnRauxX8chPC?cluster=devnet",
+      "note": "slot 529800826, 2026-12-05T16:18:03.000Z; live guard: the fresh wallet is refused with NotForwarder (simulated, nothing sent)"
+    },
+    {
+      "phase": "all",
+      "step": "carry_fix (guard live; the demo keeper has never missed a day)",
+      "instructions": [
+        "carry_fix"
+      ],
+      "ok": true,
+      "how": "reference",
+      "at": "2026-12-05T17:16:23.687Z",
+      "note": "no carried day on dH100 yet; a stranger carrying day 20733 now is refused with DayNotEnded (simulated). The success path (stranger after grace) runs in LiteSVM test_failures"
+    },
+    {
+      "phase": "all",
+      "step": "wait for the next demo fix",
+      "instructions": [],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:16:33.242Z",
+      "note": "index next_day 20733 -> 20734"
+    },
+    {
+      "phase": "all",
+      "step": "expire_intent by anyone after its expiry (full refund)",
+      "instructions": [
+        "expire_intent"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:18:36.720Z",
+      "signature": "3ubJhD1LpteNYCdxwyL4pw6CtcpbGNvriV8ideqGCvwEXDtY7FhBqGbUcD8mhyzNY12s7SZ5ByNZJom5MkG59Xvq",
+      "explorer": "https://explorer.solana.com/tx/3ubJhD1LpteNYCdxwyL4pw6CtcpbGNvriV8ideqGCvwEXDtY7FhBqGbUcD8mhyzNY12s7SZ5ByNZJom5MkG59Xvq?cluster=devnet",
+      "note": "refunded $0.5000"
+    },
+    {
+      "phase": "all",
+      "step": "close_approval by anyone after its expiry (rent back to the agent)",
+      "instructions": [
+        "close_approval"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:18:39.555Z",
+      "signature": "2q6CBsEcTyChbjL6c7VBFtF5StH2yuMP2uGN1w4s5ePx41VZjkov6DV4LfwZr2M1fvXvryHuh8xuV9qBdQv8k38g",
+      "explorer": "https://explorer.solana.com/tx/2q6CBsEcTyChbjL6c7VBFtF5StH2yuMP2uGN1w4s5ePx41VZjkov6DV4LfwZr2M1fvXvryHuh8xuV9qBdQv8k38g?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "collect one position (claim)",
+      "instructions": [
+        "claim"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:18:42.206Z",
+      "signature": "1WUMoEocSF6duNSyMLXnRc8Ur4LxpmhLu5aTg2hMpHDuiYjFSrqALoUwZ6sa92F2Kt7gGejxuy4WFKW815grRjJ",
+      "explorer": "https://explorer.solana.com/tx/1WUMoEocSF6duNSyMLXnRc8Ur4LxpmhLu5aTg2hMpHDuiYjFSrqALoUwZ6sa92F2Kt7gGejxuy4WFKW815grRjJ?cluster=devnet",
+      "note": "paid $0.0065 now, position paid $0.2343 total (the keeper's crank may have paid first)"
+    },
+    {
+      "phase": "all",
+      "step": "collect both positions (claim_many)",
+      "instructions": [
+        "claim_many"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:18:46.014Z",
+      "signature": "5n58ub5FFgVrZQYmk6pNDF3aeSoYQiayveo8BEyguamFyPP2qXRNmhMAUtmz9kr4szWeR3ip7sjwExg7YZUbcszT",
+      "explorer": "https://explorer.solana.com/tx/5n58ub5FFgVrZQYmk6pNDF3aeSoYQiayveo8BEyguamFyPP2qXRNmhMAUtmz9kr4szWeR3ip7sjwExg7YZUbcszT?cluster=devnet",
+      "note": "paid so far: Long $0.2343, Short $0.8552 (Short to the agent's wallet)"
+    },
+    {
+      "phase": "all",
+      "step": "setPayout back to the wallet",
+      "instructions": [
+        "set_payout"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:18:49.275Z",
+      "signature": "5iN2e9ggndWBABypTVdaF6BzgdgVu3LrubRDxRkSE5paDiePTC7PCaPPNqA5j6SoqCSfTApW7iS8HeWWSgYy4RmT",
+      "explorer": "https://explorer.solana.com/tx/5iN2e9ggndWBABypTVdaF6BzgdgVu3LrubRDxRkSE5paDiePTC7PCaPPNqA5j6SoqCSfTApW7iS8HeWWSgYy4RmT?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "exitPosition: unstream the Long position + Phoenix sell in one tx",
+      "instructions": [
+        "unstream"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:18:51.375Z",
+      "signature": "5yogqv6JbJU9qnvsiGAAR4WJSNuWrNPtjszVJxj6QizAgmSfjSC1ChNHWHts8VKqDZyyAwY1EpPZVnvPSnvDghau",
+      "explorer": "https://explorer.solana.com/tx/5yogqv6JbJU9qnvsiGAAR4WJSNuWrNPtjszVJxj6QizAgmSfjSC1ChNHWHts8VKqDZyyAwY1EpPZVnvPSnvDghau?cluster=devnet",
+      "note": "repaid $0.2343, sold 0.1 Long"
+    },
+    {
+      "phase": "all",
+      "step": "sellLong 0.5 on Phoenix",
+      "instructions": [],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:18:54.780Z",
+      "signature": "VrsAhheQQ27xDa78fg8vyvzYZgwjKV2U6TVZUoWh9SNRdddt6s24bsEnhfseYpmrfcn5qfrZzf2YXKAJJ6aZrPz",
+      "explorer": "https://explorer.solana.com/tx/VrsAhheQQ27xDa78fg8vyvzYZgwjKV2U6TVZUoWh9SNRdddt6s24bsEnhfseYpmrfcn5qfrZzf2YXKAJJ6aZrPz?cluster=devnet"
+    },
+    {
+      "phase": "all",
+      "step": "Phoenix CPI paths",
+      "instructions": [
+        "execute_intent",
+        "agent_trade",
+        "approve_trade"
+      ],
+      "ok": false,
+      "how": "skipped",
+      "note": "--skip-trading (deployed binary predates the trading CPI); run `bun ops/e2e.ts --phase trading` after the upgrade",
+      "at": "2026-12-05T17:18:57.664Z"
+    },
+    {
+      "phase": "all",
+      "step": "revokeAgentAllowance (escrow refunded, allowance closed)",
+      "instructions": [
+        "revoke_allowance"
+      ],
+      "ok": true,
+      "how": "live",
+      "at": "2026-12-05T17:18:57.664Z",
+      "signature": "3yXnA16QV4WpPBVCNherQXzTN4D7YneME9tD4FDry6CLM4bGCZPsie8oCf33LzJugFX43t6fVP1YuWJtBqYppLpE",
+      "explorer": "https://explorer.solana.com/tx/3yXnA16QV4WpPBVCNherQXzTN4D7YneME9tD4FDry6CLM4bGCZPsie8oCf33LzJugFX43t6fVP1YuWJtBqYppLpE?cluster=devnet",
+      "note": "refunded $6.0000"
+    },
+    {
+      "phase": "all",
+      "step": "settle + reclaim_position_rent",
+      "instructions": [
+        "settle",
+        "reclaim_position_rent"
+      ],
+      "ok": false,
+      "how": "deferred",
+      "note": "month 24321 is not final yet; kept 1 Long + 0.5 Short and the open Short position HBai75aTZVEny3JqqMQi6g71acs3uAABUnck5t8Z2NSB: run `bun ops/e2e.ts --phase final` after the month ends",
+      "at": "2026-12-05T17:19:00.859Z"
+    }
+  ],
+  "coverage": {
+    "initialize": {
+      "how": "reference",
+      "steps": [
+        "initialize (bootstrap tx) + guard: only the upgrade authority"
+      ],
+      "signatures": [
+        "2ZPMBbcjUz3H8K2b5Fg42MeVqrNZ7ezGsDcg7ayNXCTaYn9nTzf3Kgg6uGvyxeuPi8JTTXNhpNBGsWtfKYAAgCGK"
+      ]
+    },
+    "set_roles": {
+      "how": "live",
+      "steps": [
+        "set_roles with the live values (idempotent)"
+      ],
+      "signatures": [
+        "4yNWNfGyHrewGY8xXDQUST9tqZTcPCNkA3aHr1YhWuKdqRCi8e3oodzmij5ALasWJvDdxKunVqJmNhuFo1FdRiC6"
+      ]
+    },
+    "set_faucet_params": {
+      "how": "live",
+      "steps": [
+        "set_faucet_params with the live values (idempotent)"
+      ],
+      "signatures": [
+        "3A8pb7avHbSif63cCn6XbxzHPS7Y5DTs8KeMwQdbe85DBCYvCjKPgJiXmZchsCRtG84vDRXENZhEAuDCZvSAiKag"
+      ]
+    },
+    "register_gpu": {
+      "how": "reference",
+      "steps": [
+        "register_gpu (bootstrap tx for dH100) + guard: admin only"
+      ],
+      "signatures": [
+        "2ZDnpzovCuNmdfbozNAvFWpGSRM5HX2cfoTfvBoHxb9RmUyHFCoUEL7r1xC8K2VuModkYDSe6K8S4Uk2y3jUbgDD"
+      ]
+    },
+    "set_posters": {
+      "how": "live",
+      "steps": [
+        "set_posters on dH100 with the live posters (idempotent)"
+      ],
+      "signatures": [
+        "52afMaZG5sAAnR1Ja1pM1kwdQFpZ5Vq4zaVJycg1vagvqWA6bxGnrBdBxjiCLkoRXVwU4hyy4nnTHPhMRSmZbeHb"
+      ]
+    },
+    "set_markets": {
+      "how": "live",
+      "steps": [
+        "set_markets on the demo series with its own markets (idempotent)"
+      ],
+      "signatures": [
+        "2ENbu5iZBcLUyacmsv6MvahMQXQeyGD3UNRuqJSs3fvkhNXJCVqQUDgGkfqLie8zJ2NVUE2cPMHzbpDLMEPK7Vqm"
+      ]
+    },
+    "mint_float": {
+      "how": "live",
+      "steps": [
+        "mint_float 0.01 tUSD to the test wallet"
+      ],
+      "signatures": [
+        "2PAjJdj3D36diuCkaKbx5hoNcmDBDGNjqnMm8hsiR3CZ8hUh5Xd3WLCknSsczNPsenTTm2aNAtKxuW7MQyxfWzZ1"
+      ]
+    },
+    "post_fix": {
+      "how": "reference",
+      "steps": [
+        "post_fix (the keeper's latest demo fix) + guard: posters only"
+      ],
+      "signatures": [
+        "2LHaTD3jEVfQskA7KJ1k3D1xzy64Agc6UjeDNgKCdDMXq6KuTqJVrYFs76KCxiokEXyPgs9D8ZnYJ2ahJawE4ZL"
+      ]
+    },
+    "on_report": {
+      "how": "reference",
+      "steps": [
+        "on_report (CRE mock forwarder delivered a demo fix) + guard: forwarder only"
+      ],
+      "signatures": [
+        "wy8ZLTmUqaqESSuuy3FPqmapFnPRga57nKnVEL6h28pjaFgzGeebCUquY4xEMtqDxbxhaTz4SjbcnRauxX8chPC"
+      ]
+    },
+    "carry_fix": {
+      "how": "reference",
+      "steps": [
+        "carry_fix (guard live; the demo keeper has never missed a day)"
+      ],
+      "signatures": []
+    },
+    "list_series": {
+      "how": "reference",
+      "steps": [
+        "list_series (the keeper listed this demo month)"
+      ],
+      "signatures": [
+        "4RCk5d4iyopgBQFJrF3Zs35FevAYPtjbN2Ab3wJvof2z4xRCjCLGVVpWRBkR3p6cEhVNvn6qXYnGttTHcLhDDRWp"
+      ]
+    },
+    "mint_pair": {
+      "how": "live",
+      "steps": [
+        "mintPair 2 (2 Long + 2 Short for 2 x cap)"
+      ],
+      "signatures": [
+        "7gWFGh44Tsjb3f3ZDYPZYVPzT1dNF7yzTZSVP45qTDZDkvz1MZXKTHuKfzQShMxw1cg5EmiTzn7i3wKJSuUyZpu"
+      ]
+    },
+    "redeem_pair": {
+      "how": "live",
+      "steps": [
+        "redeemPair 0.5"
+      ],
+      "signatures": [
+        "zyauZ5YCZ3HYfTqHAk6Ted84GHNjLTjWcgnrmxAnT2CbYvc2Tyiy2ZbhT6KRayF7zyyCeH5YdB2LyM1XQG2J8Ai"
+      ]
+    },
+    "stream_out": {
+      "how": "live",
+      "steps": [
+        "lockCost: Phoenix buy 0.1 Long from the keeper's asks + stream_out (daily) in one tx",
+        "streamOut 1 Short (daily position from held tokens)"
+      ],
+      "signatures": [
+        "4XQtEzAJzJMWPujjPWVv6nf5egG81G85RzHcC9iXuZ87BW2grrpihL9ha3Q5dCxRAHoTizNTuzPDMiqkoKQBAQ4r",
+        "3m4vjJQFbvbT7QGp7VsxqoUQYZ6Eop1K2oS5zEfcBFQK9vXzkfbuzhWEBAaXwdXH2Y8G3mwzQdWxcmqSBUUjeh77"
+      ]
+    },
+    "claim": {
+      "how": "live",
+      "steps": [
+        "collect one position (claim)"
+      ],
+      "signatures": [
+        "1WUMoEocSF6duNSyMLXnRc8Ur4LxpmhLu5aTg2hMpHDuiYjFSrqALoUwZ6sa92F2Kt7gGejxuy4WFKW815grRjJ"
+      ]
+    },
+    "claim_many": {
+      "how": "live",
+      "steps": [
+        "collect both positions (claim_many)"
+      ],
+      "signatures": [
+        "5n58ub5FFgVrZQYmk6pNDF3aeSoYQiayveo8BEyguamFyPP2qXRNmhMAUtmz9kr4szWeR3ip7sjwExg7YZUbcszT"
+      ]
+    },
+    "set_payout": {
+      "how": "live",
+      "steps": [
+        "setPayout: the Short position pays the agent's wallet",
+        "setPayout back to the wallet"
+      ],
+      "signatures": [
+        "3k6zdn6nM18CkCxtpDPuMznCUsbfUnzPQFq8wVNtYDz7fvp7matiqjvAdi8sYRoyBLHo8wpy58p5sSg1ZWxNZYD7",
+        "5iN2e9ggndWBABypTVdaF6BzgdgVu3LrubRDxRkSE5paDiePTC7PCaPPNqA5j6SoqCSfTApW7iS8HeWWSgYy4RmT"
+      ]
+    },
+    "unstream": {
+      "how": "live",
+      "steps": [
+        "exitPosition: unstream the Long position + Phoenix sell in one tx"
+      ],
+      "signatures": [
+        "5yogqv6JbJU9qnvsiGAAR4WJSNuWrNPtjszVJxj6QizAgmSfjSC1ChNHWHts8VKqDZyyAwY1EpPZVnvPSnvDghau"
+      ]
+    },
+    "settle": {
+      "how": "deferred",
+      "steps": [
+        "settle + reclaim_position_rent"
+      ],
+      "signatures": []
+    },
+    "sync": {
+      "how": "live",
+      "steps": [
+        "sync the series (anyone)"
+      ],
+      "signatures": [
+        "2P1vm2gG5xf9KJMnknMqRLtzQwa3t8bPm1roxJQgDbeNKhQgER45Q8JA5aUVYJNZ1d61bt3kSeksK5hXfcGPZv5e"
+      ]
+    },
+    "reclaim_position_rent": {
+      "how": "deferred",
+      "steps": [
+        "settle + reclaim_position_rent"
+      ],
+      "signatures": []
+    },
+    "create_intent": {
+      "how": "live",
+      "steps": [
+        "createIntent (ABOVE $990, buy 0.1 Long <= $5.00)",
+        "createIntent with a 45 s expiry"
+      ],
+      "signatures": [
+        "2z3boCVxQ7pzUEVS7ZYMuLu8aFc9VWfUsH4yRXZzzDAMQXcTAjiN2mSU97bJGEWAPGqqHUsnCconhAMDu9ARzWqK",
+        "PjNwVU9SHotmwMMZbfp4D7HCwZc3fbfPqfNdpQbpBebJqqRLcDZtU93j4bHcAjhG8CMa3yfwKXDzsraxFbNE7xc"
+      ]
+    },
+    "execute_intent": {
+      "how": "skipped",
+      "steps": [
+        "Phoenix CPI paths"
+      ],
+      "signatures": []
+    },
+    "cancel_intent": {
+      "how": "live",
+      "steps": [
+        "cancelIntent (escrow back)"
+      ],
+      "signatures": [
+        "A64up5AZaPLhifznbmWutKeknNp98PAzgtrbkceYNyZ2kbH2SgKhoHEEKtWYdszWoyja8KAcSkCJ7wEZzj46t71"
+      ]
+    },
+    "expire_intent": {
+      "how": "live",
+      "steps": [
+        "expire_intent by anyone after its expiry (full refund)"
+      ],
+      "signatures": [
+        "3ubJhD1LpteNYCdxwyL4pw6CtcpbGNvriV8ideqGCvwEXDtY7FhBqGbUcD8mhyzNY12s7SZ5ByNZJom5MkG59Xvq"
+      ]
+    },
+    "create_allowance": {
+      "how": "live",
+      "steps": [
+        "createAgentAllowance: $5 pocket, $0.50 a trade, 3 a day, 1 day"
+      ],
+      "signatures": [
+        "aaaRQwDsvoSJ9xHx2kCtEBCcdSdevh3xTiGEhuLpEKJSYcKTMkSMMFw67vELX3D5UdkBhuKTZAjEhtK2NwgHJAg"
+      ]
+    },
+    "update_allowance": {
+      "how": "live",
+      "steps": [
+        "updateAgentAllowance: +$1 budget, $0.60 a trade"
+      ],
+      "signatures": [
+        "2xnRk2GxGnyRZGMm4nsWeTC1dRSgeL3sp6pBVvCmALjHMZEr2q9tgceVsFJuW1eAcf4xEMy8N2hiUZsd3YbmZhWS"
+      ]
+    },
+    "agent_trade": {
+      "how": "skipped",
+      "steps": [
+        "Phoenix CPI paths"
+      ],
+      "signatures": []
+    },
+    "request_approval": {
+      "how": "live",
+      "steps": [
+        "request_approval by the agent (0.2 Long, above its cap), expires in 45 s"
+      ],
+      "signatures": [
+        "5B86ewFVPRGfFJ4JAvkrgq3BDTeLBtbnskj6A4zM9kDyoJjTAgAxnk1n1AyrTtTt1oSMDyTHq1CpvmbdGD2sg2M3"
+      ]
+    },
+    "approve_trade": {
+      "how": "skipped",
+      "steps": [
+        "Phoenix CPI paths"
+      ],
+      "signatures": []
+    },
+    "close_approval": {
+      "how": "live",
+      "steps": [
+        "close_approval by anyone after its expiry (rent back to the agent)"
+      ],
+      "signatures": [
+        "2q6CBsEcTyChbjL6c7VBFtF5StH2yuMP2uGN1w4s5ePx41VZjkov6DV4LfwZr2M1fvXvryHuh8xuV9qBdQv8k38g"
+      ]
+    },
+    "revoke_allowance": {
+      "how": "live",
+      "steps": [
+        "revokeAgentAllowance (escrow refunded, allowance closed)"
+      ],
+      "signatures": [
+        "3yXnA16QV4WpPBVCNherQXzTN4D7YneME9tD4FDry6CLM4bGCZPsie8oCf33LzJugFX43t6fVP1YuWJtBqYppLpE"
+      ]
+    },
+    "faucet": {
+      "how": "live",
+      "steps": [
+        "faucet drip through the live API"
+      ],
+      "signatures": [
+        "5y8JgG5axcEtWChShVqYr6M2j2uaCeZQydgbghSssE4MBoJBQ8GobGn5HcSchzNJcb3XqMgqMWctf4s4PfuUc4sd"
+      ]
+    }
+  }
+}

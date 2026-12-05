@@ -3,7 +3,9 @@
 //! the admin as upgrade authority so `initialize` accepts it.
 #![allow(dead_code)]
 
+pub mod cre;
 pub mod phoenix;
+pub mod world;
 
 use {
     anchor_lang::{
