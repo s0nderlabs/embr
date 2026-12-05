@@ -60,7 +60,46 @@ impl Series {
             self.exec_short_tok_bump
         }
     }
+
+    /// The `side`'s count of tokens held in open Positions.
+    fn in_positions_mut(&mut self, side: u8) -> &mut u64 {
+        if side == SIDE_LONG {
+            &mut self.long_in_positions
+        } else {
+            &mut self.short_in_positions
+        }
+    }
+
+    /// Series bookkeeping of a Position opening with `q` of `side` and `paid_now` already sent
+    /// out of the vault (stream_out and daily trades). Returns the Position's display id.
+    pub fn record_open(&mut self, side: u8, q: u64, paid_now: u64) -> Result<u64> {
+        let id = self.next_position_id;
+        self.next_position_id = id.checked_add(1).ok_or(EmbrError::MathOverflow)?;
+        self.ledger = self.ledger.checked_sub(paid_now).ok_or(EmbrError::MathOverflow)?;
+        let held = self.in_positions_mut(side);
+        *held = held.checked_add(q).ok_or(EmbrError::MathOverflow)?;
+        Ok(id)
+    }
+
+    /// A Position of `q` of `side` closes (final claim or unstream).
+    pub fn record_close(&mut self, side: u8, q: u64) -> Result<()> {
+        let held = self.in_positions_mut(side);
+        *held = held.checked_sub(q).ok_or(EmbrError::MathOverflow)?;
+        Ok(())
+    }
 }
+
+/// Binds `$signer` to the Series PDA signer seeds `[SERIES_SEED, gpu_index, month le, bump]` of
+/// the series `$s` (the authority of its vault and mints), for `&[&$signer]` in a token CPI.
+macro_rules! series_signer {
+    ($s:expr, $signer:ident) => {
+        let month = $s.month.to_le_bytes();
+        let bump = [$s.bump];
+        let gpu = $s.gpu_index;
+        let $signer: [&[u8]; 4] = [$crate::constants::SERIES_SEED, gpu.as_ref(), month.as_ref(), bump.as_ref()];
+    };
+}
+pub(crate) use series_signer;
 
 fn sync_window(series: &Series) -> SyncWindow {
     SyncWindow { start_day: series.start_day, start_ts: series.start_ts, day_secs: series.day_secs }

@@ -227,11 +227,8 @@ fn open_position(t: &mut TradeCtx, side: u8, q: u64, nonce: u64) -> Result<Pubke
     burn_tokens(&tp, &t.side_mint, &t.exec_tok.to_account_info(), &t.exec, &[&exec_signer(&bump)], q)?;
     let paid_now = t.series.owed(side, q)?;
     {
-        let month = t.series.month.to_le_bytes();
-        let sbump = [t.series.bump];
-        let gpu = t.series.gpu_index;
-        let seeds: [&[u8]; 4] = [SERIES_SEED, gpu.as_ref(), month.as_ref(), sbump.as_ref()];
-        transfer_tokens(&tp, &t.vault, &t.owner_usd, &t.series.to_account_info(), &[&seeds], paid_now)?;
+        series_signer!(t.series, signer);
+        transfer_tokens(&tp, &t.vault, &t.owner_usd, &t.series.to_account_info(), &[&signer], paid_now)?;
     }
 
     // Create the Position account (PDA of this program), tolerating a pre-funded address.
@@ -245,14 +242,7 @@ fn open_position(t: &mut TradeCtx, side: u8, q: u64, nonce: u64) -> Result<Pubke
     create_pda(&t.payer, &t.position, &t.system_program, space, &pseeds)?;
 
     let s = &mut *t.series;
-    let id = s.next_position_id;
-    s.next_position_id += 1;
-    s.ledger = s.ledger.checked_sub(paid_now).ok_or(EmbrError::MathOverflow)?;
-    if side == SIDE_LONG {
-        s.long_in_positions = s.long_in_positions.checked_add(q).ok_or(EmbrError::MathOverflow)?;
-    } else {
-        s.short_in_positions = s.short_in_positions.checked_add(q).ok_or(EmbrError::MathOverflow)?;
-    }
+    let id = s.record_open(side, q, paid_now)?;
     let p = Position {
         series: series_key,
         owner: t.owner,
@@ -375,10 +365,11 @@ pub fn handle_create_intent(
 ) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
     let escrow = check_trade(side, q, max_price)?;
-    require!(
-        !is_final_after_sync(&ctx.accounts.series, &*ctx.accounts.gpu_index.load()?, now)?,
-        EmbrError::MonthFinal
-    );
+    let created_day = {
+        let g = ctx.accounts.gpu_index.load()?;
+        require!(!is_final_after_sync(&ctx.accounts.series, &g, now)?, EmbrError::MonthFinal);
+        g.next_day
+    };
     // The owner's space: top bit clear, so no agent nonce can ever match it.
     require!(!daily || position_nonce & AGENT_NONCE_BIT == 0, EmbrError::BadParams);
     require!(trigger_kind == TRIGGER_ABOVE || trigger_kind == TRIGGER_BELOW, EmbrError::BadParams);
@@ -396,7 +387,6 @@ pub fn handle_create_intent(
         escrow,
     )?;
 
-    let created_day = a.gpu_index.load()?.next_day;
     let (owner, series, rent_payer, intent_key) = (a.owner.key(), a.series.key(), a.rent_payer.key(), a.intent.key());
     let i = &mut ctx.accounts.intent;
     i.owner = owner;
@@ -591,12 +581,13 @@ pub fn handle_execute_intent(ctx: Context<ExecuteIntent>) -> Result<()> {
     let i = &a.intent;
     require!(now < i.expiry, EmbrError::IntentExpired);
     // The trigger reads the newest fix, which must be a later day than the one the intent was
-    // created on (created_day = next_day at creation), so an intent never fires on a fix that
-    // was already known when it was placed.
+    // created on (created_day = next_day at creation) and a real post, not a carried day (a
+    // carry repeats last_value), so an intent never fires on a price already known when it was
+    // placed.
     let (fix_day, fix_value) = {
         let gpu = a.gpu_index.load()?;
         let newest = gpu.newest().ok_or(EmbrError::FixTooOld)?;
-        require!(newest.day >= i.created_day, EmbrError::FixTooOld);
+        require!(newest.day >= i.created_day && newest.status != FIX_CARRIED, EmbrError::FixTooOld);
         let triggered = match i.trigger_kind {
             TRIGGER_ABOVE => newest.value >= i.trigger_value,
             _ => newest.value <= i.trigger_value,
@@ -606,13 +597,11 @@ pub fn handle_execute_intent(ctx: Context<ExecuteIntent>) -> Result<()> {
     };
     let (side, q, max_price, daily, pos_nonce, escrow, owner) =
         (i.side, i.q, i.max_price, i.daily, i.position_nonce, i.escrow, i.owner);
-    // Re-derive the bound from the intent's own terms: never spend more than its escrow.
-    let bound = escrow_for(max_price, q)?.min(escrow);
-
+    // The spend bound is the escrow itself (= ceil(max_price * q / U), set once at create_intent).
     let payer = a.executor.to_account_info();
     let filled = {
         let mut t = trade_accounts!(a, owner, payer);
-        buy_and_deliver(&mut t, side, q, max_price, bound, daily, pos_nonce, now)?
+        buy_and_deliver(&mut t, side, q, max_price, escrow, daily, pos_nonce, now)?
     };
 
     // Refund the unspent escrow; the Intent itself is closed to its rent_payer on exit.
@@ -626,7 +615,6 @@ pub fn handle_execute_intent(ctx: Context<ExecuteIntent>) -> Result<()> {
         &[&exec_signer(&bump)],
         refund,
     )?;
-    a.intent.escrow = 0;
     emit!(IntentExecuted {
         intent: a.intent.key(),
         owner,

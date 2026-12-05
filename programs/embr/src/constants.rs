@@ -35,6 +35,21 @@ pub const MAX_Q: u64 = 1_000_000_000_000u64;
 pub const RING: usize = 96;
 /// Max cloud values in one posted fix (not an IDL constant: usize).
 pub const MAX_VALUES: usize = 16;
+
+// The program's copies must equal embr-math's (the program checks some values with its own,
+// embr-math checks others with its): a one-sided edit fails to compile.
+const _: () = assert!(
+    U == embr_math::U
+        && LOT == embr_math::LOT
+        && TRADE_LOT == embr_math::TRADE_LOT
+        && TICK == embr_math::TICK
+        && GRID == embr_math::GRID
+        && P_MIN == embr_math::P_MIN
+        && P_MAX == embr_math::P_MAX
+        && MAX_Q == embr_math::MAX_Q
+        && RING == embr_math::RING as usize
+        && MAX_VALUES == embr_math::MAX_VALUES
+);
 /// Seconds in a UTC day (agent trades-per-day window, real index clock).
 pub const SECS_PER_DAY: i64 = 86_400;
 /// Days `sync` may apply inside another instruction (a month has at most 31).

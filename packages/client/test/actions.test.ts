@@ -34,7 +34,9 @@ import { PHOENIX_PROGRAM_ID, PROGRAM_ID } from "../src/constants";
 import { EmbrTxError } from "../src/decode";
 import {
   CLAIM_MANY_DISCRIMINATOR,
+  SETTLE_DISCRIMINATOR,
   STREAM_OUT_DISCRIMINATOR,
+  SYNC_DISCRIMINATOR,
   UNSTREAM_DISCRIMINATOR,
   getAgentAllowanceEncoder,
   getApprovalEncoder,
@@ -44,6 +46,7 @@ import {
   getPositionEncoder,
   getSeriesEncoder,
   getStreamOutInstructionDataDecoder,
+  getSyncInstructionDataDecoder,
   getUpdateAllowanceInstructionDataDecoder,
 } from "../src/generated";
 import { allowancePda, approvalPda, ata, configPda, gpuIndexPda, intentPda, positionPda, seriesPda, vaultPda, DEFAULT_PUBKEY } from "../src/pda";
@@ -315,7 +318,14 @@ describe("other actions", () => {
     expect(mp.instructions.length).toBe(4);
     expect(mp.instructions[3]!.accounts!.map((a) => a.address).slice(5, 8)).toEqual([ata(owner.address, USD), ata(owner.address, LONG), ata(owner.address, SHORT)]);
     const st = await settleTokensInstructions(ctx(), { series: SERIES, side: "long", q: 1_000_000n });
-    expect(st.instructions[1]!.accounts![2]!.address).toBe(LONG);
+    // ATA, then sync every answerable day (the chain may still hold k < N), then settle.
+    expect(st.instructions.length).toBe(3);
+    const sy = st.instructions[1]!;
+    expect(disc(sy.data!)).toEqual([...SYNC_DISCRIMINATOR]);
+    expect(sy.accounts!.map((a) => [a.address, a.role])).toEqual([[GPU, 0], [SERIES, 1]]);
+    expect(getSyncInstructionDataDecoder().decode(sy.data!).maxDays).toBe(255);
+    expect(disc(st.instructions[2]!.data!)).toEqual([...SETTLE_DISCRIMINATOR]);
+    expect(st.instructions[2]!.accounts![2]!.address).toBe(LONG);
     await expect(mintPairInstructions(ctx(), { series: SERIES, q: 150n })).rejects.toMatchObject({ code: "NotLot" });
   });
 

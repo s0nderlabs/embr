@@ -2056,7 +2056,7 @@ export class MockEngine {
     if (it.state !== "open") return fail("IntentExpired", "the intent is no longer open");
     if (this.now() > it.expiry) return fail("IntentExpired");
     const fix = g.fixes.get(g.nextDay - 1);
-    if (!fix || fix.day < it.createdDay) return fail("FixTooOld", "no new price since the intent was set");
+    if (!fix || fix.day < it.createdDay || fix.status === "carried") return fail("FixTooOld", "no new price since the intent was set");
     const met = it.triggerKind === "above" ? fix.value >= it.triggerValue : fix.value <= it.triggerValue;
     if (!met) return fail("IntentNotTriggered");
     const { amount, avg } = this.fill(se, it.side, "buy", it.q, it.maxPrice);

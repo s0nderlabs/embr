@@ -240,7 +240,7 @@ pub struct Applied {
 /// while k < N and applied < max_days:
 ///     d = start_day + k; end = start_ts + (k + 1) * day_secs
 ///     if now < end: stop                       (the day is still running)
-///     slot = ring(d)                           (the caller returns ring[d % 64])
+///     slot = ring(d)                           (the caller returns ring[d % RING])
 ///     if slot.day == d: apply(slot.value)      (posted or carried fix)
 ///     elif slot.day > d: apply(last_x), forced (ring moved past d)
 ///     else: stop                               (not posted yet)

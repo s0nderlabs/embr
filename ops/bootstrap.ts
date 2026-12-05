@@ -191,8 +191,8 @@ async function main() {
       : {
           creForwarder: cfg!.creForwarder,
           creTransmitter: cfg!.creTransmitter,
-          creWorkflowOwner: Uint8Array.from(cfg!.creWorkflowOwner),
-          creWorkflowName: Uint8Array.from(cfg!.creWorkflowName),
+          creWorkflowOwner: Uint8Array.from(cfg!.creWorkflowOwner as ArrayLike<number>),
+          creWorkflowName: Uint8Array.from(cfg!.creWorkflowName as ArrayLike<number>),
         };
   const roles = { faucetOperators: [address(keys["faucet-op"]!), address(keys.keeper!)] as [any, any], ...cre };
   const rolesOk =

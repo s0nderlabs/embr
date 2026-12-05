@@ -66,7 +66,7 @@ async function allSignatures(address: string): Promise<SigInfo[]> {
     const res = await rpc<SigInfo[]>("getSignaturesForAddress", [address, { limit: 1000, before, commitment: "confirmed" }]);
     out.push(...res);
     if (res.length < 1000) break;
-    before = res[res.length - 1].signature;
+    before = res[res.length - 1]!.signature;
   }
   return out;
 }
@@ -138,7 +138,7 @@ function compact(sig: string, t: any): Tx {
   for (const l of logs) {
     const inv = /^Program (\w+) invoke \[\d+\]$/.exec(l);
     if (inv) {
-      stack.push(inv[1]);
+      stack.push(inv[1]!);
       continue;
     }
     if (/^Program (\w+) (success|failed)/.test(l)) {
@@ -147,13 +147,13 @@ function compact(sig: string, t: any): Tx {
     }
     if (stack[stack.length - 1] !== PROGRAM) continue;
     const ix = /^Program log: Instruction: (\w+)$/.exec(l);
-    if (ix) embr.push(ix[1]);
+    if (ix) embr.push(ix[1]!);
     const ev = /^Program data: (.+)$/.exec(l);
     if (ev) {
-      const b = Buffer.from(ev[1], "base64");
+      const b = Buffer.from(ev[1]!, "base64");
       const d = b.subarray(0, 8).toString("hex");
       if (d === FIX_POSTED && b.length >= 54) {
-        fixes.push({ gpu: bs58encode(b.subarray(8, 40)), day: b.readUInt32LE(40), value: b.readUInt32LE(44), flags: b[49], carried: false });
+        fixes.push({ gpu: bs58encode(b.subarray(8, 40)), day: b.readUInt32LE(40), value: b.readUInt32LE(44), flags: b[49]!, carried: false });
       } else if (d === FIX_CARRIED && b.length >= 48) {
         fixes.push({ gpu: bs58encode(b.subarray(8, 40)), day: b.readUInt32LE(40), value: b.readUInt32LE(44), flags: 0, carried: true });
       }
@@ -168,7 +168,7 @@ function compact(sig: string, t: any): Tx {
       if (tag !== null) phoenix.push(tag);
     }
   }
-  return { sig, slot: t.slot, time: t.blockTime ?? null, ok: !t.meta?.err, payer: keys[0], keys, embr, phoenix, fixes };
+  return { sig, slot: t.slot, time: t.blockTime ?? null, ok: !t.meta?.err, payer: keys[0]!, keys, embr, phoenix, fixes };
 }
 
 // ------------------------------------------------------------------ fetch
@@ -375,7 +375,7 @@ for (const c of cats) {
   L.push("");
   L.push("| When | What | Transaction |");
   L.push("|---|---|---|");
-  for (const r of shown) L.push(`| ${when(r.t)} | ${r.what.replace(/\|/g, "/")} | ${link(r.t.sig)} |`);
+  for (const r of shown) if (r) L.push(`| ${when(r.t)} | ${r.what.replace(/\|/g, "/")} | ${link(r.t.sig)} |`);
   L.push("");
 }
 

@@ -80,6 +80,35 @@ fn intent_above_fires_on_a_later_fix_and_delivers_tokens() {
     assert_eq!(w.env.balance(&u.long), 4 * U);
 }
 
+/// A carried day repeats last_value, a price already known at placement: it never fires an
+/// intent, even when that value meets the trigger. The next real post does.
+#[test]
+fn intent_never_fires_on_a_carried_day() {
+    let mut w = World::new();
+    let u = w.user(100 * U);
+    // newest fix = $4.59 (day d0); ABOVE $4.50 would be met by it.
+    let intent = w.create_intent(&u, 1, SIDE_LONG, 4 * U, TRIGGER_ABOVE, 4_500_000, 4_650_000, false, T0 + 1_000 * DAY);
+    assert_eq!(w.env.account::<Intent>(&intent).created_day, d0() + 1);
+
+    // Day d0 + 1 is not posted; after grace anyone carries $4.59 into it.
+    let day = d0() + 1;
+    w.env.set_time(demo_clock().day_start(day + 1) + 120);
+    let cranker = w.cranker.insecure_clone();
+    w.env.ok(&[carry_ix(&w.gpu, &cranker.pubkey(), day)], &[&cranker]);
+    let g = w.env.gpu_index(&w.gpu);
+    let newest = *g.newest().unwrap();
+    assert_eq!((newest.day, newest.value, newest.status), (day, 4_590_000, FIX_CARRIED));
+    assert_code(w.execute(&u, &intent), EmbrError::FixTooOld);
+    assert!(w.env.exists(&intent), "escrow still held");
+
+    // Day d0 + 2 = $4.60, a real post: fires.
+    w.post_until(d0() + 3, 4_600_000);
+    let logs = w.execute(&u, &intent).expect("execute_intent after a real post");
+    let e = &events::<IntentExecuted>(&logs)[0];
+    assert_eq!((e.fix_day, e.fix_value), (d0() + 2, 4_600_000));
+    assert_eq!(w.env.balance(&u.long), 4 * U);
+}
+
 /// BELOW with daily delivery: the bought Short is burned into a Position for the owner, the
 /// executor pays its rent, paid_now matches the series math after sync.
 #[test]

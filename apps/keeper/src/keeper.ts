@@ -491,7 +491,8 @@ export class Keeper {
         continue;
       }
       const nf = newestFix(gi);
-      if (!nf || nf.day < i.createdDay) continue;
+      // Mirrors execute_intent: a fix after the intent, and a real post (a carried day repeats a known price).
+      if (!nf || nf.day < i.createdDay || nf.status === math.FIX_STATUS_U8.CARRIED) continue;
       const hit = i.triggerKind === 0 ? nf.value >= i.triggerValue : nf.value <= i.triggerValue;
       if (!hit) continue;
       const market = i.side === 0 ? s.longMarket : s.shortMarket;

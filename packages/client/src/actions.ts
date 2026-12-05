@@ -40,6 +40,7 @@ import {
   getSetPayoutInstruction,
   getSettleInstructionAsync,
   getStreamOutInstructionAsync,
+  getSyncInstruction,
   getUnstreamInstructionAsync,
   getUpdateAllowanceInstructionAsync,
 } from "./generated";
@@ -551,7 +552,12 @@ export async function redeemPair(ctx: ActionContext, p: PairParams): Promise<Act
   return run(ctx, await redeemPairInstructions(ctx, p));
 }
 
-/** Settle tokens of one side after the month is final (k == N). */
+/** `sync` max_days that applies every ended day the ring answers (a month has at most 31). */
+const SYNC_EVERY_DAY = 255;
+
+/** Settle tokens of one side after the month is final (k == N). settle itself reads only the
+ * stored k, so a sync goes first: the API can preview the month as final (every day ended and
+ * answered) before the keeper's sync lands on chain. */
 export async function settleTokensInstructions(ctx: TxContext, p: PairParams & { side: Side }): Promise<BuiltAction> {
   const q = big(p.q);
   checkLotQ(q);
@@ -561,6 +567,7 @@ export async function settleTokensInstructions(ctx: TxContext, p: PairParams & {
   return {
     instructions: [
       createAtaIdempotentIx({ payer: owner, owner: owner.address, mint: cfg.usdMint }),
+      getSyncInstruction({ gpuIndex: series.gpuIndex, series: address(p.series), maxDays: SYNC_EVERY_DAY }),
       await getSettleInstructionAsync({
         owner,
         series: address(p.series),

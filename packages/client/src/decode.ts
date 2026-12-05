@@ -56,16 +56,18 @@ export type EmbrAccountKind =
   | "FaucetUser"
   | "Exec";
 
+// Codama exports discriminators as read-only byte arrays; copy them into plain Uint8Arrays.
+const bytes = (d: object) => Uint8Array.from(d as ArrayLike<number>);
 const DISCRIMINATORS: Record<EmbrAccountKind, Uint8Array> = {
-  Config: Uint8Array.from(CONFIG_DISCRIMINATOR),
-  GpuIndex: Uint8Array.from(GPU_INDEX_DISCRIMINATOR),
-  Series: Uint8Array.from(SERIES_DISCRIMINATOR),
-  Position: Uint8Array.from(POSITION_DISCRIMINATOR),
-  Intent: Uint8Array.from(INTENT_DISCRIMINATOR),
-  AgentAllowance: Uint8Array.from(AGENT_ALLOWANCE_DISCRIMINATOR),
-  Approval: Uint8Array.from(APPROVAL_DISCRIMINATOR),
-  FaucetUser: Uint8Array.from(FAUCET_USER_DISCRIMINATOR),
-  Exec: Uint8Array.from(EXEC_DISCRIMINATOR),
+  Config: bytes(CONFIG_DISCRIMINATOR),
+  GpuIndex: bytes(GPU_INDEX_DISCRIMINATOR),
+  Series: bytes(SERIES_DISCRIMINATOR),
+  Position: bytes(POSITION_DISCRIMINATOR),
+  Intent: bytes(INTENT_DISCRIMINATOR),
+  AgentAllowance: bytes(AGENT_ALLOWANCE_DISCRIMINATOR),
+  Approval: bytes(APPROVAL_DISCRIMINATOR),
+  FaucetUser: bytes(FAUCET_USER_DISCRIMINATOR),
+  Exec: bytes(EXEC_DISCRIMINATOR),
 };
 
 function hasDisc(data: Uint8Array, kind: EmbrAccountKind): boolean {

@@ -83,11 +83,11 @@ export function syncedState(s: Series, gi: GpuIndex, now: number): math.SeriesMa
 }
 
 /** Newest posted fix of an index, or null. */
-export function newestFix(gi: GpuIndex): { day: number; value: number } | null {
+export function newestFix(gi: GpuIndex): { day: number; value: number; status: number } | null {
   if (!gi.hasFirst) return null;
   const d = gi.nextDay - 1;
   const f = gi.ring[d % math.RING]!;
-  return f.day === d ? { day: f.day, value: f.value } : null;
+  return f.day === d ? { day: f.day, value: f.value, status: f.status } : null;
 }
 
 const b58 = getBase58Decoder();

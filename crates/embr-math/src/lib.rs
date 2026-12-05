@@ -40,9 +40,9 @@ pub const RING: u32 = 96;
 /// Max cloud values in one posted fix.
 pub const MAX_VALUES: usize = 16;
 
-/// Errors. Every name except `BadDate` matches an error of the program (DESIGN section 7), so
-/// the program can map them one to one; `BadDate` is calendar input that is not a real date or
-/// lies before 1970-01-01 (the program surfaces it as `NotListable` or `MathOverflow`).
+/// Errors. Every name matches an error of the program (DESIGN section 7), which maps them one to
+/// one. `BadDate` is calendar input that is not a real date or lies before 1970-01-01; it has its
+/// own program code, except inside list_series, which reports any date error as `NotListable`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MathError {
     MathOverflow,

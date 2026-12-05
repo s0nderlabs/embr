@@ -293,6 +293,32 @@ fn demo_listing_window_follows_the_ring() {
     assert_eq!(env.account::<Series>(&series).band_grade, BAND_SEEDED);
 }
 
+/// A SEEDED older month on a demo index reads its own days, so it is listable only while its
+/// first day is still in the ring (Dec 1 2026 + 96 = Mar 7 2027): an overwritten month would
+/// otherwise sync every day as forced at x0.
+#[test]
+fn demo_seeded_listing_needs_its_own_days_in_the_ring() {
+    let dec = 2026 * 12 + 11;
+    let dec1 = embr_math::days_from_civil(2026, 12, 1).unwrap() as u32;
+    let mar7 = embr_math::days_from_civil(2027, 3, 7).unwrap() as u32;
+    assert_eq!(mar7, dec1 + RING as u32);
+
+    // next_day = Mar 7: Dec 1 is still in the ring.
+    let (mut env, gpu) = demo_env();
+    let payer = env.admin.insecure_clone();
+    env.post_until(&gpu, demo_clock(), mar7, 4_590_000);
+    let (series, ..) = env.list_series(&gpu, dec, &payer).expect("Dec listable while Dec 1 is in the ring");
+    assert_eq!(env.account::<Series>(&series).band_grade, BAND_SEEDED);
+
+    // next_day = Mar 8: day Mar 7 overwrote Dec 1's slot, Dec is no longer listable.
+    let (mut env, gpu) = demo_env();
+    env.post_until(&gpu, demo_clock(), mar7 + 1, 4_590_000);
+    let payer = env.admin.insecure_clone();
+    assert_eq!(env.gpu_index(&gpu).slot(dec1).day, mar7);
+    let e = env.list_series(&gpu, dec, &payer).unwrap_err();
+    assert!(e.contains(&format!("Custom({})", code(EmbrError::NotListable))), "{e}");
+}
+
 #[test]
 fn series_and_faucet_plumbing() {
     let (mut env, gpu) = demo_env();

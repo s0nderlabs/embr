@@ -11,17 +11,6 @@ use crate::{
     util::*,
 };
 
-macro_rules! series_seeds {
-    ($s:expr, $month:ident, $bump:ident) => {
-        let $month = $s.month.to_le_bytes();
-        let $bump = [$s.bump];
-    };
-}
-
-fn series_signer<'a>(gpu_index: &'a Pubkey, month: &'a [u8; 4], bump: &'a [u8; 1]) -> [&'a [u8]; 4] {
-    [SERIES_SEED, gpu_index.as_ref(), month.as_ref(), bump.as_ref()]
-}
-
 // ---------------------------------------------------------------------------------------------
 // list_series
 // ---------------------------------------------------------------------------------------------
@@ -102,12 +91,14 @@ pub fn handle_list_series(ctx: Context<ListSeries>, month: u32) -> Result<()> {
     let a = embr_math::first_day_of(month - 1).map_err(not_listable)?;
     require!(a >= 5, EmbrError::NotListable);
     let seeded = g.first_day > a - 5;
-    // The oldest anchor (A-5) is overwritten once day A-5+RING is written.
-    let anchors_in_ring = seeded || g.next_day <= a - 5 + RING as u32;
+    // The oldest day the series reads: anchor A-5 (RULE), or the month's own first day (SEEDED,
+    // no anchors). It is overwritten once day oldest+RING is written.
+    let oldest = if seeded { start_day } else { a - 5 };
+    let days_in_ring = g.next_day <= oldest + RING as u32;
     let in_window = month == cur_month || month == cur_month + 1;
-    // Demo indexes run 144x faster, so they may also list an older month as long as its anchors
-    // are still in the ring (never a month after next).
-    let demo_ok = g.demo == 1 && month <= cur_month + 1 && anchors_in_ring;
+    // Demo indexes run 144x faster, so they may also list an older month as long as the days it
+    // reads are still in the ring (never a month after next).
+    let demo_ok = g.demo == 1 && month <= cur_month + 1 && days_in_ring;
     require!(in_window || demo_ok, EmbrError::NotListable);
     require!(g.first_day <= start_day, EmbrError::IndexStartsAfterMonth);
 
@@ -208,8 +199,7 @@ pub fn handle_mint_pair(ctx: Context<PairAccounts>, q: u64) -> Result<()> {
     require!(a.owner_usd.amount >= amount, EmbrError::InsufficientFunds);
     let tp = a.token_program.to_account_info();
     transfer_tokens(&tp, &a.owner_usd.to_account_info(), &a.vault.to_account_info(), &a.owner.to_account_info(), &[], amount)?;
-    series_seeds!(a.series, month, bump);
-    let signer = series_signer(&a.series.gpu_index, &month, &bump);
+    series_signer!(a.series, signer);
     let series_ai = a.series.to_account_info();
     mint_tokens(&tp, &a.long_mint.to_account_info(), &a.owner_long.to_account_info(), &series_ai, &[&signer], q)?;
     mint_tokens(&tp, &a.short_mint.to_account_info(), &a.owner_short.to_account_info(), &series_ai, &[&signer], q)?;
@@ -231,8 +221,7 @@ pub fn handle_redeem_pair(ctx: Context<PairAccounts>, q: u64) -> Result<()> {
     let owner_ai = a.owner.to_account_info();
     burn_tokens(&tp, &a.long_mint.to_account_info(), &a.owner_long.to_account_info(), &owner_ai, &[], q)?;
     burn_tokens(&tp, &a.short_mint.to_account_info(), &a.owner_short.to_account_info(), &owner_ai, &[], q)?;
-    series_seeds!(a.series, month, bump);
-    let signer = series_signer(&a.series.gpu_index, &month, &bump);
+    series_signer!(a.series, signer);
     transfer_tokens(&tp, &a.vault.to_account_info(), &a.owner_usd.to_account_info(), &a.series.to_account_info(), &[&signer], amount)?;
 
     let series_key = a.series.key();
@@ -300,22 +289,14 @@ pub fn handle_stream_out(ctx: Context<StreamOut>, side: u8, q: u64, payee: Pubke
     let tp = a.token_program.to_account_info();
     burn_tokens(&tp, &a.side_mint.to_account_info(), &a.owner_tok.to_account_info(), &a.owner.to_account_info(), &[], q)?;
     let paid_now = a.series.owed(side, q)?;
-    series_seeds!(a.series, month, bump);
-    let signer = series_signer(&a.series.gpu_index, &month, &bump);
+    series_signer!(a.series, signer);
     transfer_tokens(&tp, &a.vault.to_account_info(), &a.payee_usd.to_account_info(), &a.series.to_account_info(), &[&signer], paid_now)?;
 
     let owner = a.owner.key();
     let rent_payer = a.rent_payer.key();
     let position_key = a.position.key();
     let s = &mut ctx.accounts.series;
-    let id = s.next_position_id;
-    s.next_position_id += 1;
-    s.ledger = s.ledger.checked_sub(paid_now).ok_or(EmbrError::MathOverflow)?;
-    if side == SIDE_LONG {
-        s.long_in_positions += q;
-    } else {
-        s.short_in_positions += q;
-    }
+    let id = s.record_open(side, q, paid_now)?;
     let opened_k = s.k;
 
     let p = &mut ctx.accounts.position;
@@ -352,11 +333,7 @@ fn settle_claim(series: &mut Series, series_key: Pubkey, p: &mut Position, p_key
     emit!(Claimed { series: series_key, position: p_key, payee: p.payee, amount, owed_total: owed, k: series.k });
     if series.is_final() {
         p.closed = true;
-        if p.side == SIDE_LONG {
-            series.long_in_positions -= p.q;
-        } else {
-            series.short_in_positions -= p.q;
-        }
+        series.record_close(p.side, p.q)?;
         emit!(PositionClosed { series: series_key, position: p_key, kind: CLOSE_FINAL_CLAIM });
     }
     Ok(amount)
@@ -394,8 +371,7 @@ pub fn handle_claim(ctx: Context<Claim>) -> Result<()> {
     let a = &mut *ctx.accounts;
     sync_series(&mut a.series, series_key, &*a.gpu_index.load()?, now, SYNC_ALL)?;
     let amount = settle_claim(&mut a.series, series_key, &mut a.position, p_key)?;
-    series_seeds!(a.series, month, bump);
-    let signer = series_signer(&a.series.gpu_index, &month, &bump);
+    series_signer!(a.series, signer);
     transfer_tokens(
         &a.token_program.to_account_info(),
         &a.vault.to_account_info(),
@@ -446,8 +422,7 @@ pub fn handle_claim_many<'info>(ctx: Context<'info, ClaimMany<'info>>) -> Result
             continue;
         }
         let amount = settle_claim(&mut a.series, series_key, &mut pos, pos_ai.key())?;
-        series_seeds!(a.series, month, bump);
-        let signer = series_signer(&a.series.gpu_index, &month, &bump);
+        series_signer!(a.series, signer);
         transfer_tokens(&tp, &vault_ai, payee_ai, &series_ai, &[&signer], amount)?;
         pos.exit(&crate::ID)?;
     }
@@ -521,17 +496,12 @@ pub fn handle_unstream(ctx: Context<Unstream>) -> Result<()> {
 
     let tp = a.token_program.to_account_info();
     transfer_tokens(&tp, &a.owner_usd.to_account_info(), &a.vault.to_account_info(), &a.owner.to_account_info(), &[], repaid)?;
-    series_seeds!(a.series, month, bump);
-    let signer = series_signer(&a.series.gpu_index, &month, &bump);
+    series_signer!(a.series, signer);
     mint_tokens(&tp, &a.side_mint.to_account_info(), &a.owner_tok.to_account_info(), &a.series.to_account_info(), &[&signer], q)?;
 
     let s = &mut a.series;
     s.ledger = s.ledger.checked_add(repaid).ok_or(EmbrError::MathOverflow)?;
-    if side == SIDE_LONG {
-        s.long_in_positions -= q;
-    } else {
-        s.short_in_positions -= q;
-    }
+    s.record_close(side, q)?;
     // The position account is closed (rent to rent_payer) when the instruction ends.
     let position = a.position.key();
     emit!(Unstreamed { series: series_key, position, owner: a.owner.key(), q, repaid });
@@ -573,8 +543,7 @@ pub fn handle_settle(ctx: Context<Settle>, side: u8, q: u64) -> Result<()> {
     let amount = a.series.settle_value(side, q)?;
     let tp = a.token_program.to_account_info();
     burn_tokens(&tp, &a.side_mint.to_account_info(), &a.owner_tok.to_account_info(), &a.owner.to_account_info(), &[], q)?;
-    series_seeds!(a.series, month, bump);
-    let signer = series_signer(&a.series.gpu_index, &month, &bump);
+    series_signer!(a.series, signer);
     transfer_tokens(&tp, &a.vault.to_account_info(), &a.owner_usd.to_account_info(), &a.series.to_account_info(), &[&signer], amount)?;
     let series_key = a.series.key();
     a.series.ledger = a.series.ledger.checked_sub(amount).ok_or(EmbrError::MathOverflow)?;
