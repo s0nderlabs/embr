@@ -1,0 +1,15 @@
+{
+  "name": "@embr/learn",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "bun test",
+    "snapshot": "bun run src/snapshot.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0"
+  }
+}

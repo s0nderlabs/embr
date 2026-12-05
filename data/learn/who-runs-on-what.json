@@ -1,0 +1,266 @@
+{
+  "asOf": "2026-12-05",
+  "labs": [
+    {
+      "lab": "Anthropic",
+      "displayName": "Claude",
+      "hero": true,
+      "heroOrder": 1,
+      "models": ["Claude"],
+      "chips": [
+        {
+          "chip": "AWS Trainium (Trainium2, Trainium3)",
+          "gpuId": null,
+          "clouds": ["AWS"],
+          "source": "Anthropic",
+          "sourceUrl": "https://www.anthropic.com/news/anthropic-amazon-compute",
+          "asOf": "2026-04-20",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "Google TPU",
+          "gpuId": null,
+          "clouds": ["Google Cloud"],
+          "source": "Anthropic",
+          "sourceUrl": "https://www.anthropic.com/news/google-broadcom-partnership-compute",
+          "asOf": "2026-04-06",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA Grace Blackwell and Vera Rubin",
+          "gpuId": null,
+          "clouds": ["Microsoft Azure"],
+          "source": "Anthropic",
+          "sourceUrl": "https://www.anthropic.com/news/microsoft-nvidia-anthropic-announce-strategic-partnerships",
+          "asOf": "2025-11-18",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA H100",
+          "gpuId": "H100",
+          "clouds": ["SpaceXSI Colossus 1"],
+          "source": "SpaceX Super Intelligence",
+          "sourceUrl": "https://spacexsi.com/news/anthropic-compute-partnership",
+          "asOf": "2026-05-06",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA H200",
+          "gpuId": "H200",
+          "clouds": ["SpaceXSI Colossus 1"],
+          "source": "SpaceX Super Intelligence",
+          "sourceUrl": "https://spacexsi.com/news/anthropic-compute-partnership",
+          "asOf": "2026-05-06",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA GB200 (B200 GPUs)",
+          "gpuId": "B200",
+          "clouds": ["SpaceXSI Colossus 1"],
+          "source": "SpaceX Super Intelligence",
+          "sourceUrl": "https://spacexsi.com/news/anthropic-compute-partnership",
+          "asOf": "2026-05-06",
+          "confidence": "confirmed"
+        }
+      ]
+    },
+    {
+      "lab": "OpenAI",
+      "displayName": "ChatGPT",
+      "hero": true,
+      "heroOrder": 2,
+      "models": ["GPT"],
+      "chips": [
+        {
+          "chip": "NVIDIA GB200 (B200 GPUs)",
+          "gpuId": "B200",
+          "clouds": ["AWS"],
+          "source": "OpenAI",
+          "sourceUrl": "https://openai.com/index/aws-and-openai-partnership/",
+          "asOf": "2025-11-03",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA GB300",
+          "gpuId": null,
+          "clouds": ["AWS"],
+          "source": "OpenAI",
+          "sourceUrl": "https://openai.com/index/aws-and-openai-partnership/",
+          "asOf": "2025-11-03",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA GB200 (B200 GPUs)",
+          "gpuId": "B200",
+          "clouds": ["Microsoft Azure"],
+          "source": "Microsoft Azure",
+          "sourceUrl": "https://azure.microsoft.com/en-us/blog/microsoft-azure-delivers-the-first-large-scale-cluster-with-nvidia-gb300-nvl72-for-openai-workloads/",
+          "asOf": "2025-10-09",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA GB300 NVL72",
+          "gpuId": null,
+          "clouds": ["Microsoft Azure"],
+          "source": "Microsoft Azure",
+          "sourceUrl": "https://azure.microsoft.com/en-us/blog/microsoft-azure-delivers-the-first-large-scale-cluster-with-nvidia-gb300-nvl72-for-openai-workloads/",
+          "asOf": "2025-10-09",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA GB200 (B200 GPUs)",
+          "gpuId": "B200",
+          "clouds": ["Oracle (Stargate, Abilene)"],
+          "source": "OpenAI",
+          "sourceUrl": "https://openai.com/index/stargate-advances-with-partnership-with-oracle/",
+          "asOf": "2025-07-22",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA Blackwell (100,000+ GPUs)",
+          "gpuId": null,
+          "clouds": ["Oracle (Stargate, Abilene)"],
+          "source": "Oracle",
+          "sourceUrl": "https://www.oracle.com/news/announcement/ai-world-nvidia-and-oracle-expand-nvidia-vera-rubin-to-multi-gigawatt-scale-2026-10-27/",
+          "asOf": "2026-10-27",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA GPUs (type not named)",
+          "gpuId": null,
+          "clouds": ["CoreWeave"],
+          "source": "CoreWeave",
+          "sourceUrl": "https://www.coreweave.com/news/coreweave-expands-agreement-with-openai-by-up-to-6-5b",
+          "asOf": "2025-09-25",
+          "confidence": "confirmed"
+        }
+      ]
+    },
+    {
+      "lab": "xAI",
+      "displayName": "Grok",
+      "hero": true,
+      "heroOrder": 3,
+      "models": ["Grok"],
+      "chips": [
+        {
+          "chip": "NVIDIA H100",
+          "gpuId": "H100",
+          "clouds": ["Colossus, Memphis (own)"],
+          "source": "SpaceX Super Intelligence",
+          "sourceUrl": "https://spacexsi.com/colossus",
+          "asOf": "2026-12-05",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA H200",
+          "gpuId": "H200",
+          "clouds": ["Colossus, Memphis (own)"],
+          "source": "SpaceX Super Intelligence",
+          "sourceUrl": "https://spacexsi.com/news/anthropic-compute-partnership",
+          "asOf": "2026-05-06",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA GB200 (B200 GPUs)",
+          "gpuId": "B200",
+          "clouds": ["Colossus, Memphis (own)"],
+          "source": "SpaceX Super Intelligence",
+          "sourceUrl": "https://spacexsi.com/news/anthropic-compute-partnership",
+          "asOf": "2026-05-06",
+          "confidence": "confirmed"
+        }
+      ]
+    },
+    {
+      "lab": "Google DeepMind",
+      "displayName": "Gemini",
+      "hero": true,
+      "heroOrder": 4,
+      "models": ["Gemini"],
+      "chips": [
+        {
+          "chip": "Google TPU (Ironwood and earlier)",
+          "gpuId": null,
+          "clouds": ["Google Cloud"],
+          "source": "Google",
+          "sourceUrl": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-google-tpu-things-to-know/",
+          "asOf": "2025-11-25",
+          "confidence": "confirmed"
+        }
+      ]
+    },
+    {
+      "lab": "Meta",
+      "displayName": "Llama",
+      "hero": false,
+      "heroOrder": 5,
+      "models": ["Llama"],
+      "chips": [
+        {
+          "chip": "NVIDIA H100",
+          "gpuId": "H100",
+          "clouds": ["Own data centers"],
+          "source": "Engineering at Meta",
+          "sourceUrl": "https://engineering.fb.com/2024/03/12/data-center-engineering/building-metas-genai-infrastructure/",
+          "asOf": "2024-03-12",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "NVIDIA GB300 (Blackwell and Rubin)",
+          "gpuId": null,
+          "clouds": ["Own data centers", "NVIDIA Cloud Partners"],
+          "source": "NVIDIA",
+          "sourceUrl": "https://nvidianews.nvidia.com/news/meta-builds-ai-infrastructure-with-nvidia",
+          "asOf": "2026-02-17",
+          "confidence": "confirmed"
+        },
+        {
+          "chip": "Google TPU",
+          "gpuId": null,
+          "clouds": ["Google Cloud"],
+          "source": "SiliconANGLE (citing The Information)",
+          "sourceUrl": "https://siliconangle.com/2026/02/26/google-meta-reportedly-strike-new-multibillion-dollar-ai-chip-deal/",
+          "asOf": "2026-02-26",
+          "confidence": "reported"
+        }
+      ]
+    },
+    {
+      "lab": "Mistral AI",
+      "displayName": "Mistral",
+      "hero": false,
+      "heroOrder": 6,
+      "models": ["Mistral"],
+      "chips": [
+        {
+          "chip": "NVIDIA Grace Blackwell",
+          "gpuId": null,
+          "clouds": ["Mistral Compute (own, France)"],
+          "source": "NVIDIA",
+          "sourceUrl": "https://blogs.nvidia.com/blog/france-sovereign-ai-infrastructure/",
+          "asOf": "2025-06-11",
+          "confidence": "confirmed"
+        }
+      ]
+    },
+    {
+      "lab": "DeepSeek",
+      "displayName": "DeepSeek",
+      "hero": false,
+      "heroOrder": 7,
+      "models": ["DeepSeek"],
+      "chips": [
+        {
+          "chip": "NVIDIA H800",
+          "gpuId": null,
+          "clouds": ["Own cluster"],
+          "source": "DeepSeek-V3 Technical Report (arXiv)",
+          "sourceUrl": "https://arxiv.org/abs/2412.19437",
+          "asOf": "2024-12-27",
+          "confidence": "confirmed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "NVDA": {
+    "market": "NVDA",
+    "marketCalendarId": "us_equities_extended",
+    "calendarUri": "https://phoenixcdn.trade/calendars/us_equities_extended.json",
+    "loadedAt": "2026-12-05T15:39:20.491118382Z",
+    "utcNextTransition": "2026-12-07T01:00:00Z",
+    "nextMarketState": "open",
+    "currentState": "afterHours"
+  },
+  "AMD": {
+    "market": "AMD",
+    "marketCalendarId": "us_equities_extended",
+    "calendarUri": "https://phoenixcdn.trade/calendars/us_equities_extended.json",
+    "loadedAt": "2026-12-05T15:39:20.491118382Z",
+    "utcNextTransition": "2026-12-07T01:00:00Z",
+    "nextMarketState": "open",
+    "currentState": "afterHours"
+  },
+  "CRWV": {
+    "market": "CRWV",
+    "marketCalendarId": "us_equities_extended",
+    "calendarUri": "https://phoenixcdn.trade/calendars/us_equities_extended.json",
+    "loadedAt": "2026-12-05T15:39:20.491118382Z",
+    "utcNextTransition": "2026-12-07T01:00:00Z",
+    "nextMarketState": "open",
+    "currentState": "afterHours"
+  },
+  "NBIS": {
+    "market": "NBIS",
+    "marketCalendarId": "us_equities_extended",
+    "calendarUri": "https://phoenixcdn.trade/calendars/us_equities_extended.json",
+    "loadedAt": "2026-12-05T15:39:14.857272422Z",
+    "utcNextTransition": "2026-12-07T01:00:00Z",
+    "nextMarketState": "open",
+    "currentState": "afterHours"
+  }
+}

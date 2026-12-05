@@ -1,0 +1,61 @@
+{
+  "asOf": 1796484328,
+  "marketOpen": false,
+  "markets": [
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA",
+      "mark": "132850000",
+      "change24h": "-2.93",
+      "fundingAnnualPct": "40.00",
+      "per1000PerDay": "1095890",
+      "payer": "longs",
+      "sentence": "Longs pay shorts about $1.10 a day per $1,000."
+    },
+    {
+      "symbol": "AMD",
+      "name": "AMD",
+      "mark": "445520000",
+      "change24h": "0.18",
+      "fundingAnnualPct": "38.75",
+      "per1000PerDay": "1061643",
+      "payer": "longs",
+      "sentence": "Longs pay shorts about $1.06 a day per $1,000."
+    },
+    {
+      "symbol": "CRWV",
+      "name": "CoreWeave",
+      "mark": "46860000",
+      "change24h": "-1.06",
+      "fundingAnnualPct": "51.00",
+      "per1000PerDay": "1397260",
+      "payer": "longs",
+      "sentence": "Longs pay shorts about $1.40 a day per $1,000."
+    },
+    {
+      "symbol": "NBIS",
+      "name": "Nebius",
+      "mark": "98760000",
+      "change24h": "-0.95",
+      "fundingAnnualPct": "91.98",
+      "per1000PerDay": "2520000",
+      "payer": "longs",
+      "sentence": "Longs pay shorts about $2.52 a day per $1,000."
+    }
+  ],
+  "twoWays": [
+    {
+      "venue": "embr",
+      "title": "The GPU-hour itself",
+      "line": "Lock or earn the daily rental price of an H100, H200 or B200. Paid daily, fully backed.",
+      "href": "/trade/H100"
+    },
+    {
+      "venue": "phoenix",
+      "title": "Companies in the chain",
+      "line": "Perps on NVDA, AMD, CRWV and NBIS on Phoenix. Context only: a company's price is not a GPU-hour price.",
+      "href": "https://phoenix.trade"
+    }
+  ],
+  "credit": "Prices from Phoenix."
+}

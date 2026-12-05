@@ -1,0 +1,150 @@
+[
+  {
+    "id": "n-2026-12-03-meta-crux-tpu",
+    "date": "2026-12-03",
+    "title": "Meta reportedly nears a large Google TPU lease from neocloud Crux AI",
+    "summary": "Bloomberg reports a five-year deal for about 375MW of TPU capacity is under negotiation; terms are not final.",
+    "url": "https://www.datacenterdynamics.com/en/news/meta-negotiating-deal-with-blackstone-backed-neocloud-crux-ai-to-lease-375mw-of-tpu-capacity-report/",
+    "source": "DatacenterDynamics",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-12-01-coreweave-list-prices",
+    "date": "2026-12-01",
+    "title": "CoreWeave raises its posted on-demand GPU prices",
+    "summary": "A pricing tracker caught the change overnight: an 8-GPU H100 node went from $49.24 to $64.56 an hour, and GB200 racks also rose.",
+    "url": "https://pricingsaas.com/companies/coreweave/diffs/2026D335",
+    "source": "PricingSaaS",
+    "gpus": [
+      "H100",
+      "B200"
+    ]
+  },
+  {
+    "id": "n-2026-12-01-aws-two-million-gpus",
+    "date": "2026-12-01",
+    "title": "AWS plans two million more Nvidia GPUs by the end of 2028",
+    "summary": "AWS's CEO said customers keep asking for more GPU capacity; the chip generations were not named.",
+    "url": "https://www.datacenterdynamics.com/en/news/aws-to-deploy-two-million-additional-nvidia-gpus-in-next-two-years/",
+    "source": "DatacenterDynamics",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-12-01-aws-vera-rubin",
+    "date": "2026-12-01",
+    "title": "AWS makes Nvidia Vera Rubin servers generally available",
+    "summary": "New P7 instances and UltraServers bring the generation after Blackwell to AWS customers.",
+    "url": "https://www.datacenterdynamics.com/en/news/aws-launches-nvidia-vera-rubin-ultraservers-and-instances-powered-by-rubin-gpus/",
+    "source": "DatacenterDynamics",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-12-01-colossus-2-grid",
+    "date": "2026-12-01",
+    "title": "Colossus 2 in Memphis is now connected to the TVA grid",
+    "summary": "The utility hooked up SpaceXSI's 1.2GW data center; how much power is available right away was not confirmed.",
+    "url": "https://www.datacenterdynamics.com/en/news/tennessee-valley-authority-connects-spacexsis-12gw-colossus-2-data-center-to-its-grid/",
+    "source": "DatacenterDynamics",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-11-30-rental-drop-report",
+    "date": "2026-11-30",
+    "title": "Report: multiyear rents for top Nvidia chips fell in a few weeks",
+    "summary": "The Information cites a 30 to 40% drop in some long contracts, while on-demand B200 slipped less and H200 rose over the same month.",
+    "url": "https://www.benzinga.com/markets/tech/26/11/63732676/michael-burry-nvidia-gpu-rental-prices-drop-the-information-report",
+    "source": "Benzinga (citing The Information)",
+    "gpus": [
+      "B200",
+      "H200"
+    ]
+  },
+  {
+    "id": "n-2026-11-30-nvidia-israel",
+    "date": "2026-11-30",
+    "title": "Nvidia and four cloud partners plan 200,000+ GPUs in Israel by 2030",
+    "summary": "Blackwell and Rubin capacity comes in phases; the same day Nvidia said overseas renters of its chips must use a location-tracking tool.",
+    "url": "https://thenextweb.com/news/nvidia-israel-200000-gpus-2030-neoclouds",
+    "source": "TNW",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-11-25-spacex-spot-cut",
+    "date": "2026-11-25",
+    "title": "SpaceX reportedly cuts Blackwell spot rents as an H200 lease may lapse",
+    "summary": "A SemiAnalysis note says small-cluster Blackwell spot fell to about $10 to $12 an hour and ~50,000 H200s may return to market; unconfirmed by SpaceX.",
+    "url": "https://wccftech.com/spacex-reportedly-slashes-blackwell-gpu-spot-rental-prices-to-10-12-hour-as-anthropic-dithers-on-renewing-its-compute-contract-for-50000-h200s/",
+    "source": "Wccftech",
+    "gpus": [
+      "B200",
+      "H200"
+    ]
+  },
+  {
+    "id": "n-2026-11-24-applied-digital-lease",
+    "date": "2026-11-24",
+    "title": "Applied Digital signs a $5.4bn, 18-year lease with an unnamed hyperscaler",
+    "summary": "The deal covers 150MW of capacity, due in the first half of 2028.",
+    "url": "https://www.datacenterdynamics.com/en/news/applied-digital-signs-54bn-18-year-lease-with-unnamed-hyperscaler/",
+    "source": "DatacenterDynamics",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-11-18-bis-rule",
+    "date": "2026-11-18",
+    "title": "New US export rule puts licences on overseas data centers serving China",
+    "summary": "A law firm explains the BIS interim rule: advanced-GPU data centers abroad now need licences and stronger customer checks.",
+    "url": "https://www.skadden.com/insights/publications/2026/11/ai-diffusion-2-bis-introduces-new-export-controls",
+    "source": "Skadden",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-11-17-nvidia-q3",
+    "date": "2026-11-17",
+    "title": "Nvidia reports $107.6bn of data center revenue for the quarter",
+    "summary": "Revenue more than doubled from a year earlier, and Nvidia says its Vera Rubin NVL72 racks have started shipping.",
+    "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+    "source": "NVIDIA",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-11-11-anthropic-microsoft",
+    "date": "2026-11-11",
+    "title": "Anthropic adds up to $4.3bn of compute with Microsoft in an IPO filing",
+    "summary": "The filing also shows a large Lambda contract is now terminable by either side after a missed lease deadline.",
+    "url": "https://www.datacenterdynamics.com/en/news/anthropic-signs-another-43bn-in-compute-agreements-with-microsoft/",
+    "source": "DatacenterDynamics",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-11-11-coreweave-q3",
+    "date": "2026-11-11",
+    "title": "CoreWeave revenue jumps 168% and it raises its 2026 outlook",
+    "summary": "Third-quarter revenue reached $3.66bn; the GPU cloud now guides up to $13.3bn for the year.",
+    "url": "https://www.fool.com/investing/2026/11/11/why-coreweave-stock-skyrocketed-today/",
+    "source": "The Motley Fool",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-10-27-oracle-vera-rubin",
+    "date": "2026-10-27",
+    "title": "Oracle Cloud makes Nvidia Vera Rubin racks generally available",
+    "summary": "Oracle plans multi-gigawatt Rubin superclusters and says OpenAI trained on 100,000+ Blackwell GPUs in Abilene.",
+    "url": "https://www.oracle.com/news/announcement/ai-world-nvidia-and-oracle-expand-nvidia-vera-rubin-to-multi-gigawatt-scale-2026-10-27/",
+    "source": "Oracle",
+    "gpus": []
+  },
+  {
+    "id": "n-2026-10-01-nebius-prices",
+    "date": "2026-10-01",
+    "title": "Nebius's higher GPU list prices take effect",
+    "summary": "Announced in September: on-demand rates for selected Nvidia GPUs rose 17 to 21%; Nebius now lists H100 at $4.50, H200 at $5.40 and B200 at $8.50 an hour.",
+    "url": "https://www.thestar.com.my/tech/tech-news/2026/09/18/nebius-hikes-ai-cloud-prices-again-as-demand-for-computing-power-soars",
+    "source": "Reuters via The Star",
+    "gpus": [
+      "H100",
+      "H200",
+      "B200"
+    ]
+  }
+]
