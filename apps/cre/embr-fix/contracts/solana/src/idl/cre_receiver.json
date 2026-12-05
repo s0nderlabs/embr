@@ -1,0 +1,639 @@
+{
+  "address": "8DqKWo8ihN85eKCWXMK9M3evbWS1yoohTRy33oPXs3G5",
+  "metadata": {
+    "name": "cre_receiver",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "embr P1 prototype: receives Chainlink CRE reports from the Solana forwarder"
+  },
+  "instructions": [
+    {
+      "name": "init_fix",
+      "docs": [
+        "Admin: create the storage PDA for one gpu_id. Must exist before a report",
+        "arrives, because the forwarder never passes a signer that could pay rent."
+      ],
+      "discriminator": [
+        242,
+        59,
+        68,
+        86,
+        12,
+        6,
+        242,
+        2
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  102,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fix",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  105,
+                  120
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "gpu_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "gpu_id",
+          "type": {
+            "array": [
+              "u8",
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize",
+      "docs": [
+        "Creates the config PDA. `forwarder_authority` is the PDA the forwarder",
+        "signs with for THIS program (derive it off-chain from the forwarder",
+        "program id + forwarder state). Zero owner/name = do not check."
+      ],
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  102,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "forwarder_authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "workflow_owner",
+          "type": {
+            "array": [
+              "u8",
+              20
+            ]
+          }
+        },
+        {
+          "name": "workflow_name",
+          "type": {
+            "array": [
+              "u8",
+              10
+            ]
+          }
+        },
+        {
+          "name": "transmitter",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "on_report",
+      "docs": [
+        "Called by the forwarder through CPI."
+      ],
+      "discriminator": [
+        214,
+        173,
+        18,
+        221,
+        173,
+        148,
+        151,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "forwarder_authority",
+          "docs": [
+            "PDA of the forwarder program, signed via invoke_signed."
+          ],
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  102,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fix",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  105,
+                  120
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "fix.gpu_id",
+                "account": "Fix"
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "metadata",
+          "type": "bytes"
+        },
+        {
+          "name": "report",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "set_expect",
+      "docs": [
+        "Admin: change the accepted forwarder authority and workflow identity."
+      ],
+      "discriminator": [
+        58,
+        27,
+        123,
+        181,
+        252,
+        44,
+        28,
+        72
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  102,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "forwarder_authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "workflow_owner",
+          "type": {
+            "array": [
+              "u8",
+              20
+            ]
+          }
+        },
+        {
+          "name": "workflow_name",
+          "type": {
+            "array": [
+              "u8",
+              10
+            ]
+          }
+        },
+        {
+          "name": "transmitter",
+          "type": "pubkey"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Fix",
+      "discriminator": [
+        64,
+        162,
+        55,
+        151,
+        49,
+        109,
+        154,
+        20
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ReportStored",
+      "discriminator": [
+        190,
+        24,
+        184,
+        50,
+        213,
+        51,
+        23,
+        5
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "WrongForwarder",
+      "msg": "forwarder_authority is not the configured forwarder PDA"
+    },
+    {
+      "code": 6001,
+      "name": "BadMetadata",
+      "msg": "metadata shorter than 62 bytes"
+    },
+    {
+      "code": 6002,
+      "name": "WrongWorkflowOwner",
+      "msg": "workflow owner mismatch"
+    },
+    {
+      "code": 6003,
+      "name": "NameNeedsOwner",
+      "msg": "workflow name check requires an owner check"
+    },
+    {
+      "code": 6004,
+      "name": "WrongWorkflowName",
+      "msg": "workflow name mismatch"
+    },
+    {
+      "code": 6005,
+      "name": "BadReport",
+      "msg": "report payload could not be decoded"
+    },
+    {
+      "code": 6006,
+      "name": "WrongGpu",
+      "msg": "report gpu_id does not match the fix account"
+    },
+    {
+      "code": 6007,
+      "name": "WrongTransmitter",
+      "msg": "configured transmitter did not sign the forwarder instruction"
+    }
+  ],
+  "types": [
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "forwarder_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "workflow_owner",
+            "type": {
+              "array": [
+                "u8",
+                20
+              ]
+            }
+          },
+          {
+            "name": "workflow_name",
+            "type": {
+              "array": [
+                "u8",
+                10
+              ]
+            }
+          },
+          {
+            "name": "transmitter",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fix",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "gpu_id",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "day",
+            "type": "u32"
+          },
+          {
+            "name": "n",
+            "type": "u8"
+          },
+          {
+            "name": "values",
+            "type": {
+              "array": [
+                "u32",
+                16
+              ]
+            }
+          },
+          {
+            "name": "evidence_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "workflow_cid",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "workflow_name",
+            "type": {
+              "array": [
+                "u8",
+                10
+              ]
+            }
+          },
+          {
+            "name": "workflow_owner",
+            "type": {
+              "array": [
+                "u8",
+                20
+              ]
+            }
+          },
+          {
+            "name": "report_id",
+            "type": {
+              "array": [
+                "u8",
+                2
+              ]
+            }
+          },
+          {
+            "name": "metadata_len",
+            "type": "u16"
+          },
+          {
+            "name": "count",
+            "type": "u32"
+          },
+          {
+            "name": "posted_ts",
+            "type": "i64"
+          },
+          {
+            "name": "posted_slot",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FixReport",
+      "docs": [
+        "The report payload the workflow Borsh-encodes (same shape embr::on_report uses)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "gpu_id",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "day",
+            "type": "u32"
+          },
+          {
+            "name": "values",
+            "type": {
+              "vec": "u32"
+            }
+          },
+          {
+            "name": "evidence_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ReportStored",
+      "docs": [
+        "Also keeps FixReport in the IDL so `cre generate-bindings solana` emits",
+        "`writeReportFromFixReport`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "forwarder_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "forwarder_state",
+            "type": "pubkey"
+          },
+          {
+            "name": "workflow_cid",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "workflow_name",
+            "type": {
+              "array": [
+                "u8",
+                10
+              ]
+            }
+          },
+          {
+            "name": "workflow_owner",
+            "type": {
+              "array": [
+                "u8",
+                20
+              ]
+            }
+          },
+          {
+            "name": "report_id",
+            "type": {
+              "array": [
+                "u8",
+                2
+              ]
+            }
+          },
+          {
+            "name": "report",
+            "type": {
+              "defined": {
+                "name": "FixReport"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

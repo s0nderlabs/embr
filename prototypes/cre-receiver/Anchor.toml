@@ -1,0 +1,21 @@
+[toolchain]
+anchor_version = "1.2.2"
+solana_version = "4.1.2"
+package_manager = "bun"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+cre_receiver = "8DqKWo8ihN85eKCWXMK9M3evbWS1yoohTRy33oPXs3G5"
+
+[programs.devnet]
+cre_receiver = "8DqKWo8ihN85eKCWXMK9M3evbWS1yoohTRy33oPXs3G5"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/embr/keys/embr-admin-devnet.json"
+
+[scripts]
+test = "cargo test"

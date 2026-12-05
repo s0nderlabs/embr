@@ -1,0 +1,20 @@
+# Throwaway CRE receiver prototype. Its own workspace so the root embr
+# workspace (programs/*) never picks it up.
+[workspace]
+members = ["programs/cre-receiver"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.89.0"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+opt-level = "z"
+
+[profile.release.build-override]
+opt-level = 3
+incremental = false
+codegen-units = 1

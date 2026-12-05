@@ -1,0 +1,24 @@
+{
+  "name": "embr-cre-fix",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "bindings": "cre generate-bindings solana --language typescript && perl -CSD -pi -e 's/\\x{2014}/-/g' contracts/solana/ts/generated/*.ts",
+    "setup-receiver": "bun scripts/setup-receiver.ts",
+    "read-fix": "bun scripts/read-fix.ts"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@chainlink/cre-sdk": "1.22.0",
+    "@solana/addresses": "^2.1.0",
+    "@solana/codecs": "^2.1.0",
+    "@solana/codecs-strings": "^2.1.0",
+    "@solana/web3.js": "^1.98.0",
+    "@noble/hashes": "2.2.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schedule": "0 10 0 * * *",
+  "chainSelector": "16423721717087811551",
+  "receiverProgramId": "8DqKWo8ihN85eKCWXMK9M3evbWS1yoohTRy33oPXs3G5",
+  "forwarderProgramId": "7kuEAA3mSC1Tz8gQjnvH7bKFda9xSPRRin9SZbH49cNK",
+  "forwarderState": "5Tipz3yhTBdVsDbaBxZkrp7Gjf3brGq5SKkxReefPMP7",
+  "forwarderAuthority": "2jRymS2izyt6njbuis7EqaUnYLwfh2a1ak7kYzEgRV9r",
+  "receiverAccounts": [
+    "cx1LSEYkXwKsVWH8LnqjQuF3nv7GRpRYY3SDKvQkNTW",
+    "6BgAgsCmvNnJEhnLLFwYYbkhfirKsVbxZVqtN84X6P84",
+    "Sysvar1nstructions1111111111111111111111111"
+  ],
+  "receiverWritable": [
+    false,
+    true,
+    false
+  ],
+  "gpuId": "H100SXM",
+  "sourceUrl": "https://api.verda.com/v1/instance-types",
+  "model": "H100",
+  "dayOffset": -1,
+  "computeLimit": 200000
+}

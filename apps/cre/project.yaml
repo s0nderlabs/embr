@@ -1,0 +1,15 @@
+# CRE project settings for embr (apps/cre). Targets link to the same names in
+# embr-fix/workflow.yaml. RPC URLs may use ${VAR} from .env.
+#
+# staging-settings: `cre workflow simulate` (local, mock forwarder on devnet)
+# production-settings: `cre workflow deploy` (DON, Keystone forwarder). Needs
+# Deploy Access on the CRE org, which s0nderlabs does not have yet.
+staging-settings:
+  rpcs:
+    - chain-name: solana-devnet
+      url: https://api.devnet.solana.com
+
+production-settings:
+  rpcs:
+    - chain-name: solana-devnet
+      url: https://api.devnet.solana.com
