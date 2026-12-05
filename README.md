@@ -82,7 +82,7 @@ the people who rent or own the chips: plain sentences, daily pay, no margin call
 | **Phoenix** | The order book. One Phoenix spot market per month per side (Long/tUSD, Short/tUSD); our keeper quotes both sides. User trades are a Phoenix Swap plus an embr instruction in one transaction; intents and agent trades are a Phoenix Swap made by the embr program from its Exec PDA. See [docs/PHOENIX.md](docs/PHOENIX.md) |
 | **Helius** | Devnet RPC for the keeper, reader, API server and agent server |
 | **Phantom, Solflare, Privy** | Logins: wallet-standard wallets and email (Privy Solana embedded wallets) |
-| pm-AMM forecast questions | In progress: questions settled by embr's daily price. Not in this build yet |
+| pm-AMM forecast questions | Live on devnet: `embr-resolve` settles pm-AMM bet vaults from embr's posted price; anyone presses resolve, nobody picks the winner ([docs/FORECAST.md](docs/FORECAST.md), demo run below it) |
 
 ## Why Solana
 

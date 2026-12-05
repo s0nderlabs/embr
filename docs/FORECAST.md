@@ -5,7 +5,7 @@
 - **embr** (`embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj`) posts one price per GPU per day (docs/METHOD.md).
 - **pm-AMM** (`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`, sparkfun-labs/pm-amm) runs the forecast: a bet vault where stakes set the odds and the pot becomes an AMM others can trade. pm-AMM ships no oracle: a bet vault is resolved by whichever key it names as `resolver`.
 
-`embr-resolve` is that resolver. Program id **`res6ZAEgHkdPp7ffkUaGnqS8qcKwxTEmBJ3Xo5YdmSZ`** (devnet; not deployed yet).
+`embr-resolve` is that resolver. Program id **`res6ZAEgHkdPp7ffkUaGnqS8qcKwxTEmBJ3Xo5YdmSZ`** (devnet, deployed Dec 6 2026; IDL on chain).
 
 ## How it works
 
@@ -40,6 +40,18 @@ The value is the day's record exactly as embr stored it: the median of the cloud
 ### Checks at `resolve`
 
 Not resolved before (`AlreadyResolved`; pm-AMM refuses a second resolution too), vault launched (`NotLaunched`), the market is the vault's market (`WrongMarket`), the index is the linked one, and the day is posted: its ring slot holds exactly that day (`NotPostedYet`). embr keeps 96 days in a ring; once the ring wraps over a day the answer is gone and `resolve` refuses (`FixOverwritten`) rather than guess. On the real indexes that is 96 days; on the demo index (600-second days) it is 16 hours. A forecast nobody resolves in time falls back to pm-AMM's own void, which refunds every staker.
+
+## Live on devnet (demo run, Dec 6 2026)
+
+Question: "Will dH100's posted price on 2026-11-09 be above $4.55?" (demo index, 10-minute days; $10 test dollars staked on each side).
+
+1. Bet vault opened and linked to embr in one transaction: [2mPTr7tY...](https://explorer.solana.com/tx/2mPTr7tYNuYYr1UfsaBTNhH2JRvDkRWhQGZfyuqVtwreWwMQoTmQu1p5UgWUgWDG4Zd3DsXvMx54fDAu7fWFk4VJ?cluster=devnet)
+2. Stakes: [YES](https://explorer.solana.com/tx/6aVfuNGV3WUCSwqjvYYyf4nxRX1zzoMjAwfoR9ePK8wQ1MYx49buS7Jhg6u98DVamZug7eXd4cAKNGMniBcdMo1?cluster=devnet), [NO](https://explorer.solana.com/tx/3FzAEjWwndeNshLpcrEM43Vxc9wphmGfMCdnMLmrunpPMbAaYHF8mutmbFH2heqvZ6XLvupj3xPnaXYkQBtFVGNJ?cluster=devnet); market launched: [tx](https://explorer.solana.com/tx/QkPVi4jWTGKSteLx3bEdPPpfJcnV1SSKaR6L9DGgMRNzrXw335hWtRh3R3uyxEQTYFUa7aWgdC2YtWTdAsFNKyZ?cluster=devnet)
+3. embr posted that day at exactly $4.55, so by the equality rule the answer is NO.
+4. Resolved by a brand-new random key (`HkYN8RZ1GPnizRPPxmo9DTXTJpq7SoL4vhBynYBemXv6`, funded with 0.001 SOL and nothing else): [resolve](https://explorer.solana.com/tx/5mVBoc66ENspGNKSWqXJSdXQDitxz9FRVBBcoUY6VPQN4PCxQg5oC7hE7jqvbmeTfQrX4M7kLqg4WFQeNybsxuZ3?cluster=devnet)
+5. [Settled](https://explorer.solana.com/tx/3oDoYReinYmb6pBZVw4tEMJbmzoG1ukn5WAYqUj63q62puaMGbpXrKC9GF1X4HzwRFaKB4dcEe51TJrxS5EkoAZ3?cluster=devnet) and the NO bettor [claimed](https://explorer.solana.com/tx/Ma6JsAuwmYSnjyV8mGU8FZ3sNdeEkjdmWkYNDXdbqAHF2EJifyUBM1623rKWwiEA8PvU7JbY7bvMsG65X9ugGAG?cluster=devnet).
+
+Accounts: [bet vault](https://explorer.solana.com/address/DZjt496beqf5KSv1QHoJn6oBXivkG8D2pgTPuaUMomaE?cluster=devnet), [link](https://explorer.solana.com/address/6fqLh3oE8AmHkeZfkjv7qVrcsCrsNuWwQTsjBq4J2zuY?cluster=devnet), [dH100 index](https://explorer.solana.com/address/CfbiaHcLXLAj84gwc3fNkQPDg5TzgXYM17wrVP14wiqT?cluster=devnet).
 
 ## Trust, honestly
 
