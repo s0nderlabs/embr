@@ -28,7 +28,7 @@
     "signature": "5E6LLfN42ngk7RFNbE1MEbFpn5waHUiReuueaqeWEbK4E2fWUZeZb7YRZQDBVahkugQTVi7C1tZ4q3HveNrm5XEk",
     "actor": "fpy768GvQszZakPurckHUkhxXSfZ2oBKwC2Q5ZVEzhn",
     "actorLabel": "embr keeper",
-    "summary": "Paid today: $7.55 on dH100 Dec 2026",
+    "summary": "Paid today: $7.55 on H100 demo Dec 2026",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
   },
@@ -83,7 +83,7 @@
     "signature": "4YruV6xaV9A4HTSLHC1zAeXqbAozsFKVSWRX33yJZfF7g75SGuz4mgvdgJKcz2tsZNxYGvmePrPy5gqGhUn2ePdX",
     "actor": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
     "actorLabel": null,
-    "summary": "Locked an income: 40 GPU-hours of dH100 Dec 2026",
+    "summary": "Locked an income: 40 GPU-hours of H100 demo Dec 2026",
     "amount": "47561290",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
@@ -95,7 +95,7 @@
     "signature": "3cpmxP8TWpeu5rRdEmAxLvzFLe8RRS4tHMMUnxg7yvY1H5MRp1d6pjSDDNZophLFYE47uXRERDNQrWyLYprNVjyn",
     "actor": "fpy768GvQszZakPurckHUkhxXSfZ2oBKwC2Q5ZVEzhn",
     "actorLabel": "embr keeper",
-    "summary": "\"If...\" filled: 30 GPU-hours of dH100 Dec 2026",
+    "summary": "\"If...\" filled: 30 GPU-hours of H100 demo Dec 2026",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
   },
@@ -106,7 +106,7 @@
     "signature": "cskrYJXok5CgE7inNkvjMgnFr44jcdsR8sRpuFJUWjD6dwukEp3MScYaHiYPDxXtHt4sshXEL5Wwx3AkLYieA6H",
     "actor": "HoUPo3TTtQ3xdNpFktUYyco8Ra1Sppd7y9new8j2GBLR",
     "actorLabel": "Claude (MCP)",
-    "summary": "Agent locked 20 GPU-hours of dH100 Dec 2026 for $92.10",
+    "summary": "Agent locked 20 GPU-hours of H100 demo Dec 2026 for $92.10",
     "amount": "92100000",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
@@ -118,7 +118,7 @@
     "signature": "b5BBw8jVCzGz5GGuf3hP38VtcJdTVpDvNdVEtFaKHL9RZguYe2EeGooFc45WKTSZuPx4K4hFVGM2s2TZVAZNk3F",
     "actor": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
     "actorLabel": null,
-    "summary": "Locked a cost: 100 GPU-hours of dH100 Dec 2026",
+    "summary": "Locked a cost: 100 GPU-hours of H100 demo Dec 2026",
     "amount": "247580645",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
@@ -130,7 +130,7 @@
     "signature": "66noCxCN7jePhD5Py6JdQCeGQoNNPqiuRseQqwM4JuPP6ays8GfE3c8AnUJMMG8boeVEmrVTx1uSg9v95kgBhusW",
     "actor": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
     "actorLabel": null,
-    "summary": "Locked a cost: 15 GPU-hours of dH100 Dec 2026",
+    "summary": "Locked a cost: 15 GPU-hours of H100 demo Dec 2026",
     "amount": "34882258",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
@@ -278,7 +278,7 @@
     "signature": "4aPsuFMuQ1yi3RA4FCPV396wUnjEaSsNt4MSX7dykEeBqB8KmsPKCEv4HwbyVzW2YThKaPfwhwCrA2D8pQetiN3Q",
     "actor": "fpy768GvQszZakPurckHUkhxXSfZ2oBKwC2Q5ZVEzhn",
     "actorLabel": "embr keeper",
-    "summary": "dH100 Dec 2026 listed: floor $2.25, cap $9.20",
+    "summary": "H100 demo Dec 2026 listed: floor $2.25, cap $9.20",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
   },

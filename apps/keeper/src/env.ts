@@ -92,7 +92,7 @@ export interface KeeperEnv {
 }
 
 export function keeperEnv(): KeeperEnv {
-  const levelSize = BigInt(process.env.EMBR_LEVEL_SIZE ?? "20000000"); // 20 tokens
+  const levelSize = BigInt(process.env.EMBR_LEVEL_SIZE ?? "50000000"); // 50 tokens: two levels fill the default 100-hour sentence
   if (levelSize % 10_000n !== 0n) throw new Error("EMBR_LEVEL_SIZE must be a multiple of TRADE_LOT (10_000)");
   return {
     keeperKey: process.env.EMBR_KEEPER_KEY ?? keyPath("keeper"),
@@ -105,7 +105,8 @@ export function keeperEnv(): KeeperEnv {
     levels: num("EMBR_LEVELS", 2),
     levelStepTicks: BigInt(num("EMBR_LEVEL_STEP_TICKS", 2)),
     quoteTtlSecs: num("EMBR_QUOTE_TTL_SECS", 900),
-    inventoryTarget: BigInt(process.env.EMBR_INVENTORY_TARGET ?? "100000000"), // 100 tokens
+    // twice what the asks show (levels x levelSize), so a refill at half still covers every level
+    inventoryTarget: BigInt(process.env.EMBR_INVENTORY_TARGET ?? String(2n * BigInt(num("EMBR_LEVELS", 2)) * levelSize)),
     minClaim: BigInt(process.env.EMBR_MIN_CLAIM ?? "10000"), // $0.01
     claimBatch: num("EMBR_CLAIM_BATCH", 8),
     listLeadDays: num("EMBR_LIST_LEAD_DAYS", 3),

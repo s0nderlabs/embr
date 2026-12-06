@@ -74,7 +74,8 @@ import {
 import { isoDate, monthLabel, usd, gpuHours, dayLabel } from "@embr/client/src/format";
 import { centRound as roundToTick, daysIn, firstDayOf, monthIndex } from "@embr/client/src/math";
 import { dailyPay, payoutBounds } from "@embr/client/src/previews";
-import { tokenName, tokenSymbol } from "@embr/client/src/registry";
+import { gpuLabel, tokenName, tokenSymbol } from "@embr/client/src/registry";
+import { unstreamSummary } from "../activity-text";
 import { CLOUDS, COMPUTE_CHAIN, LABS, METHOD_TEXT, NEWS, TWO_WAYS } from "./content";
 import {
   TICK,
@@ -872,7 +873,7 @@ export class MockEngine {
   }
 
   seriesLabel(se: Series): string {
-    return `${se.gpu} ${monthLabel(se.month, true)}`;
+    return `${gpuLabel(se.gpu)} ${monthLabel(se.month, true)}`;
   }
 
   private intentSentence(it: Intent): string {
@@ -967,7 +968,7 @@ export class MockEngine {
         amount = ev.amount;
         break;
       case "unstreamed":
-        summary = `Stopped daily pay on ${gpuHours(ev.q)} of ${label} (repaid ${usd(ev.repaid)})`;
+        summary = unstreamSummary(gpuHours(ev.q), label, ev.repaid, usd);
         amount = ev.repaid;
         break;
       case "pair_minted":

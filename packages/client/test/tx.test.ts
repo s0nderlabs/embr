@@ -276,6 +276,26 @@ describe("buildAndSend", () => {
     expect(e.code).toBe("WalletRejected");
   });
 
+  test("closing Privy's window (\"User exited\") is a WalletRejected, not a signing failure", async () => {
+    const { rpc } = fakeRpc({ statuses: [], heights: [] });
+    let calls = 0;
+    const exiting = {
+      address: signer.address,
+      signTransactions: async () => {
+        calls++;
+        throw new Error("User exited the transaction flow");
+      },
+    };
+    const e = (await buildAndSend({ rpc, signer: exiting as never }, [memoLike() as never], { pollMs: 1 }).catch((x) => x)) as EmbrTxError;
+    expect(e.code).toBe("WalletRejected");
+    expect(calls).toBe(1);
+    // a signer crash that merely mentions "exited" stays a signing failure, with its text
+    const crashing = { address: signer.address, signTransactions: async () => { throw new Error("signer worker exited unexpectedly"); } };
+    const e2 = (await buildAndSend({ rpc, signer: crashing as never }, [memoLike() as never], { pollMs: 1 }).catch((x) => x)) as EmbrTxError;
+    expect(e2.code).toBe("SimulationFailed");
+    expect(e2.message).toContain("exited unexpectedly");
+  });
+
   test("a sending signer (wallet-standard signAndSend) is used instead of sendTransaction", async () => {
     const { rpc, sent } = fakeRpc({ statuses: [{ err: null, confirmationStatus: "confirmed", slot: 3n }], heights: [10n] });
     const sigBytes = new Uint8Array(64).fill(9);

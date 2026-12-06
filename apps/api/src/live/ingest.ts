@@ -4,6 +4,8 @@
 import { dayLabel, gpuHours, monthLabel, usd } from "@embr/client/src/format";
 import type { ActivityItem, ActivityType, GpuId, IntentItem, Side, SseEvent } from "@embr/client/src/types";
 import { PUBLIC_EVENT_TYPES } from "@embr/client/src/types";
+import { gpuLabel } from "@embr/client/src/registry";
+import { unstreamSummary } from "../activity-text";
 import { hex } from "./chain";
 import type { DecodedEvent } from "./events";
 import type { SwapFill } from "./fills";
@@ -274,7 +276,7 @@ export function activityOf(st: LiveState, entry: StoredEvent): { item: ActivityI
   const e = ev as unknown as Record<string, string>;
   const se = typeof e.series === "string" ? st.seriesByAddr.get(e.series) : undefined;
   const g = se ? st.gpuByAddr.get(se.gpuIndex) : undefined;
-  const label = se && g ? `${g.id} ${monthLabel(se.month, true)}` : "a month";
+  const label = se && g ? `${gpuLabel(g.id)} ${monthLabel(se.month, true)}` : "a month";
   const L = (x: string) => (x === "long" ? "Long" : "Short");
   let actor: string | null = e.owner ?? e.payee ?? e.wallet ?? e.agent ?? null;
   let actorLabel: string | null = null;
@@ -282,13 +284,13 @@ export function activityOf(st: LiveState, entry: StoredEvent): { item: ActivityI
   let amount: string | undefined;
   switch (ev.type) {
     case "fix_posted":
-      summary = `${ev.gpu} price for ${dayLabel(ev.day, false)}: ${usd(ev.value)} per GPU-hour`;
+      summary = `${gpuLabel(ev.gpu as GpuId)} price for ${dayLabel(ev.day, false)}: ${usd(ev.value)} per GPU-hour`;
       actor = null;
       actorLabel = ev.writer === "cre" ? "Chainlink CRE" : "embr standby keeper";
       amount = ev.value;
       break;
     case "fix_carried":
-      summary = `${ev.gpu} price carried for ${dayLabel(ev.day, false)}: ${usd(ev.value)}`;
+      summary = `${gpuLabel(ev.gpu as GpuId)} price carried for ${dayLabel(ev.day, false)}: ${usd(ev.value)}`;
       actor = null;
       actorLabel = "embr keeper";
       break;
@@ -318,7 +320,7 @@ export function activityOf(st: LiveState, entry: StoredEvent): { item: ActivityI
       amount = ev.amount;
       break;
     case "unstreamed":
-      summary = `Stopped daily pay on ${gpuHours(ev.q)} of ${label} (repaid ${usd(ev.repaid)})`;
+      summary = unstreamSummary(gpuHours(ev.q), label, ev.repaid, usd);
       amount = ev.repaid;
       break;
     case "pair_minted":

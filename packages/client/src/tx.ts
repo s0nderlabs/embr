@@ -244,7 +244,7 @@ function looksRejected(e: unknown): boolean {
   const any = e as { code?: unknown; name?: unknown; error?: { code?: unknown } } | null;
   if (any?.code === 4001 || any?.error?.code === 4001) return true;
   const msg = `${String(any?.name ?? "")} ${describeWalletError(e)}`;
-  return /reject|denied|cancel|declin|dismiss|closed/i.test(msg);
+  return /reject|denied|cancel|declin|dismiss|closed|user exited|exited_auth_flow/i.test(msg);
 }
 
 /**

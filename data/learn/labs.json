@@ -3,12 +3,12 @@
   "labs": [
     {
       "lab": "Anthropic",
-      "about": "Claude is a family of AI models and the assistant built on them, used for writing, analysis and coding. Anthropic, the company that makes it, also makes Claude Code.",
+      "about": "Claude is a family of AI models and the assistant built on them, used for writing, analysis and coding. Anthropic, the San Francisco company that makes it, also builds Claude Code.",
       "founded": "2021",
-      "based": "San Francisco",
+      "based": "San Francisco, United States",
       "ledBy": "Dario Amodei",
       "people": "About 5,300",
-      "site": "claude.ai",
+      "site": "anthropic.com",
       "models": [
         {
           "name": "Claude Fable 5.2",
@@ -40,9 +40,9 @@
     },
     {
       "lab": "OpenAI",
-      "about": "ChatGPT is the AI assistant built on OpenAI's GPT models. OpenAI also makes Codex, its tool for writing code.",
+      "about": "ChatGPT is the AI assistant built on OpenAI's GPT models. OpenAI is the San Francisco company that builds those models and also makes Codex, its coding tool.",
       "founded": "2015",
-      "based": "San Francisco",
+      "based": "San Francisco, United States",
       "ledBy": "Sam Altman",
       "people": "About 4,500",
       "site": "openai.com",
@@ -73,12 +73,12 @@
     },
     {
       "lab": "xAI",
-      "about": "Grok is the AI assistant built into X. It is made by xAI, which Elon Musk started in 2023 and which is now part of SpaceX.",
+      "about": "Grok is a family of chat, coding, image and video models, built into X and offered through its own apps and API. It is made by xAI, now called SpaceX Super Intelligence (SpaceXSI), which Elon Musk started in 2023 and which became part of SpaceX in February 2026.",
       "founded": "2023",
-      "based": "Austin, Texas",
+      "based": "Austin, United States",
       "ledBy": "Michael Nicolls",
-      "people": "More than 1,200",
-      "site": "x.ai",
+      "people": "About 1,200",
+      "site": "spacexsi.com",
       "models": [
         {
           "name": "Grok 4.7",
@@ -87,6 +87,10 @@
         {
           "name": "Grok 4.6",
           "out": "Aug 2026"
+        },
+        {
+          "name": "Grok 4.5",
+          "out": "Jul 2026"
         }
       ],
       "sources": [
@@ -97,6 +101,10 @@
         {
           "name": "OpenRouter",
           "url": "https://openrouter.ai/x-ai"
+        },
+        {
+          "name": "SpaceXSI Colossus",
+          "url": "https://spacexsi.com/colossus"
         }
       ]
     },
@@ -104,7 +112,7 @@
       "lab": "Google DeepMind",
       "about": "Gemini is Google's family of AI models, and the assistant of the same name inside Google's products. It is made by Google DeepMind, the AI lab owned by Alphabet.",
       "founded": "2010",
-      "based": "London",
+      "based": "London, United Kingdom",
       "ledBy": "Demis Hassabis",
       "people": "About 6,000",
       "site": "deepmind.google",
@@ -120,6 +128,10 @@
         {
           "name": "Gemini 4 Carbon",
           "out": "Nov 2026"
+        },
+        {
+          "name": "Gemini 4 Argon",
+          "out": "Oct 2026"
         }
       ],
       "sources": [
@@ -135,13 +147,17 @@
     },
     {
       "lab": "Meta",
-      "about": "Llama is Meta's family of open AI models: they can be downloaded and run by anyone. Meta is the company behind Facebook, Instagram and WhatsApp.",
+      "about": "Llama is Meta's family of open AI models that anyone can download and run. Meta is the company behind Facebook, Instagram and WhatsApp.",
       "founded": "2004",
-      "based": "Menlo Park, California",
+      "based": "Menlo Park, United States",
       "ledBy": "Mark Zuckerberg",
       "people": "About 66,800",
-      "site": "llama.com",
+      "site": "meta.com",
       "models": [
+        {
+          "name": "Llama 3.3 8B Instruct",
+          "out": "May 2025"
+        },
         {
           "name": "Llama 4 Maverick",
           "out": "Apr 2025"
@@ -154,7 +170,7 @@
       "sources": [
         {
           "name": "Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Llama_(language_model)"
+          "url": "https://en.wikipedia.org/wiki/Meta_Platforms"
         },
         {
           "name": "OpenRouter",
@@ -166,9 +182,9 @@
       "lab": "Mistral AI",
       "about": "Mistral is a family of AI models from France, some of them open to download. Mistral AI, the company that makes it, was started in Paris in 2023.",
       "founded": "2023",
-      "based": "Paris",
+      "based": "Paris, France",
       "ledBy": "Arthur Mensch",
-      "people": "More than 1,000",
+      "people": "About 1,000",
       "site": "mistral.ai",
       "models": [
         {
@@ -197,7 +213,7 @@
     },
     {
       "lab": "DeepSeek",
-      "about": "DeepSeek is a family of AI models from China, many of them released openly. The company of the same name is owned by the investment firm High-Flyer.",
+      "about": "DeepSeek is a family of AI models from China, many of them released with open weights. The company behind it is based in Hangzhou and owned by the investment firm High-Flyer.",
       "founded": "2023",
       "based": "Hangzhou, China",
       "ledBy": "Liang Wenfeng",
@@ -221,6 +237,195 @@
         {
           "name": "OpenRouter",
           "url": "https://openrouter.ai/deepseek"
+        }
+      ]
+    },
+    {
+      "lab": "Zhipu AI",
+      "about": "GLM is a family of open-weight language models for coding, reasoning and agent work, released under the MIT license. Z.ai, known in China as Zhipu AI, is a Tsinghua University spin-out in Beijing that listed on the Hong Kong Stock Exchange in January 2026.",
+      "founded": "2019",
+      "based": "Beijing, China",
+      "ledBy": "Zhang Peng",
+      "people": "About 800",
+      "site": "z.ai",
+      "models": [
+        {
+          "name": "GLM 5.4",
+          "out": "Dec 2026"
+        },
+        {
+          "name": "GLM 5.3 Prime",
+          "out": "Sep 2026"
+        },
+        {
+          "name": "GLM 5.3 Flash",
+          "out": "Aug 2026"
+        },
+        {
+          "name": "GLM 5.3",
+          "out": "Aug 2026"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Z.ai"
+        },
+        {
+          "name": "OpenRouter",
+          "url": "https://openrouter.ai/z-ai"
+        }
+      ]
+    },
+    {
+      "lab": "Alibaba Qwen",
+      "about": "Qwen is a family of large language models, many of them released with open weights, that runs in the Qwen app and is sold through Alibaba Cloud. It is built by Alibaba Cloud, the cloud computing arm of the Chinese e-commerce group Alibaba.",
+      "founded": "2009",
+      "based": "Hangzhou, China",
+      "ledBy": "Eddie Wu",
+      "people": "Not published",
+      "site": "alibabacloud.com",
+      "models": [
+        {
+          "name": "Qwen4 35B A3B",
+          "out": "Dec 2026"
+        },
+        {
+          "name": "Qwen4 Max",
+          "out": "Nov 2026"
+        },
+        {
+          "name": "Qwen3.8 Max Prime",
+          "out": "Sep 2026"
+        },
+        {
+          "name": "Qwen3.8 Omni Flash",
+          "out": "Sep 2026"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Qwen"
+        },
+        {
+          "name": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Alibaba_Cloud"
+        },
+        {
+          "name": "OpenRouter",
+          "url": "https://openrouter.ai/qwen"
+        },
+        {
+          "name": "Global Times",
+          "url": "https://www.globaltimes.cn/page/202611/1374667.shtml"
+        }
+      ]
+    },
+    {
+      "lab": "Moonshot AI",
+      "about": "Kimi is a family of open-weight AI models and a chat assistant, used for coding, research and long agent tasks, with image and video input. Moonshot AI, the Beijing company that makes it, also offers Kimi through an API and the Kimi Code command-line agent.",
+      "founded": "2023",
+      "based": "Beijing, China",
+      "ledBy": "Yang Zhilin",
+      "people": "About 300",
+      "site": "moonshot.ai",
+      "models": [
+        {
+          "name": "Kimi K3.1 Pro",
+          "out": "Oct 2026"
+        },
+        {
+          "name": "Kimi K3",
+          "out": "Jul 2026"
+        },
+        {
+          "name": "Kimi K2.7 Code",
+          "out": "Jun 2026"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Moonshot_AI"
+        },
+        {
+          "name": "OpenRouter",
+          "url": "https://openrouter.ai/moonshotai"
+        }
+      ]
+    },
+    {
+      "lab": "MiniMax",
+      "about": "MiniMax builds the MiniMax M series of open-weight language models, plus Hailuo video, speech and music models and the Talkie character app. The company was founded in Shanghai in 2021 by former SenseTime researchers and listed on the Hong Kong Stock Exchange in January 2026.",
+      "founded": "2021",
+      "based": "Shanghai, China",
+      "ledBy": "Yan Junjie",
+      "people": "About 415",
+      "site": "minimax.io",
+      "models": [
+        {
+          "name": "MiniMax M4",
+          "out": "Dec 2026"
+        },
+        {
+          "name": "MiniMax M3.1 Flash",
+          "out": "Oct 2026"
+        },
+        {
+          "name": "MiniMax M3",
+          "out": "May 2026"
+        },
+        {
+          "name": "MiniMax M2.7",
+          "out": "Mar 2026"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/MiniMax_Group"
+        },
+        {
+          "name": "OpenRouter",
+          "url": "https://openrouter.ai/minimax"
+        }
+      ]
+    },
+    {
+      "lab": "Amazon",
+      "about": "Nova is Amazon's family of AI models for text, images and video, and Ergo is its newer open-weights model for coding and agent work. Amazon is the online retail and cloud company that sells these models through its AWS cloud.",
+      "founded": "1994",
+      "based": "Seattle, United States",
+      "ledBy": "Andy Jassy",
+      "people": "About 1,576,000",
+      "site": "amazon.com",
+      "models": [
+        {
+          "name": "Amazon Ergo",
+          "out": "Dec 2026"
+        },
+        {
+          "name": "Nova 2 Lite",
+          "out": "Dec 2025"
+        },
+        {
+          "name": "Nova Premier 1.0",
+          "out": "Oct 2025"
+        },
+        {
+          "name": "Nova Lite 1.0",
+          "out": "Dec 2024"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Amazon_(company)"
+        },
+        {
+          "name": "OpenRouter",
+          "url": "https://openrouter.ai/amazon"
         }
       ]
     }
