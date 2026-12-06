@@ -36,6 +36,8 @@ import type {
   StatusResponse,
   TradeItem,
   WhoRunsOnWhat,
+  LabsAbout,
+  LearnUpdated,
 } from "./types";
 
 export class EmbrApiError extends Error {
@@ -129,6 +131,8 @@ export function createApi(opts: ApiOptions = {}) {
 
     whoRunsOnWhat: () => get<WhoRunsOnWhat>("/v1/learn/who-runs-on-what"),
     news: (q: { gpu?: string } = {}) => get<NewsItem[]>("/v1/news", q),
+    labs: () => get<LabsAbout>("/v1/learn/labs"),
+    learnUpdated: () => get<LearnUpdated>("/v1/learn/updated"),
     computeChain: () => get<ComputeChainResponse>("/v1/phoenix/compute-chain"),
     forecasts: (q: { gpu?: string } = {}) => get<ForecastItem[]>("/v1/forecasts", q),
 

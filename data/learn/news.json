@@ -1,12 +1,56 @@
 [
   {
+    "id": "n-2026-12-06-semianalysis-blackwell-rents",
+    "date": "2026-12-06",
+    "title": "Blackwell GPU rental prices fell about 10% in November, SemiAnalysis says",
+    "summary": "The first monthly drop for many B300 and GB300 contracts as new supply frees up short-term deals; the firm says demand is still strong.",
+    "url": "https://app.dealroom.co/news/note/blackwell-gpu-rental-prices-fall-10-in-november-the-first-monthly-drop-as-new-supply-frees-up-short-term-contracts-says-semianalysis",
+    "source": "SemiAnalysis via Dealroom",
+    "gpus": [
+      "B200"
+    ]
+  },
+  {
+    "id": "n-2026-12-06-spacex-gpu-lease",
+    "date": "2026-12-06",
+    "title": "SpaceX will lease up to $51.3bn of Nvidia GPU pods from an Apollo-managed entity",
+    "summary": "A Dec 4 filing sets about $12.5bn of rent in the first full year, at a weighted 8.28% over roughly five years.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/spacex-leasing-51-3-billion-061608049.html",
+    "source": "Yahoo Finance (TIKR)",
+    "gpus": [],
+    "image": "https://s.yimg.com/lo/mysterio/api/6dd872a4a8bccf6c373e1090e219cf8fde8ff1e09d7893e8fd6825c82b3f0565/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Ftikr_258%2F0ee7b65c52f79bdb7de93dc20c372f4c"
+  },
+  {
+    "id": "n-2026-12-05-musk-large-cluster-rents",
+    "date": "2026-12-05",
+    "title": "Musk says rents for large networked GPU clusters are rising at SpaceX",
+    "summary": "Blocks built for frontier training get pricier while clusters under about 5,000 GPUs get cheaper, he posted.",
+    "url": "https://cryptobriefing.com/spacex-gpu-rental-prices-rise-musk/",
+    "source": "Crypto Briefing",
+    "gpus": [],
+    "image": "https://static.cryptobriefing.com/wp-content/uploads/2026/12/05103956/library-spacex-sees-sharp-rise-in-gpu-rental-prices-for-large-cl.jpg"
+  },
+  {
+    "id": "n-2026-12-05-huang-h200-china-cut",
+    "date": "2026-12-05",
+    "title": "Huang says Trump first asked for 50% of Nvidia's H200 China sales, then chose 25%",
+    "summary": "A released House transcript describes how the US cut behind licences to ship H200 chips to China was set.",
+    "url": "https://www.newsweek.com/trump-initially-demanded-50-of-nvidias-china-chip-sales-ceo-says-12796720",
+    "source": "Newsweek",
+    "gpus": [
+      "H200"
+    ],
+    "image": "https://assets.newsweek.com/wp-content/uploads/2026/12/GettyImages-2307206437.jpg?w=1200&crop=1"
+  },
+  {
     "id": "n-2026-12-03-meta-crux-tpu",
     "date": "2026-12-03",
     "title": "Meta reportedly nears a large Google TPU lease from neocloud Crux AI",
     "summary": "Bloomberg reports a five-year deal for about 375MW of TPU capacity is under negotiation; terms are not final.",
     "url": "https://www.datacenterdynamics.com/en/news/meta-negotiating-deal-with-blackstone-backed-neocloud-crux-ai-to-lease-375mw-of-tpu-capacity-report/",
     "source": "DatacenterDynamics",
-    "gpus": []
+    "gpus": [],
+    "image": "https://media.datacenterdynamics.com/media/images/Crux_AI.2e16d0ba.fill-1200x630.jpg"
   },
   {
     "id": "n-2026-12-01-coreweave-list-prices",
@@ -27,7 +71,8 @@
     "summary": "AWS's CEO said customers keep asking for more GPU capacity; the chip generations were not named.",
     "url": "https://www.datacenterdynamics.com/en/news/aws-to-deploy-two-million-additional-nvidia-gpus-in-next-two-years/",
     "source": "DatacenterDynamics",
-    "gpus": []
+    "gpus": [],
+    "image": "https://media.datacenterdynamics.com/media/images/MG_AWS.2e16d0ba.fill-1200x630.png"
   },
   {
     "id": "n-2026-12-01-aws-vera-rubin",
@@ -36,7 +81,8 @@
     "summary": "New P7 instances and UltraServers bring the generation after Blackwell to AWS customers.",
     "url": "https://www.datacenterdynamics.com/en/news/aws-launches-nvidia-vera-rubin-ultraservers-and-instances-powered-by-rubin-gpus/",
     "source": "DatacenterDynamics",
-    "gpus": []
+    "gpus": [],
+    "image": "https://media.datacenterdynamics.com/media/images/Press_Graphic_-_Vera_Rubin_Chip_N.2e16d0ba.fill-1200x630.jpg"
   },
   {
     "id": "n-2026-12-01-colossus-2-grid",
@@ -45,7 +91,8 @@
     "summary": "The utility hooked up SpaceXSI's 1.2GW data center; how much power is available right away was not confirmed.",
     "url": "https://www.datacenterdynamics.com/en/news/tennessee-valley-authority-connects-spacexsis-12gw-colossus-2-data-center-to-its-grid/",
     "source": "DatacenterDynamics",
-    "gpus": []
+    "gpus": [],
+    "image": "https://media.datacenterdynamics.com/media/images/Colossus_II.2e16d0ba.fill-1200x630.jpg"
   },
   {
     "id": "n-2026-11-30-rental-drop-report",
@@ -66,7 +113,8 @@
     "summary": "Blackwell and Rubin capacity comes in phases; the same day Nvidia said overseas renters of its chips must use a location-tracking tool.",
     "url": "https://thenextweb.com/news/nvidia-israel-200000-gpus-2030-neoclouds",
     "source": "TNW",
-    "gpus": []
+    "gpus": [],
+    "image": "https://media.thenextweb.com/2026/10/nvidia-logo-sign-building-exterior-trees.jpg"
   },
   {
     "id": "n-2026-11-25-spacex-spot-cut",
@@ -78,7 +126,8 @@
     "gpus": [
       "B200",
       "H200"
-    ]
+    ],
+    "image": "https://cdn.wccftech.com/wp-content/uploads/2026/05/SpaceXAI-xAI-Colossus-Supercomputer-NVIDIA-GPUs-1920x1080.jpg"
   },
   {
     "id": "n-2026-11-24-applied-digital-lease",
@@ -87,7 +136,8 @@
     "summary": "The deal covers 150MW of capacity, due in the first half of 2028.",
     "url": "https://www.datacenterdynamics.com/en/news/applied-digital-signs-54bn-18-year-lease-with-unnamed-hyperscaler/",
     "source": "DatacenterDynamics",
-    "gpus": []
+    "gpus": [],
+    "image": "https://media.datacenterdynamics.com/media/images/applied_digital_ellendale_north_d.2e16d0ba.fill-1200x630.png"
   },
   {
     "id": "n-2026-11-18-bis-rule",
@@ -96,7 +146,8 @@
     "summary": "A law firm explains the BIS interim rule: advanced-GPU data centers abroad now need licences and stronger customer checks.",
     "url": "https://www.skadden.com/insights/publications/2026/11/ai-diffusion-2-bis-introduces-new-export-controls",
     "source": "Skadden",
-    "gpus": []
+    "gpus": [],
+    "image": "https://www.skadden.com/-/media/images/social/linkedin/branded-mailings/li-nationalsecurity_li_1200x628.png?rev=9f7ae718403f4de5943dbf6a2b91b6d2&hash=63905B93072D4A23D04A2950A3222958"
   },
   {
     "id": "n-2026-11-17-nvidia-q3",
@@ -105,7 +156,8 @@
     "summary": "Revenue more than doubled from a year earlier, and Nvidia says its Vera Rubin NVL72 racks have started shipping.",
     "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
     "source": "NVIDIA",
-    "gpus": []
+    "gpus": [],
+    "image": "https://iprsoftwaremedia.com/219/files/20224/628c2a47b3aed32797213f6c_voyager-exterior-sign-2/voyager-exterior-sign-2_1829ac3c-85ac-4929-8c67-5994c15c70c9-prv.jpg?v=1829ac3c-85ac-4929-8c67-5994c15c70c9"
   },
   {
     "id": "n-2026-11-11-anthropic-microsoft",
@@ -114,7 +166,8 @@
     "summary": "The filing also shows a large Lambda contract is now terminable by either side after a missed lease deadline.",
     "url": "https://www.datacenterdynamics.com/en/news/anthropic-signs-another-43bn-in-compute-agreements-with-microsoft/",
     "source": "DatacenterDynamics",
-    "gpus": []
+    "gpus": [],
+    "image": "https://media.datacenterdynamics.com/media/images/Anthropic.2e16d0ba.fill-1200x630.jpg"
   },
   {
     "id": "n-2026-11-11-coreweave-q3",
@@ -123,7 +176,8 @@
     "summary": "Third-quarter revenue reached $3.66bn; the GPU cloud now guides up to $13.3bn for the year.",
     "url": "https://www.fool.com/investing/2026/11/11/why-coreweave-stock-skyrocketed-today/",
     "source": "The Motley Fool",
-    "gpus": []
+    "gpus": [],
+    "image": "https://g.foolcdn.com/image/?url=https%3A%2F%2Fcdn.content.foolcdn.com%2Fimages%2F1umn9qeh%2Fproduction%2Feeba1127acb656b78dc0fc6b01650d1a862af2cb-3840x2160.jpg&w=1200&op=resize"
   },
   {
     "id": "n-2026-10-27-oracle-vera-rubin",
@@ -132,7 +186,8 @@
     "summary": "Oracle plans multi-gigawatt Rubin superclusters and says OpenAI trained on 100,000+ Blackwell GPUs in Abilene.",
     "url": "https://www.oracle.com/news/announcement/ai-world-nvidia-and-oracle-expand-nvidia-vera-rubin-to-multi-gigawatt-scale-2026-10-27/",
     "source": "Oracle",
-    "gpus": []
+    "gpus": [],
+    "image": "https://www.oracle.com/a/pr/img/og-social-nvidia-aiworld.jpg"
   },
   {
     "id": "n-2026-10-01-nebius-prices",
@@ -145,6 +200,7 @@
       "H100",
       "H200",
       "B200"
-    ]
+    ],
+    "image": "https://apicms.thestar.com.my/uploads/images/2026/09/18/4116236.jpg"
   }
 ]

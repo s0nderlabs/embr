@@ -501,6 +501,35 @@ export interface NewsItem {
   url: string;
   source: string;
   gpus: RealGpuId[];
+  /** Optional: the publisher's own share-preview image (og:image), hotlinked from their site. */
+  image?: string;
+}
+
+/** GET /v1/learn/labs: who each lab is, in plain words (keyed by `lab` of who-runs-on-what). */
+export interface LabAbout {
+  lab: string;
+  /** two plain sentences: the model first, then the company */
+  about: string;
+  founded: string;
+  based: string;
+  ledBy: string;
+  people: string;
+  site: string;
+  /** newest first; `out` is "Mon YYYY", or "" when the month is not published */
+  models: { name: string; out: string }[];
+  sources: { name: string; url: string }[];
+}
+export interface LabsAbout {
+  asOf: string;
+  labs: LabAbout[];
+}
+
+/** GET /v1/learn/updated: when each Learn file was last checked. */
+export interface LearnUpdated {
+  /** ISO UTC time the news was last checked (the newest story's date at 00:00Z if never) */
+  news: string;
+  whoRunsOnWhat: string;
+  labs: string;
 }
 
 export interface ComputeChainMarket {

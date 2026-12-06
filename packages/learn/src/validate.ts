@@ -3,7 +3,7 @@
 // real https links (no example.com placeholders), one-line summaries, no emdash, gpuId only
 // for the listed GPUs, unique ids and hero orders.
 
-import { REAL_GPU_IDS, type NewsItem, type WhoRunsOnWhat } from "./types";
+import { REAL_GPU_IDS, type LabsAbout, type NewsItem, type WhoRunsOnWhat } from "./types";
 
 export class LearnDataError extends Error {
   constructor(
@@ -125,6 +125,15 @@ export function validateWhoRunsOnWhat(x: unknown, file = "who-runs-on-what.json"
   return x as unknown as WhoRunsOnWhat;
 }
 
+/** Product guardrail: never word a story as a lab win (or launch) moving a chip's price. */
+export const PRICE_CLAIM_RE = /\b(win|wins|winning|launch|launches|release|releases)\b.{0,60}\b(moves?|lifts?|sends?|drives?|pushes?|boosts?)\b.{0,40}\b(price|prices)\b/i;
+const BANNED_PHRASES = ["will push prices", "pushes prices", "sends prices", "drives the price", "first to", "first-ever", "world's first", "first ever"];
+
+/** Latest date a story may carry: tomorrow in UTC (publishers in later time zones). */
+function tomorrowUtc(): string {
+  return new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+}
+
 export function validateNews(x: unknown, file = "news.json"): NewsItem[] {
   const issues: Issues = [];
   if (!Array.isArray(x)) throw new LearnDataError(file, ["top level must be an array"]);
@@ -134,12 +143,16 @@ export function validateNews(x: unknown, file = "news.json"): NewsItem[] {
   x.forEach((n, i) => {
     const w = `[${i}]`;
     if (!isObj(n)) return issues.push(`${w}: expected an object`);
-    noExtraKeys(issues, w, n, ["id", "date", "title", "summary", "url", "source", "gpus"]);
+    noExtraKeys(issues, w, n, ["id", "date", "title", "summary", "url", "source", "gpus", "image"]);
+    if (n.image !== undefined) url(issues, `${w}.image`, n.image);
     if (str(issues, `${w}.id`, n.id, 120)) {
       if (ids.has(n.id as string)) issues.push(`${w}.id: duplicate "${n.id}"`);
       ids.add(n.id as string);
     }
-    date(issues, `${w}.date`, n.date);
+    date(issues, `${w}.date`, n.date, tomorrowUtc());
+    const text = `${n.title ?? ""} ${n.summary ?? ""}`;
+    if (PRICE_CLAIM_RE.test(text) || BANNED_PHRASES.some((b) => text.toLowerCase().includes(b)))
+      issues.push(`${w}: wording breaks the guardrail (lab news moving a chip price, or a "first" claim)`);
     if (typeof n.date === "string") {
       if (prev !== null && n.date > prev) issues.push(`${w}.date: list must be newest first`);
       prev = n.date;
@@ -162,4 +175,60 @@ export function validateNews(x: unknown, file = "news.json"): NewsItem[] {
   });
   if (issues.length) throw new LearnDataError(file, issues);
   return x as NewsItem[];
+}
+
+const MONTH_RE = /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}$/;
+
+export function validateLabs(x: unknown, file = "labs.json"): LabsAbout {
+  const issues: Issues = [];
+  if (!isObj(x)) throw new LearnDataError(file, ["top level must be an object"]);
+  noExtraKeys(issues, "root", x, ["asOf", "labs"]);
+  date(issues, "asOf", x.asOf);
+  if (!Array.isArray(x.labs) || x.labs.length === 0) issues.push("labs: expected a non-empty array");
+  const names = new Set<string>();
+  (Array.isArray(x.labs) ? x.labs : []).forEach((lab, i) => {
+    const w = `labs[${i}]`;
+    if (!isObj(lab)) return issues.push(`${w}: expected an object`);
+    noExtraKeys(issues, w, lab, ["lab", "about", "founded", "based", "ledBy", "people", "site", "models", "sources"]);
+    if (str(issues, `${w}.lab`, lab.lab, 80)) {
+      if (names.has(lab.lab as string)) issues.push(`${w}.lab: duplicate "${lab.lab}"`);
+      names.add(lab.lab as string);
+    }
+    str(issues, `${w}.about`, lab.about, 400);
+    for (const k of ["founded", "based", "ledBy", "people", "site"]) str(issues, `${w}.${k}`, lab[k], 80);
+    if (!Array.isArray(lab.models) || lab.models.length === 0) issues.push(`${w}.models: expected a non-empty array`);
+    (Array.isArray(lab.models) ? lab.models : []).forEach((m, j) => {
+      const wm = `${w}.models[${j}]`;
+      if (!isObj(m)) return issues.push(`${wm}: expected an object`);
+      noExtraKeys(issues, wm, m, ["name", "out"]);
+      str(issues, `${wm}.name`, m.name, 80);
+      // "" = the release month is not published (two Mistral models on Dec 7)
+      if (typeof m.out !== "string" || (m.out !== "" && !MONTH_RE.test(m.out))) issues.push(`${wm}.out: expected "Mon YYYY" or ""`);
+    });
+    if (!Array.isArray(lab.sources) || lab.sources.length === 0) issues.push(`${w}.sources: expected a non-empty array`);
+    (Array.isArray(lab.sources) ? lab.sources : []).forEach((s, j) => {
+      const ws = `${w}.sources[${j}]`;
+      if (!isObj(s)) return issues.push(`${ws}: expected an object`);
+      noExtraKeys(issues, ws, s, ["name", "url"]);
+      str(issues, `${ws}.name`, s.name, 80);
+      url(issues, `${ws}.url`, s.url);
+    });
+  });
+  if (issues.length) throw new LearnDataError(file, issues);
+  return x as unknown as LabsAbout;
+}
+
+/** news-meta.json: {checkedAt} written by the refresh job (ISO UTC, e.g. 2026-12-07T02:00:00Z). */
+export function validateNewsMeta(x: unknown, file = "news-meta.json"): { checkedAt: string } {
+  const issues: Issues = [];
+  if (!isObj(x)) throw new LearnDataError(file, ["top level must be an object"]);
+  noExtraKeys(issues, "root", x, ["checkedAt"]);
+  const v = typeof x.checkedAt === "string" ? x.checkedAt : "";
+  const t = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/.test(v) ? Date.parse(v) : Number.NaN;
+  // round-trip like date(): Bun rolls 2026-02-30 over to March 2 instead of failing
+  if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 16) !== v.slice(0, 16))
+    issues.push("checkedAt: expected an ISO UTC time like 2026-12-07T02:00:00Z");
+  else if (t > Date.now() + 3_600_000) issues.push("checkedAt: in the future");
+  if (issues.length) throw new LearnDataError(file, issues);
+  return x as { checkedAt: string };
 }

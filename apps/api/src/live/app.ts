@@ -6,7 +6,7 @@ import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
 import { SSE_KEEPALIVE_SECS } from "@embr/client/src/constants";
 import type { ErrorCode, GpuId, Side, SseEvent } from "@embr/client/src/types";
-import { filterNews, getComputeChain, loadNews, loadWhoRunsOnWhat } from "@embr/learn";
+import { filterNews, getComputeChain, loadLabs, loadLearnUpdated, loadNews, loadWhoRunsOnWhat } from "@embr/learn";
 import { latestFix } from "./chain";
 import type { EvidenceCache } from "./evidence";
 import type { Faucet } from "./faucet";
@@ -266,6 +266,8 @@ export function createLiveApp(d: LiveAppDeps) {
 
   // ---- learn
   app.get("/v1/learn/who-runs-on-what", async (c) => c.json(await loadWhoRunsOnWhat()));
+  app.get("/v1/learn/labs", async (c) => c.json(await loadLabs()));
+  app.get("/v1/learn/updated", async (c) => c.json(await loadLearnUpdated()));
   app.get("/v1/news", async (c) => c.json(filterNews(await loadNews(), c.req.query("gpu") || undefined)));
   app.get("/v1/phoenix/compute-chain", async (c) => {
     // body = the CONTRACT shape; where it came from (live | cache | stale | fixture) rides a header

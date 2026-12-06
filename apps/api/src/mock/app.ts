@@ -5,6 +5,7 @@ import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
 import type { ErrorCode, GpuId, MockAction, Side } from "@embr/client/src/types";
 import { SSE_KEEPALIVE_SECS } from "@embr/client/src/constants";
+import { loadLabs } from "@embr/learn";
 import { checkPreview } from "../live/validate";
 import { type MockEngine, type StreamEntry } from "./engine";
 
@@ -123,6 +124,18 @@ export function createMockApp(engine: MockEngine, opts: MockAppOptions = {}) {
   app.get("/v1/stats", (c) => c.json(engine.stats()));
 
   app.get("/v1/learn/who-runs-on-what", (c) => c.json(engine.whoRunsOnWhat()));
+  // lab facts: the real file, cut to the mock's own labs and order so the two routes agree
+  app.get("/v1/learn/labs", async (c) => {
+    const real = await loadLabs();
+    const mine = engine.whoRunsOnWhat().labs.map((l) => l.lab);
+    return c.json({ ...real, labs: mine.map((lab) => real.labs.find((l) => l.lab === lab)).filter(Boolean) });
+  });
+  // dates that describe the mock's own data
+  app.get("/v1/learn/updated", async (c) => {
+    const who = engine.whoRunsOnWhat();
+    const news = engine.news();
+    return c.json({ news: `${news[0]?.date ?? who.asOf}T00:00:00Z`, whoRunsOnWhat: who.asOf, labs: (await loadLabs()).asOf });
+  });
   app.get("/v1/news", (c) => c.json(engine.news(c.req.query("gpu") || undefined)));
   app.get("/v1/phoenix/compute-chain", (c) => c.json(engine.computeChain()));
   app.get("/v1/forecasts", (c) => c.json(engine.forecastsList(c.req.query("gpu") || undefined)));

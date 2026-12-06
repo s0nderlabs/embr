@@ -101,7 +101,7 @@ has agent && write_env embr-agent
 
 # ---- 5. units
 say "install systemd units"
-"${SSH[@]}" "sudo install -d -o embr -g embr -m 750 /var/lib/embr /var/lib/embr/api /var/lib/embr/keeper /var/lib/embr/reader /var/lib/embr/readings /var/lib/embr/archive && \
+"${SSH[@]}" "sudo install -d -o embr -g embr -m 750 /var/lib/embr /var/lib/embr/api /var/lib/embr/keeper /var/lib/embr/reader /var/lib/embr/readings /var/lib/embr/archive /var/lib/embr/learn && \
   sudo install -d -o embr -g embr -m 700 /etc/embr/secrets/agents && \
   for u in embr-api embr-keeper embr-reader embr-agent; do sudo install -m 644 /opt/embr/ops/deploy/systemd/\$u.service /etc/systemd/system/\$u.service; done && \
   sudo systemctl daemon-reload"

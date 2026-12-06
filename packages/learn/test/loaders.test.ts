@@ -75,7 +75,7 @@ describe("data/learn/news.json", async () => {
   });
 
   test("same keys as the client fixture", () => {
-    for (const n of news) expect(keys(n)).toEqual(keys(clientNews[0]));
+    for (const n of news) expect(keys(n).filter((k) => k !== "image")).toEqual(keys(clientNews[0]));
   });
 
   test("guardrail wording: no lab-win-moves-price claims, no firsts", () => {
@@ -170,5 +170,74 @@ describe("validation rejects bad data", () => {
     writeFileSync(bad, "{not json");
     await expect(loadNews(bad)).rejects.toBeInstanceOf(LearnDataError);
     await expect(loadWhoRunsOnWhat(join(dir, "missing.json"))).rejects.toBeInstanceOf(LearnDataError);
+  });
+});
+
+describe("labs.json and the live override", () => {
+  test("labs.json loads, one entry per who-runs-on-what lab, same order", async () => {
+    const { loadLabs } = await import("../src");
+    const [labs, who] = await Promise.all([loadLabs(), loadWhoRunsOnWhat()]);
+    expect(labs.labs.map((l) => l.lab)).toEqual(who.labs.map((l) => l.lab));
+  });
+
+  test("EMBR_LEARN_DIR: the newer valid copy wins, a broken live file falls back to the repo", async () => {
+    const { loadLearnUpdated } = await import("../src");
+    const dir = mkdtempSync(join(tmpdir(), "learn-"));
+    const repo = await loadNews();
+    const fresh = [{ ...repo[0], id: "n-live-test", url: "https://news.test/live", image: "https://news.test/a.jpg" }, ...repo];
+    const now = new Date().toISOString().slice(0, 19) + "Z";
+    writeFileSync(join(dir, "news.json"), JSON.stringify(fresh));
+    writeFileSync(join(dir, "news-meta.json"), JSON.stringify({ checkedAt: now }));
+    process.env.EMBR_LEARN_DIR = dir;
+    try {
+      expect((await loadNews())[0]!.id).toBe("n-live-test");
+      expect((await loadLearnUpdated()).news).toBe(now);
+      // an older live copy loses to the repo copy (a deploy shipped newer data)
+      writeFileSync(join(dir, "news-meta.json"), JSON.stringify({ checkedAt: "2026-01-01T00:00:00Z" }));
+      expect((await loadNews())[0]!.id).toBe(repo[0]!.id);
+      // a broken live copy is ignored, and "updated" describes the news actually served
+      writeFileSync(join(dir, "news-meta.json"), JSON.stringify({ checkedAt: now }));
+      writeFileSync(join(dir, "news.json"), "{ broken");
+      expect((await loadNews())[0]!.id).toBe(repo[0]!.id);
+      expect((await loadLearnUpdated()).news).not.toBe(now);
+    } finally {
+      delete process.env.EMBR_LEARN_DIR;
+    }
+  });
+
+  test("labs follow who-runs-on-what order even when the file does not", async () => {
+    const { loadLabs } = await import("../src");
+    const dir = mkdtempSync(join(tmpdir(), "learn-"));
+    const good = JSON.parse(readFileSync(join(import.meta.dir, "../../../data/learn/labs.json"), "utf8"));
+    writeFileSync(join(dir, "labs.json"), JSON.stringify({ ...good, asOf: "2026-12-31", labs: [...good.labs].reverse() }));
+    process.env.EMBR_LEARN_DIR = dir;
+    try {
+      const who = await loadWhoRunsOnWhat();
+      expect((await loadLabs()).labs.map((l) => l.lab)).toEqual(who.labs.map((l) => l.lab));
+    } finally {
+      delete process.env.EMBR_LEARN_DIR;
+    }
+  });
+
+  test("refresh guards: future dates, future checkedAt, price-claim wording", async () => {
+    const { validateNewsMeta } = await import("../src");
+    const base = { ...(clientNews[0] as object), url: "https://news.test/1" } as Record<string, unknown>;
+    expect(() => validateNews([{ ...base, date: "2099-12-06" }])).toThrow("after");
+    expect(() => validateNews([{ ...base, title: "Anthropic launch sends H100 prices higher" }])).toThrow("guardrail");
+    expect(() => validateNewsMeta({ checkedAt: "2099-01-01T00:00:00Z" })).toThrow("future");
+    expect(() => validateNewsMeta({ checkedAt: "2026-02-30T02:00:00Z" })).toThrow("ISO");
+  });
+
+  test("labs and image validation", async () => {
+    const { validateLabs } = await import("../src");
+    const good = JSON.parse(readFileSync(join(import.meta.dir, "../../../data/learn/labs.json"), "utf8"));
+    expect(() => validateLabs(good)).not.toThrow();
+    const bad = clone(good);
+    bad.labs[0].models[0].out = "2026-11";
+    bad.labs[0].sources[0].url = "http://x.test";
+    const msg = (() => { try { validateLabs(bad); return ""; } catch (e) { return (e as Error).message; } })();
+    expect(msg).toContain("Mon YYYY");
+    expect(msg).toContain("https");
+    expect(() => validateNews([{ ...(clientNews[0] as object), url: "https://news.test/1", image: "http://insecure.test/x.jpg" }])).toThrow();
   });
 });
