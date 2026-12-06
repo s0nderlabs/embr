@@ -106,6 +106,10 @@
       "version": "0.0.0",
       "dependencies": {
         "@embr/client": "workspace:*",
+        "@privy-io/react-auth": "^3.52.2",
+        "@solana/kit": "8.6.0",
+        "@wallet-standard/app": "^1.1.1",
+        "@wallet-standard/base": "^1.1.1",
         "allo-font": "^1.2.3",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",

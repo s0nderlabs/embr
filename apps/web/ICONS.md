@@ -27,6 +27,10 @@ Origin: drawn by hand for embr's top bar (Dec 6 2026), following the draw-icons 
 - Yours is a wallet, not a person: the place shows what you hold, not a profile.
 - Lab and chip maker marks (Claude, NVIDIA and so on) are the official logos in `src/brand/logos/` and are never redrawn.
 
+- Mail (Dec 7 2026, the fifth) is an envelope: its body with the flap as one stroke, the flap's point softened like every other corner. It is for logging in by email in the connect sheet, where it sits at 18 px in a 40 px tile beside the wallets' own marks.
+- Fast (Dec 7 2026, the sixth) is fast forward, two open arrowheads: it marks the demo, whose only difference is a faster clock. Shown at 14 px in the pill row, where the line is 1.8 to keep its weight beside 14 px text.
+- Wallet apps (Phantom, Solflare) show their own official app marks from `src/brand/logos/`, never a drawn wallet.
+
 ## Neighbors
 
 Render a new icon beside `chart` and `yours` in `src/shell/NavIcon.tsx`.

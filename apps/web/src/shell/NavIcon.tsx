@@ -23,3 +23,30 @@ export function NavIcon({ name }: { name: Panel }) {
     </svg>
   );
 }
+
+/*
+  The fifth icon of the set, not a place: a letter, for logging in by email. Same canvas, line and
+  live area as the four above (ICONS.md): the envelope's body with its flap as one stroke.
+*/
+const MAIL = "M4.4 4h9.2a1.9 1.9 0 0 1 1.9 1.9v6.2a1.9 1.9 0 0 1-1.9 1.9H4.4a1.9 1.9 0 0 1-1.9-1.9V5.9A1.9 1.9 0 0 1 4.4 4ZM3 5.200l5.050 4.150a1.500 1.500 0 0 0 1.900 0L15 5.200";
+
+export function MailIcon() {
+  return (
+    <svg className="nav-ico" viewBox="0 0 18 18" aria-hidden="true">
+      <path d={MAIL} />
+    </svg>
+  );
+}
+
+/*
+  The sixth: fast forward, for the demo's fast clock. Two open arrowheads, same line and live area.
+*/
+const FAST = "M3.5 4.75 8.25 9 3.5 13.25M9.75 4.75 14.5 9l-4.75 4.25";
+
+export function FastIcon() {
+  return (
+    <svg className="nav-ico" viewBox="0 0 18 18" aria-hidden="true">
+      <path d={FAST} />
+    </svg>
+  );
+}

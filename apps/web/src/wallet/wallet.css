@@ -1,0 +1,311 @@
+/*
+  The connect sheet. Same grammar as the app's other sheets: a title, then a few large rows, one
+  dark button, and a quiet way out. Everything from tokens, so Light, Dark and Glass all hold.
+*/
+.wl {
+  display: grid;
+  gap: 0;
+  padding: 12px 8px 6px;
+}
+/* its lines arrive in reading order, just behind the sheet */
+.wl > * {
+  animation: hm-swap 380ms var(--ease-glide) backwards;
+  animation-delay: calc(70ms + var(--k, 0) * 34ms);
+}
+.wl > :nth-child(2) {
+  --k: 1;
+}
+.wl > :nth-child(3) {
+  --k: 2;
+}
+.wl > :nth-child(4) {
+  --k: 3;
+}
+.wl > :nth-child(n + 5) {
+  --k: 4;
+}
+
+/* ---- logged out: the ways in ---- */
+.wl-head h3 {
+  font-size: 27px;
+  line-height: 1.14;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+}
+.wl-head p {
+  margin-top: 8px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.wl-ways {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.wl-way {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 64px;
+  padding: 0 16px 0 12px;
+  border-radius: 22px;
+  background: var(--fill);
+  color: var(--ink);
+  text-align: left;
+  transition: background-color var(--dur-quick) ease-out, scale var(--dur-press) ease-out, opacity var(--dur-base) ease-out;
+}
+.wl-way:active {
+  scale: 0.98;
+}
+.wl-way b {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+.wl-way span {
+  font-size: 13.5px;
+  font-weight: 540;
+  color: var(--ink-3);
+}
+/* found in this browser: said with the one colour that means "live" here */
+.wl-way span[data-on] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+.wl-way span[data-on]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+}
+.wl-way:not([data-ready]) :is(b, .wl-disc) {
+  opacity: 0.5;
+}
+/* while one way is open, the others step back and its own row keeps its place */
+.wl-way[disabled] {
+  pointer-events: none;
+}
+.wl-way[disabled]:not([data-picked]) {
+  opacity: 0.4;
+}
+.wl-disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 7%, transparent);
+}
+:is(.wl-disc, .wl-chev) {
+  color: var(--ink);
+}
+/* the app's own icons, at the size and line they were drawn for (ICONS.md: 18 px, 1.6) */
+.wl-disc .nav-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a wallet app's own mark fills its tile, as it does on a phone's home screen */
+.wl-disc[data-mark] {
+  overflow: hidden;
+  background: none;
+  box-shadow: none;
+  font-size: 40px;
+}
+.wl-disc[data-mark] .coin {
+  width: 100%;
+  height: 100%;
+}
+.wl-disc[data-mark] .coin svg {
+  width: 100%;
+  height: 100%;
+}
+.wl-chev {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.4;
+  transition: translate var(--dur-base) var(--ease-glide), opacity var(--dur-quick) ease-out;
+}
+/* the wait: a small ring that turns, where the arrow was */
+.wl-spin {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in oklch, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  animation: wl-spin 700ms linear infinite;
+}
+@keyframes wl-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ---- logged in: who, how much, more, out ---- */
+.wl-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wl-who p {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.wl-who b {
+  font-size: 15.5px;
+  font-weight: 640;
+}
+.wl-who :is(a, span) {
+  font-size: 13.5px;
+  font-weight: 540;
+  color: var(--ink-3);
+  text-decoration: none;
+}
+.wl-copy {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 13.5px;
+  font-weight: 620;
+  color: var(--ink-2);
+  transition: background-color var(--dur-quick) ease-out, color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.wl-copy:active {
+  scale: 0.95;
+}
+.wl-copy[data-done] {
+  color: var(--ember);
+  animation: wl-pop 320ms var(--ease-pop);
+}
+@keyframes wl-pop {
+  40% {
+    scale: 1.08;
+  }
+}
+.wl-money {
+  margin-top: 26px;
+}
+.wl-label {
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--ink-3);
+}
+.wl-num {
+  margin-top: 4px;
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 640;
+  letter-spacing: -0.045em;
+}
+.wl-fees {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.wl-fees span {
+  font-weight: 620;
+  color: var(--ink-2);
+}
+.wl .pill {
+  width: 100%;
+  margin-top: 24px;
+}
+.wl .pill .wl-spin {
+  margin-right: 2px;
+}
+.wl-note {
+  margin: 12px 2px 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--ink-3);
+}
+.wl-note[data-tone="ok"] {
+  color: var(--ink-2);
+}
+/* something went wrong: said plainly, with one small shake so it is seen */
+.wl > .wl-note[data-tone="err"] {
+  color: var(--down);
+  animation: wl-shake 380ms var(--ease-glide);
+}
+@keyframes wl-shake {
+  20% {
+    translate: -5px 0;
+  }
+  45% {
+    translate: 4px 0;
+  }
+  70% {
+    translate: -2px 0;
+  }
+}
+.wl-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.wl-out {
+  justify-self: center;
+  height: 40px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  transition: color var(--dur-quick) ease-out, background-color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.wl-out:active {
+  scale: 0.96;
+}
+@media (hover: hover) and (not (pointer: coarse)) {
+  .wl-way:not([disabled]):hover {
+    background: color-mix(in oklch, var(--ink) 9%, transparent);
+  }
+  .wl-way:not([disabled]):hover .wl-chev {
+    translate: 3px 0;
+    opacity: 0.8;
+  }
+  .wl-copy:hover,
+  .wl-out:hover {
+    background: color-mix(in oklch, var(--ink) 7%, transparent);
+    color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl > *,
+  .wl-copy[data-done],
+  .wl > .wl-note[data-tone="err"] {
+    animation: none;
+  }
+}
+
+/* a company's own mark on the tile (Google, for the login that needs no wallet) */
+.wl-disc[data-brand] {
+  font-size: 24px;
+}
