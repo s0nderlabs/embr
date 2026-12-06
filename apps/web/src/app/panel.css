@@ -274,3 +274,65 @@
   }
   
 }
+
+/* ---- "Pay at most": the price ceiling. Same shape as the hours field, with a dollar sign in front. ---- */
+.pro-cap span {
+  display: grid;
+  gap: 1px;
+}
+.pro-cap small {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  transition: color var(--dur-quick) ease-out;
+}
+.pro-cap[data-blocks] small {
+  color: var(--down);
+}
+.pro-price label {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  width: 78px;
+  cursor: text;
+}
+.pro-price label i {
+  font-style: normal;
+  font-weight: 640;
+  color: var(--ink-3);
+  transition: color var(--dur-quick) ease-out;
+}
+.pro-cap[data-on] .pro-price label i {
+  color: var(--ink);
+}
+.pro-price input {
+  width: 52px;
+  text-align: left;
+  padding-left: 1px;
+}
+.pro-price input::placeholder {
+  font-weight: 560;
+  color: var(--ink-3);
+  opacity: 1;
+}
+/* nothing set: the dollar sign steps back so the field reads "Any" */
+.pro-cap:not([data-on]) .pro-price label i {
+  opacity: 0;
+  width: 0;
+}
+.pro-cap:not([data-on]) .pro-price input {
+  width: 62px;
+  text-align: center;
+}
+
+/* the ceiling is too low to fill now, and the market takes waiting orders: the field reads as a limit price */
+.pro-cap[data-rests] small {
+  color: var(--ember);
+}
+/* a waiting order is information, not a warning */
+.pro-note[data-calm] {
+  color: var(--ink-2);
+}
+.pro-daily input:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

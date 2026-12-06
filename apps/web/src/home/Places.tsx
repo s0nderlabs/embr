@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { type CSSProperties, useState, useEffect, useRef } from "react";
 import { type GpuId, type HistoryPoint, type IndexHistory, type IndexToday, type LearnLab, type NewsItem, type RealGpuId, gpuLabel, realGpuOf, usd } from "@embr/client";
 import { Coin, type LogoName, labLogo, makerLogo, namedLogo } from "../brand/Coin";
 import { Picker } from "../chip/Picker";
 import { api, useQuery } from "../lib/data";
+import { useThumb } from "../lib/thumb";
 import { elsewhere, tradable, useLabFacts, useLabs, useNews, useUpdated } from "../lib/learn";
 
 /*
@@ -90,16 +91,20 @@ function cloudMark(raw: string): Named {
       ? "google"
       : /azure|microsoft/i.test(raw)
         ? "microsoft"
-        : /spacex/i.test(raw)
+        : /alibaba/i.test(raw)
+          ? "alibabacloud"
+          : /spacex/i.test(raw)
           ? "spacex"
           : /nvidia/i.test(raw)
             ? "nvidia"
             : null;
   return { name, logo, own };
 }
+/** Where a chip runs, as places that can be named: a source that does not say ("Not published") is not a place. */
+const placesOf = (c: { clouds: string[] }) => c.clouds.filter((x) => !/^not published$/i.test(x.trim()));
 function chipMaker(chip: string): Named {
   const logo = makerLogo(chip) ?? (/tpu/i.test(chip) ? "google" : /trainium/i.test(chip) ? "aws" : null);
-  return { name: logo === "nvidia" ? "Nvidia" : logo === "google" ? "Google" : logo === "aws" ? "AWS" : chip.split(" ")[0]!, logo, own: false };
+  return { name: logo === "nvidia" ? "Nvidia" : logo === "google" ? "Google" : logo === "aws" ? "AWS" : logo === "huawei" ? "Huawei" : logo === "alibaba" ? "Alibaba" : chip.split(" ")[0]!, logo, own: false };
 }
 const once = (xs: Named[]) => xs.filter((x, i) => xs.findIndex((y) => y.name === x.name) === i);
 /** For one short row that mixes makers and places: a mark is shown once, whoever it stands for twice. */
@@ -147,7 +152,7 @@ function LabSheet({ lab, gpus }: { lab: LearnLab; gpus: GpuId[] }) {
   const facts = useLabFacts();
   const me = facts?.of(lab.lab);
   const makers = once(lab.chips.map((c) => chipMaker(c.chip)));
-  const where = once(lab.chips.flatMap((c) => c.clouds.map(cloudMark)));
+  const where = once(lab.chips.flatMap((c) => placesOf(c).map(cloudMark)));
   // the chips you can lock here first, then the rest, each newest first
   const rows = [...lab.chips].sort((a, b) => Number(b.gpuId !== null) - Number(a.gpuId !== null) || b.asOf.localeCompare(a.asOf));
   return (
@@ -212,7 +217,8 @@ function LabSheet({ lab, gpus }: { lab: LearnLab; gpus: GpuId[] }) {
       <div className="labx-runs">
         <p className="labx-label">What it runs on</p>
         <p className="labx-sum">
-          Chips from {list(makers.map((m) => m.name))}, in {where.length} {where.length === 1 ? "place" : "places"}.
+          Chips from {list(makers.map((m) => m.name))}
+          {where.length ? `, in ${where.length} ${where.length === 1 ? "place" : "places"}.` : ". Where they run is not published."}
         </p>
         <ul>
           {rows.map((c, i) => {
@@ -229,7 +235,9 @@ function LabSheet({ lab, gpus }: { lab: LearnLab; gpus: GpuId[] }) {
                           <PriceToday gpu={c.gpuId!} /> ·{" "}
                         </>
                       ) : null}
-                      in {list(c.clouds.map((x) => x.replace(/\s*\(.*\)$/, "").replace(/^Own\b/, "its own")))}
+                      {placesOf(c).length
+                        ? `in ${list(placesOf(c).map((x) => x.replace(/\s*\(.*\)$/, "").replace(/^Own\b/, "its own")))}`
+                        : "where it runs is not published"}
                     </small>
                   </span>
                   <span className="labx-known" data-some={c.confidence === "confirmed" ? undefined : ""}>
@@ -256,7 +264,7 @@ function LabSheet({ lab, gpus }: { lab: LearnLab; gpus: GpuId[] }) {
 /** What is known about one lab, beyond the chips you can lock: who makes its chips, where they run, how it is known. */
 function LabFacts({ lab }: { lab: LearnLab }) {
   const makers = once(lab.chips.map((c) => chipMaker(c.chip)));
-  const where = once(lab.chips.flatMap((c) => c.clouds.map(cloudMark)));
+  const where = once(lab.chips.flatMap((c) => placesOf(c).map(cloudMark)));
   const reported = lab.chips.filter((c) => c.confidence !== "confirmed").length;
   const newest = lab.chips.map((c) => c.asOf).sort().at(-1);
   return (
@@ -270,9 +278,7 @@ function LabFacts({ lab }: { lab: LearnLab }) {
         </div>
         <div>
           <dt>Runs in</dt>
-          <dd>
-            <Marks of={where} />
-          </dd>
+          <dd>{where.length ? <Marks of={where} /> : <span className="hm-nomark">Not published</span>}</dd>
         </div>
       </dl>
       <p className="hm-labknown" data-some={reported ? "" : undefined}>
@@ -331,7 +337,7 @@ export function LabsPage({ gpu, gpus, onGpu }: PlaceProps) {
                 {logo ? <Coin name={logo} /> : null}
               </header>
               <h2>
-                <button type="button" className="hm-labopen" aria-label={`${l.displayName}: who it is and what it runs on`} onClick={() => show(l)}>
+                <button type="button" className="hm-labopen" data-cur="Open" aria-label={`${l.displayName}: who it is and what it runs on`} onClick={() => show(l)}>
                   {l.displayName}
                 </button>
               </h2>
@@ -357,13 +363,13 @@ export function LabsPage({ gpu, gpus, onGpu }: PlaceProps) {
                   {logo ? <Coin name={logo} /> : null}
                   <div>
                     <h2>
-                      <button type="button" className="hm-labopen" aria-label={`${l.displayName}: who it is and what it runs on`} onClick={() => show(l)}>
+                      <button type="button" className="hm-labopen" data-cur="Open" aria-label={`${l.displayName}: who it is and what it runs on`} onClick={() => show(l)}>
                         {l.displayName}
                       </button>
                     </h2>
                     <p>{otherChips(l)}</p>
                   </div>
-                  <Marks of={onceByMark([...l.chips.map((c) => chipMaker(c.chip)), ...l.chips.flatMap((c) => c.clouds.map(cloudMark))])} />
+                  <Marks of={onceByMark([...l.chips.map((c) => chipMaker(c.chip)), ...l.chips.flatMap((c) => placesOf(c).map(cloudMark))])} />
                 </li>
               );
             })}
@@ -378,6 +384,21 @@ export function LabsPage({ gpu, gpus, onGpu }: PlaceProps) {
 }
 
 /* ---- the news --------------------------------------------------------------- */
+
+/**
+ * A story's own picture (his yes, Dec 7): the publisher's, linked from their site, never copied.
+ * It sits small beside the summary, so a story without one (or one that fails to load) is simply
+ * a tile without a picture: three of today's stories in a row do not all have one.
+ */
+function StoryPic({ story }: { story: NewsItem }) {
+  const [gone, setGone] = useState(false);
+  if (!story.image || gone) return null;
+  return (
+    <span className="hm-story-pic" aria-hidden="true">
+      <img src={story.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={(e) => e.currentTarget.setAttribute("data-in", "")} onError={() => setGone(true)} />
+    </span>
+  );
+}
 
 /**
  * The picture a story gets: the mark of the company its headline names first. Where no mark is on
@@ -451,10 +472,11 @@ function NewsLine({
   const lit = pins.find((p) => p.date === hot);
   const pct = (v: number) => `${v >= 0 ? "+" : "\u2212"}${Math.abs(v * 100).toFixed(1)}%`;
   const first = new Date(from).toISOString().slice(0, 10);
+  const chipsRef = useThumb<HTMLDivElement>(view);
   return (
     <section className="hm-tile hm-newsline" data-all={all || undefined} aria-label="The price over the past month, and the days a story ran">
       <header>
-        <div className="hm-nl-chips" role="group" aria-label="Chip">
+        <div ref={chipsRef} className="hm-nl-chips" role="group" aria-label="Chip">
           <button type="button" aria-pressed={all} onClick={() => onView("all")}>
             All
           </button>
@@ -519,7 +541,7 @@ function NewsLine({
                 data-mine={p.mine || undefined}
                 data-hot={p.date === hot || undefined}
                 data-many={p.n > 1 || undefined}
-                style={{ left: `${p.left}%` }}
+                style={{ left: `${p.left}%`, "--at": p.left } as CSSProperties}
                 aria-label={`${shortDate(p.date)}: ${p.n} ${p.n === 1 ? "story" : "stories"}`}
                 onMouseEnter={() => onHot(p.date)}
                 onMouseLeave={() => onHot(null)}
@@ -547,6 +569,57 @@ function NewsLine({
   );
 }
 
+/** A source's name without the bracketed note some carry ("Benzinga (citing The Information)"). */
+const shortSource = (source: string) => source.replace(/\s*\(.*\)$/, "");
+
+/**
+ * A story opened inside the app (his ask, Dec 7: "do that small story sheet"). It never holds the
+ * article: the page shows our one line, the publisher's own picture, the chips the story is about
+ * with today's price, and one button that goes to the publisher. Reading happens there.
+ */
+function StorySheet({ story, about, onGpu }: { story: NewsItem; about: RealGpuId[]; onGpu: (g: GpuId) => void }) {
+  const [gone, setGone] = useState(false);
+  const from = shortSource(story.source);
+  return (
+    <article className="stx">
+      {story.image && !gone ? (
+        <div className="stx-pic" aria-hidden="true">
+          <img src={story.image} alt="" decoding="async" referrerPolicy="no-referrer" onLoad={(e) => e.currentTarget.setAttribute("data-in", "")} onError={() => setGone(true)} />
+        </div>
+      ) : null}
+      <p className="stx-meta">
+        <Mark title={story.title} source={story.source} />
+        <span>{story.source}</span>
+        <time dateTime={story.date}>{longDate(story.date)}</time>
+      </p>
+      <h3>{story.title}</h3>
+      <p className="stx-sum">{story.summary}</p>
+      {about.length ? (
+        <div className="stx-about">
+          <p className="labx-label">This story is about</p>
+          <ul>
+            {about.map((g) => (
+              <li key={g}>
+                <button type="button" onClick={() => onGpu(g)}>
+                  <b>{gpuLabel(g)}</b>
+                  <span className="tnum">
+                    <PriceToday gpu={g} />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <a className="pill stx-go" data-kind="prime" data-cur="Read" href={story.url} target="_blank" rel="noreferrer">
+        Read at {from}
+        <Out />
+      </a>
+      <p className="stx-foot">The line above is ours. The story and its picture are {from}'s.</p>
+    </article>
+  );
+}
+
 export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: HistoryPoint[] }) {
   const all = useNews();
   // the page opens on every chip; naming one (in the switch, or on a story) shows that one, here
@@ -562,6 +635,20 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
   const h2 = useQuery<IndexHistory>(gpus[2] ? `index:history:${gpus[2]}` : null, () => api.indexHistory(gpus[2]!));
   const lines = gpus.slice(0, 3).map((g, i) => ({ gpu: g, points: (g === gpu ? points : ([h0, h1, h2][i]?.data?.points ?? [])).slice(-31) }));
   const [more, setMore] = useState(false);
+  // the rest of the stories open below the fold: bring their first day up into view, gently, once
+  const daysRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!more) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    daysRef.current?.querySelector(".hm-day")?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+  }, [more]);
+  // a story opened: our one line, its picture, the chips it is about, and the way to the publisher
+  const [story, setStory] = useState<NewsItem | null>(null);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const show = (n: NewsItem) => {
+    setStory(n);
+    setStoryOpen(true);
+  };
   // the day under the pointer, lit on the price line and in the lists at once
   const [hot, setHot] = useState<string | null>(null);
   const updated = useUpdated();
@@ -583,7 +670,7 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
           <h1>In the news</h1>
         </div>
         {rest.length ? (
-          <button type="button" className="hm-src" aria-expanded={more} onClick={() => setMore(!more)}>
+          <button type="button" className="hm-src" aria-expanded={more} onClick={() => setMore(!more)} data-cur={more ? undefined : "Open"}>
             {more ? "Show fewer" : `Show all ${sorted.length}`}
           </button>
         ) : null}
@@ -598,26 +685,29 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
               <time dateTime={n.date}>{shortDate(n.date)}</time>
             </p>
             <h2>
-              <a href={n.url} target="_blank" rel="noreferrer">
+              <button type="button" className="hm-storyopen" data-cur="Open" aria-haspopup="dialog" onClick={() => show(n)}>
                 {n.title}
-              </a>
+              </button>
             </h2>
-            <p className="hm-story-sum">{n.summary}</p>
+            <p className="hm-story-sum">
+              <StoryPic story={n} />
+              {n.summary}
+            </p>
             <footer>
               <span className="hm-chipgos">
                 {listed(n).map((g) => (
                   <ChipGo key={g} gpu={g} onGpu={pick} on={g === now} />
                 ))}
               </span>
-              <i className="hm-out">
+              <a className="hm-out" data-cur="Read" href={n.url} target="_blank" rel="noreferrer" aria-label={`Read at ${shortSource(n.source)}`} title={`Read at ${shortSource(n.source)}`}>
                 <Out />
-              </i>
+              </a>
             </footer>
           </li>
         ))}
       </ul>
       {more ? (
-        <div className="hm-days">
+        <div className="hm-days" ref={daysRef}>
           {[...byDay].map(([date, items]) => (
             <section key={date} className="hm-day" data-hot={date === hot || undefined} onMouseEnter={() => setHot(date)} onMouseLeave={() => setHot(null)}>
               <p className="hm-day-date">
@@ -627,20 +717,20 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
               <ul className="hm-tile hm-daylist">
                 {items.map((n) => (
                   <li key={n.id}>
-                    <a href={n.url} target="_blank" rel="noreferrer">
+                    <button type="button" data-cur="Open" aria-haspopup="dialog" onClick={() => show(n)}>
                       <Mark title={n.title} source={n.source} />
                       <span className="hm-dl-main">
                         <b>{n.title}</b>
                         <small>{n.summary}</small>
                       </span>
                       <span className="hm-dl-src">
-                        {n.source.replace(/\s*\(.*\)$/, "")}
+                        {shortSource(n.source)}
                         {listed(n).length ? <em>{listed(n).map((g) => gpuLabel(g)).join(" · ")}</em> : null}
                       </span>
                       <i className="hm-out">
                         <Out />
                       </i>
-                    </a>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -648,6 +738,18 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
           ))}
         </div>
       ) : null}
+      <Picker open={storyOpen} onClose={() => setStoryOpen(false)} mode="sheet" label={story ? story.title : "Story"} width={520}>
+        {story ? (
+          <StorySheet
+            story={story}
+            about={listed(story)}
+            onGpu={(g) => {
+              pick(g);
+              setStoryOpen(false);
+            }}
+          />
+        ) : null}
+      </Picker>
     </div>
   );
 }

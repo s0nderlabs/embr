@@ -2,7 +2,7 @@ import { type PointerEvent as RPointerEvent, type ReactNode, useEffect, useLayou
 import { flushSync } from "react-dom";
 import { type GpuId, type IndexToday, gpuLabel, usd } from "@embr/client";
 import { api, useQuery } from "../lib/data";
-import { HOUR_STEPS, HOURS_MAX, HOURS_MIN, type Lock, monthWord, toNum } from "./model";
+import { HOUR_STEPS, HOURS_MAX, HOURS_MIN, type Lock, monthWord, toNum, rateOf } from "./model";
 import { Coin, labLogo } from "../brand/Coin";
 import { labsOn, useLabs } from "../lib/learn";
 import { Outcome } from "./parts";
@@ -95,6 +95,7 @@ export function Sentence({ lock, gpu, gpus, onGpu, inplace = false }: Props) {
       }}
       type="button"
       className="say-chip"
+      data-cur="Change"
       data-kind={kind}
       data-open={open === slot || undefined}
       aria-haspopup="dialog"
@@ -185,7 +186,7 @@ export function Sentence({ lock, gpu, gpus, onGpu, inplace = false }: Props) {
                     {s.n} days{s.status === "upcoming" ? ", not started yet" : s.status === "active" ? `, day ${s.k} of ${s.n}` : ""}
                   </small>
                 </span>
-                <span className="pick-tag tnum">{usd(lock.side === "long" ? s.quote.longPrice : s.quote.shortPrice)}</span>
+                <span className="pick-tag tnum">{usd(rateOf(lock.side, lock.side === "long" ? s.quote.longPrice : s.quote.shortPrice, s) ?? "0")}</span>
               </button>
             </li>
           ))}
@@ -248,15 +249,19 @@ export function Sentence({ lock, gpu, gpus, onGpu, inplace = false }: Props) {
           ) : slot === "price" ? (
             <>
         <PickHead
-          title="The best price on offer"
-          note="What sellers ask right now, and how your hours fill. You see the final price before you sign."
+          title={lock.side === "long" ? "The best price on offer" : "The best rate on offer"}
+          note={
+            lock.side === "long"
+              ? "What sellers ask right now, and how your hours fill. You see the final price before you sign."
+              : "What is on offer right now, best first, and how your hours fill. You see the final rate before you sign."
+          }
         />
         <ul className="pick-ladder">
           {(lock.book?.asks ?? []).slice(0, 5).map((a, i) => {
             const filled = fillShare(lock, i);
             return (
               <li key={a.price} data-used={filled > 0 || undefined}>
-                <span className="tnum">{usd(a.price)}</span>
+                <span className="tnum">{usd(rateOf(lock.side, a.price, lock.series) ?? "0")}</span>
                 <span className="pick-bar">
                   <i style={{ scale: `${filled} 1` }} />
                 </span>

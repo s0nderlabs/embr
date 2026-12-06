@@ -1,5 +1,6 @@
-import { type BookLevel, gpuHours, usd } from "@embr/client";
-import { HOURS_MAX, HOURS_MIN, type Lock, monthWord, toNum } from "../chip/model";
+import { useEffect, useState } from "react";
+import { type BookLevel, floorTo, gpuHours, parseUsd, TICK, usd } from "@embr/client";
+import { HOURS_MAX, HOURS_MIN, type Lock, monthWord, rateOf, setAside, toNum } from "../chip/model";
 import { Roll } from "../chip/Roll";
 import "./panel.css";
 
@@ -59,37 +60,145 @@ export function Ticket({ lock, onReview }: { lock: Lock; onReview: () => void })
         </div>
       </div>
 
+      <CapField lock={lock} />
+
       <label className="pro-field pro-daily">
         <span>
           Pay out every day
-          <small>{lock.daily ? "A lock: it pays you back daily" : "Held until you sell it"}</small>
+          <small>{lock.rests ? "Not for an order that waits" : lock.daily ? "A lock: it pays you back daily" : "Held until you sell it"}</small>
         </span>
-        <input type="checkbox" role="switch" checked={lock.daily} onChange={(e) => setWay(up, e.target.checked)} />
+        <input type="checkbox" role="switch" checked={lock.daily && !lock.rests} disabled={lock.rests} onChange={(e) => setWay(up, e.target.checked)} />
       </label>
 
-      <dl className="pro-rows" data-busy={lock.settling || undefined}>
-        <div>
-          <dt>Price per hour</dt>
-          <dd className="tnum">{p?.ok ? <Roll text={usd(p.avgPrice)} /> : "…"}</dd>
-        </div>
-        <div>
-          <dt>You put in</dt>
-          <dd className="tnum">{p?.ok ? <Roll text={usd(p.cost)} /> : "…"}</dd>
-        </div>
-        <div>
-          <dt>Most you can lose</dt>
-          <dd className="tnum">{p?.ok ? usd(p.maxLoss) : "…"}</dd>
-        </div>
-        <div>
-          <dt>Best case</dt>
-          <dd className="tnum">{p?.ok ? `+${usd(p.bestCase)}` : "…"}</dd>
-        </div>
-      </dl>
-      {p && !p.ok ? <p className="pro-note">Only {Math.floor(toNum(p.maxFillable))} hours are on offer right now.</p> : null}
+      {lock.rests && lock.cap ? (
+        // too low to fill now, on a market that takes waiting orders: the ticket becomes a limit order
+        <>
+          <dl className="pro-rows">
+            <div>
+              <dt>Your price per hour</dt>
+              <dd className="tnum">
+                <Roll text={usd(lock.cap)} />
+              </dd>
+            </div>
+            <div>
+              <dt>Set aside, at most</dt>
+              <dd className="tnum">
+                <Roll text={usd(setAside(lock.cap, lock.q))} />
+              </dd>
+            </div>
+          </dl>
+          <p className="pro-note" data-calm="" role="status">
+            Nobody sells this low right now, so the order waits in the book. What fills lands in Yours as hours you can sell.
+          </p>
+        </>
+      ) : (
+        <>
+          <dl className="pro-rows" data-busy={lock.settling || undefined}>
+            <div>
+              <dt>{up ? "Price per hour" : "Down-side price per hour"}</dt>
+              <dd className="tnum">{p?.ok ? <Roll text={usd(p.avgPrice)} /> : "…"}</dd>
+            </div>
+            {up ? null : (
+              // the down side pays the cap minus the average: this is the level that matters on the chart
+              <div>
+                <dt>{lock.daily ? "Income rate you lock" : "You gain below"}</dt>
+                <dd className="tnum">{p?.ok ? <Roll text={usd(rateOf("short", p.avgPrice, lock.series) ?? "0")} /> : "…"}</dd>
+              </div>
+            )}
+            <div>
+              <dt>You put in</dt>
+              <dd className="tnum">{p?.ok ? <Roll text={usd(p.cost)} /> : "…"}</dd>
+            </div>
+            <div>
+              <dt>Most you can lose</dt>
+              <dd className="tnum">{p?.ok ? usd(p.maxLoss) : "…"}</dd>
+            </div>
+            <div>
+              <dt>Best case</dt>
+              <dd className="tnum">{p?.ok ? `+${usd(p.bestCase)}` : "…"}</dd>
+            </div>
+          </dl>
+          {p && !p.ok ? <p className="pro-note">Only {Math.floor(toNum(p.maxFillable))} hours are on offer right now.</p> : null}
+          {lock.capBlocks && p?.ok ? (
+            <p className="pro-note" role="status">
+              Would not fill now: {lock.hours} hours need up to {usd(p.worstPrice)}.
+            </p>
+          ) : null}
+        </>
+      )}
 
-      <button type="button" className="pill pro-go" data-kind="prime" disabled={!lock.ready} onClick={onReview}>
-        Review
+      <button type="button" className="pill pro-go" data-kind="prime" disabled={!lock.ready && !lock.rests} onClick={onReview}>
+        {lock.rests ? "Review order" : "Review"}
       </button>
+    </div>
+  );
+}
+
+/** Typed dollars to a price on the cent grid (the client's own exact parser, no floats), or null when it is not a price. */
+function micro(raw: string): string | null {
+  try {
+    const m = floorTo(parseUsd(raw), TICK);
+    return BigInt(m) >= TICK ? m : null;
+  } catch {
+    return null;
+  }
+}
+const dollars = (m: string) => (Number(BigInt(m) / TICK) / 100).toFixed(2);
+
+/**
+ * "Pay at most": a ceiling on the price per hour (his ask, Dec 7, after "is this unchoosable?").
+ * It is not an order that waits: the engine buys all the hours at or under the ceiling right now,
+ * or none of them. Empty means "what is on offer", which is what the sentence always does.
+ */
+function CapField({ lock }: { lock: Lock }) {
+  const p = lock.preview;
+  const [text, setText] = useState(lock.cap ? dollars(lock.cap) : "");
+  // the ceiling can be dropped from outside (another month, another chip): the field follows
+  // (a half-typed figure such as "0" also means "no ceiling yet": that text is the person's, leave it)
+  useEffect(() => {
+    if (lock.cap === null) setText((t) => (micro(t) === null ? t : ""));
+  }, [lock.cap]);
+  const set = (m: string | null) => {
+    lock.setCap(m);
+    setText(m ? dollars(m) : "");
+  };
+  // the arrows start from the dearest price these hours need today, a cent at a time
+  const from = lock.cap ?? (p?.ok ? p.worstPrice : null);
+  const step = (cents: bigint) => {
+    if (!from) return;
+    const next = BigInt(from) + cents * TICK;
+    if (next >= TICK) set(next.toString());
+  };
+  return (
+    <div className="pro-field pro-cap" data-on={lock.cap !== null || undefined} data-blocks={(lock.capBlocks && !lock.rests) || undefined} data-rests={lock.rests || undefined}>
+      <span>
+        Pay at most
+        <small>{lock.cap === null ? "Any price on offer" : lock.rests ? "Waits in the order book" : lock.capBlocks ? "Too low for these hours" : "All of it, or nothing"}</small>
+      </span>
+      <div className="pro-hours pro-price">
+        <button type="button" aria-label="A cent less" onClick={() => step(-1n)} disabled={!from}>
+          −
+        </button>
+        <label>
+          <i aria-hidden="true">$</i>
+          <input
+            className="tnum"
+            inputMode="decimal"
+            aria-label="Most you will pay per hour, in dollars"
+            placeholder="Any"
+            value={text}
+            onChange={(e) => {
+              const raw = e.target.value.replace(/[^0-9.]/g, "");
+              setText(raw);
+              lock.setCap(raw === "" ? null : micro(raw));
+            }}
+            onBlur={() => setText(lock.cap ? dollars(lock.cap) : "")}
+          />
+        </label>
+        <button type="button" aria-label="A cent more" onClick={() => step(1n)} disabled={!from}>
+          +
+        </button>
+      </div>
     </div>
   );
 }

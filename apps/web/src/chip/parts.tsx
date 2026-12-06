@@ -3,7 +3,7 @@ import { useState } from "react";
 import { type CloudRead, type ConfigResponse, type GpuId, type IndexToday, gpuLabel, usd } from "@embr/client";
 import { type Lock, RANGES, type RangeKey, toNum } from "./model";
 import { Roll } from "./Roll";
-import { type ThemeChoice, morph, useStage } from "../lib/stage";
+import { reveal, type ThemeChoice, useStage } from "../lib/stage";
 
 export function RangeTabs({ range, onRange }: { range: RangeKey; onRange: (r: RangeKey) => void }) {
   const i = RANGES.findIndex((r) => r.key === range);
@@ -29,7 +29,12 @@ const THEME_WORD: Record<ThemeChoice, string> = { system: "Follows your device",
 export function ThemeDisc() {
   const { theme } = useStage();
   return (
-    <button type="button" className="disc theme-disc" data-theme-choice={theme} aria-label={`Theme: ${THEME_WORD[theme]}. Tap to change.`} title={THEME_WORD[theme]} onClick={() => morph({ theme: NEXT[theme] })}>
+    <button type="button" className="disc theme-disc" data-theme-choice={theme} aria-label={`Theme: ${THEME_WORD[theme]}. Tap to change.`} title={THEME_WORD[theme]}
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        reveal({ theme: NEXT[theme] }, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      }}
+    >
       <svg className="td-sun" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="4.4" />
         <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.35 5.35l1.55 1.55M17.1 17.1l1.55 1.55M5.35 18.65 6.9 17.1M17.1 6.9l1.55-1.55" />

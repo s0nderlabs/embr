@@ -4,7 +4,7 @@ import { Coin, labLogo } from "../brand/Coin";
 import { TopMark } from "../brand/EmbrLogo";
 import { BookSides, Ticket } from "../app/Panel";
 import { KindIcon, KindMenu } from "../chip/KindMenu";
-import { KINDS, type ChipData, type Kind, type Lock, RANGES, type RangeKey, monthWord, moveOver, toNum } from "../chip/model";
+import { KINDS, type ChipData, type Kind, type Lock, RANGES, type RangeKey, monthWord, moveOver, toNum, rateOf } from "../chip/model";
 import { RangeTabs, ThemeDisc, WhyPrice } from "../chip/parts";
 import { Picker } from "../chip/Picker";
 import { PriceChart } from "../chip/PriceChart";
@@ -15,8 +15,11 @@ import { labsOn, useLabs } from "../lib/learn";
 import { type Panel, setStage, useStage } from "../lib/stage";
 import { YoursPage } from "./YoursPage";
 import { Balance } from "../shell/Shell";
-import { NavIcon } from "../shell/NavIcon";
+import { FastIcon, NavIcon } from "../shell/NavIcon";
 import { LabsPage, NewsPage } from "./Places";
+import { pixelReveal } from "../fx/pixel-reveal";
+import { openGuide } from "../guide/Guide";
+import { cue } from "../fx/sound";
 import "./home.css";
 
 /*
@@ -64,9 +67,15 @@ const Caret = () => (
 /** The mark, alone in the top corner. */
 function Brand() {
   return (
-    <button type="button" className="hm-brand" aria-label="embr, the price" onClick={() => setStage({ panel: "chart" })}>
-      <TopMark />
-    </button>
+    <div className="hm-brand">
+      <button type="button" className="hm-brand-home" aria-label="embr. The price" onClick={() => setStage({ panel: "chart" })}>
+        <TopMark />
+      </button>
+      {/* devnet and test dollars: said once, beside the name; it opens the guide, which says the rest */}
+      <button type="button" className="hm-beta" aria-label="Beta. What is embr, and a tour" data-cur="About" onClick={openGuide}>
+        beta
+      </button>
+    </div>
   );
 }
 
@@ -99,6 +108,21 @@ function Dock({
   go?: { on: boolean; ready: boolean; onReview: () => void };
 }) {
   const i = Math.max(0, places.indexOf(page));
+  // something was just locked: the way to Yours answers once, so you know where it went
+  const [landed, setLanded] = useState(false);
+  useEffect(() => {
+    let timer = 0;
+    const on = () => {
+      setLanded(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setLanded(false), 1700);
+    };
+    window.addEventListener("embr:landed", on);
+    return () => {
+      window.removeEventListener("embr:landed", on);
+      window.clearTimeout(timer);
+    };
+  }, []);
   // the first place is 66 wide, the rest 52, 6 apart
   const at = { "--x": `${i === 0 ? 0 : 72 + (i - 1) * 58}px`, "--w": i === 0 ? "66px" : "52px" } as React.CSSProperties;
   return (
@@ -119,7 +143,7 @@ function Dock({
       {places.slice(1).map((pl) => {
         const name = pl as Exclude<Place, "price">;
         return (
-          <button key={pl} type="button" className="hm-dock-item" data-tip={PLACE_TIP[name]} aria-label={PLACE_TIP[name]} aria-current={page === pl ? "page" : undefined} onClick={() => setStage({ panel: name as Panel })}>
+          <button key={pl} type="button" className="hm-dock-item" data-tip={PLACE_TIP[name]} aria-label={PLACE_TIP[name]} aria-current={page === pl ? "page" : undefined} data-landed={(pl === "yours" && landed) || undefined} onClick={() => setStage({ panel: name as Panel })}>
             <NavIcon name={name} />
             {pl === "yours" && ready ? <i className="hm-nav-dot" aria-label={`${ready} to collect`} /> : null}
           </button>
@@ -161,7 +185,7 @@ function RunsPill({ gpu }: { gpu: GpuId }) {
 }
 
 /** What the sentence costs, as two small facts (the words are the outcome line's own). */
-function Facts({ lock }: { lock: Lock }) {
+function Facts({ lock, demo }: { lock: Lock; demo?: { on: boolean; mins: number; toggle: () => void } }) {
   // "paid out", not "paid back" (see Outcome); a waiting rule says when its money comes home
   let facts: [string, string, boolean][] = [];
   if (lock.kind === "if") {
@@ -181,9 +205,29 @@ function Facts({ lock }: { lock: Lock }) {
     <div className="hm-facts" aria-busy={facts.length ? undefined : true}>
       {facts.map(([label, value, rolls]) => (
         <p key={label} className="hm-fact-pill">
-          {label} <b className="tnum">{rolls ? <Roll text={value} /> : value}</b>
+          {label} <b className="tnum">{rolls ? <Roll text={value} /> : demo?.on && value === "daily" ? `every ${demo.mins} minutes` : value}</b>
         </p>
       ))}
+      {/* the door to the fast demo hangs on the words it proves, "paid out daily" (his yes, Dec 7) */}
+      {/* shown even before the real chip has a price: the demo already trades then */}
+      {demo ? (
+        <button
+          type="button"
+          className="hm-demo"
+          aria-pressed={demo.on}
+          data-cur={demo.on ? "Leave" : "Try"}
+          data-own-sound=""
+          onClick={(e) => {
+            cue(demo.on ? "slow" : "boost");
+            // the change opens from the pill (on) or closes back into it (off), its edge made of pixels
+            const r = e.currentTarget.getBoundingClientRect();
+            pixelReveal(demo.toggle, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, demo.on ? "in" : "out");
+          }}
+        >
+          <FastIcon />
+          Fast demo
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -239,6 +283,13 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
   const page: Place = stage.panel === "chart" || !PLACES.includes(stage.panel as Place) ? "price" : (stage.panel as Place);
   // Pro: the same order as a ticket beside the chart and the order book, for people who trade
   const pro = stage.mode === "pro";
+  // the demo chip: the same market on a fast clock (the API says which chip it is and how long its day is)
+  const demo = data.config?.gpus.find((g) => g.demo);
+  const onDemo = Boolean(demo && gpu === demo.id);
+  // the price ceiling belongs to Pro's ticket: it never follows you back to the sentence unseen
+  useEffect(() => {
+    if (!pro && lock.cap !== null) lock.setCap(null);
+  }, [pro, lock.cap, lock.setCap]);
   const [range, setRange] = useState<RangeKey>("1M");
   const [scrub, setScrub] = useState<number | null>(null);
   const [menu, setMenu] = useState<"kind" | "why" | null>(null);
@@ -271,7 +322,8 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
 
   // this layout has the sentence only (the trading panel has not been moved over yet)
   const p = lock.preview;
-  const at = lock.kind === "if" ? lock.trigger : p?.ok ? p.avgPrice : undefined;
+  // drawn on the price chart, so it must be a price level: the rate, never the down-side token's own price
+  const at = lock.kind === "if" ? lock.trigger : p?.ok ? rateOf(lock.side, p.avgPrice, lock.series) : undefined;
   const word = lock.kind === "if" ? "If above" : !pro && lock.kind === "view" ? "Your price" : "Lock";
   const level = useMemo(() => (at ? { value: toNum(at), label: `${word} ${usd(at)}` } : null), [at, word]);
   const end = monthWord(lock.series);
@@ -337,8 +389,10 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
     </Plot>
   );
   return (
-    <div className="hm" data-look="words" data-mono="true" data-page={page} data-gpu={real(gpu)}>
+    <div className="hm" data-look="words" data-mono="true" data-page={page} data-gpu={real(gpu)} data-demo={onDemo || undefined}>
       <Dock page={page} places={PLACES} ready={ready} kind={lock.kind} tip={kind.tab} open={menu === "kind"} onKind={openKind} go={{ on: !pro, ready: lock.ready, onReview }} />
+      {/* what scrolls under the dock dissolves before it gets there */}
+      <i className="hm-dockfade" aria-hidden="true" />
       <main className="hm-main" ref={mainRef}>
         {/* the flame and word leave with the page when it scrolls, like the rest of the top */}
         <Brand />
@@ -370,9 +424,9 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
                   {seg}
                   <p className="hm-pro-price tnum">
                     <b>
-                      <Roll text={usd(price ?? "0")} />
+                      {price ? <Roll text={usd(price)} /> : <span className="hm-noprice">…</span>}
                     </b>
-                    <span>{read ? dayLabel(read.day, false) : "an hour today"}</span>
+                    <span>{read ? dayLabel(read.day, false) : onDemo ? "replayed price" : "an hour today"}</span>
                   </p>
                   {moved}
                 </div>
@@ -397,14 +451,19 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
                 <p className="hm-pill hm-live tnum">
                   <i aria-hidden="true" />
                   <b>{gpuLabel(gpu)}</b>
-                  <Roll text={usd(price ?? "0")} />
-                  <span>{read ? dayLabel(read.day, false) : "an hour today"}</span>
+                  {price ? <Roll text={usd(price)} /> : <span className="hm-noprice">…</span>}
+                  <span>{read ? dayLabel(read.day, false) : onDemo ? "replayed price" : "an hour today"}</span>
                 </p>
                 <RunsPill gpu={gpu} />
               </div>
               <section className="hm-say" data-morph="" aria-label="Your sentence">
                 <Sentence lock={lock} gpu={gpu} gpus={gpus} onGpu={onGpu} />
-                <Facts lock={lock} />
+                <Facts lock={lock} demo={demo ? { on: onDemo, mins: Math.round(demo.daySecs / 60), toggle: () => onGpu(onDemo ? real(gpu) : demo.id) } : undefined} />
+                {onDemo && demo ? (
+                  <p className="hm-demo-note">
+                    A day passes every {Math.round(demo.daySecs / 60)} minutes here, so you can watch daily pay arrive. Prices replay real H100 history.
+                  </p>
+                ) : null}
                 {review}
               </section>
             </header>

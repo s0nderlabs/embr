@@ -81,7 +81,7 @@ the people who rent or own the chips: plain sentences, daily pay, no margin call
 | **Chainlink CRE** | The CRE workflow (`apps/cre/embr-fix`) fetches the day's evidence file, recomputes it with the method code, and writes `{gpu, day, values, held_mask, evidence_hash}` through Chainlink's forwarder into `embr::on_report`. On devnet it runs with the CRE CLI `simulate --broadcast` and Chainlink's mock forwarder (Deploy Access is not enabled for our org), not a live DON. A standby keeper can post the same fix if the CRE run is late. See [docs/CRE.md](docs/CRE.md) |
 | **Phoenix** | The order book. One Phoenix spot market per month per side (Long/tUSD, Short/tUSD); our keeper quotes both sides. User trades are a Phoenix Swap plus an embr instruction in one transaction; intents and agent trades are a Phoenix Swap made by the embr program from its Exec PDA. See [docs/PHOENIX.md](docs/PHOENIX.md) |
 | **Helius** | Devnet RPC for the keeper, reader, API server and agent server |
-| **Phantom, Solflare, Privy** | Logins: wallet-standard wallets and email (Privy Solana embedded wallets) |
+| **Phantom, Solflare, Privy** | Logins: wallet-standard wallets, and Google or email (Privy Solana embedded wallets) |
 | pm-AMM forecast questions | Live on devnet: `embr-resolve` settles pm-AMM bet vaults from embr's posted price; anyone presses resolve, nobody picks the winner ([docs/FORECAST.md](docs/FORECAST.md), demo run below it) |
 
 ## Why Solana
@@ -113,7 +113,7 @@ the people who rent or own the chips: plain sentences, daily pay, no margin call
 | `apps/api` | Live API + SSE relay + faucet (`api.embr.s0nderlabs.com`) |
 | `apps/agent` | MCP server for the AI agent pocket |
 | `apps/smoke` | The sign check page |
-| `apps/web` | The web app (Vite, React): a sentence you fill in to lock a price, with the price line under it, plus Labs, News, Yours and a Pro view. Three modes: light, dark, glass. `bun run dev` with the mock API (`apps/api`, `bun run dev:mock`) |
+| `apps/web` | The web app (Vite, React): a sentence you fill in to lock a price, with the price line under it, plus Labs, News, Yours and a Pro view. Three modes: light, dark, glass. It logs in with Phantom, Solflare, Google or email and signs real devnet transactions; Pro takes limit orders on open books; a first-visit guide explains embr and walks the page; a fast demo chip shows daily pay in minutes. `bun run dev` with the mock API (`apps/api`, `bun run dev:mock`) |
 | `ops/` | Devnet bootstrap, E2E run, deploy, alerts, standby, `tx-links.ts`, `overclaim-scan.ts` |
 | `docs/` | DESIGN, METHOD, CRE, PHOENIX, CONTRACT (API), ARCHITECTURE, JUDGES, TX-LINKS |
 

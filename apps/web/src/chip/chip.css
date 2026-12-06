@@ -17,6 +17,10 @@
 .roll-c.is-in {
   animation: roll-up var(--dur-number) var(--ease-swap) both;
 }
+/* a number that fell arrives from above, one that rose from below */
+.roll-c.is-in[data-dir="down"] {
+  animation-name: roll-down;
+}
 
 @keyframes roll-up {
   from {
@@ -224,7 +228,7 @@
 .say-chip[data-open] .say-caret {
   rotate: 180deg;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .say-chip:hover {
     scale: 1.02;
   }
@@ -412,7 +416,7 @@
 .pick-row[aria-pressed="true"] {
   background: var(--fill);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .pick-row:hover {
     background: var(--fill);
   }
@@ -801,6 +805,7 @@
   height: 62px;
 }
 .sign-check {
+  position: relative;
   display: grid;
   place-items: center;
   width: 84px;
@@ -1090,7 +1095,7 @@
     translate: 0 -3px;
   }
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .wp-name a:hover,
   .wp-by:hover,
   .wp-ev:hover {
@@ -1174,7 +1179,7 @@
   color: var(--on-ink);
   box-shadow: none;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .kinds button:not([aria-pressed="true"]):hover {
     color: var(--ink);
     background: var(--fill);
@@ -1500,7 +1505,7 @@
     box-shadow: none;
   }
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .km-row:not([aria-pressed="true"]):hover {
     background: color-mix(in oklch, var(--ink) 6%, transparent);
   }
@@ -1584,4 +1589,37 @@
 .say-edit-foot .out-line b {
   font-weight: 650;
   color: var(--ink);
+}
+
+/* under what you pay: the part of it the same transaction pays back at once */
+.sign-back {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.sign-back b {
+  font-weight: 640;
+  color: var(--ink);
+}
+/* the way to the transaction itself, after it went through: quiet, under the words */
+.seen {
+  justify-self: center;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklch, var(--ink) 28%, transparent);
+  transition: color var(--dur-quick) ease-out;
+}
+.hm-mine > .seen {
+  display: block;
+  margin-top: 12px;
+}
+@media (hover: hover) and (not (pointer: coarse)) {
+  .seen:hover {
+    color: var(--ink);
+  }
 }

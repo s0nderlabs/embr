@@ -115,7 +115,14 @@
   --u: 30px;
   translate: 0 -1.6px;
 }
-.hm-brand:active {
+.hm-brand-home {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 14px;
+  transition: scale var(--dur-press) ease-out;
+}
+.hm-brand-home:active {
   scale: 0.96;
 }
 
@@ -226,7 +233,7 @@
   pointer-events: none;
   transition: opacity 200ms ease, translate 350ms cubic-bezier(0.3, 1.35, 0.5, 1);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .hm-dock-item:hover {
     color: var(--ink);
   }
@@ -640,7 +647,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
 /* ---- the three tiles under it -------------------------------------------- */
 /* ---- Yours, as a page ----------------------------------------------------- */
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .hm-seg button:not([aria-selected="true"]):hover {
     color: var(--ink);
   }
@@ -1436,7 +1443,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     font-size: 28px;
   }
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   /* the whole tile opens the lab (the "About" word in its corner is gone, his ask Dec 7): it answers the pointer instead */
   :is(.hm-labtile, .hm-labrow) {
     transition: background-color var(--dur-quick) ease-out, translate var(--dur-base) var(--ease-glide), opacity var(--dur-quick) ease-out;
@@ -1585,6 +1592,26 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   padding: 22px 24px 20px;
   transition: translate var(--dur-base) var(--ease-glide);
 }
+/* the story's own picture, small, with the summary running beside and then under it */
+.hm-story-sum {
+  display: flow-root;
+}
+.hm-story-pic {
+  float: right;
+  width: 96px;
+  height: 64px;
+  margin: 3px 0 0 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--fill);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 8%, transparent);
+}
+.hm-story-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .hm-story-meta {
   display: flex;
   align-items: center;
@@ -1647,7 +1674,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   text-wrap: balance;
 }
 /* the whole tile is the link; the chips on it stay their own buttons */
-.hm-story h2 a::after {
+.hm-story h2 :is(a, button)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -2201,7 +2228,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
 .hm-daylist li + li {
   box-shadow: 0 -1px 0 color-mix(in oklch, var(--ink) 7%, transparent);
 }
-.hm-daylist a {
+.hm-daylist :is(a, button) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) 190px auto;
   align-items: center;
@@ -2302,7 +2329,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   .hm-daylist {
     padding: 4px 16px;
   }
-  .hm-daylist a {
+  .hm-daylist :is(a, button) {
     grid-template-columns: auto minmax(0, 1fr);
   }
   .hm-daylist :is(.hm-dl-src, .hm-out) {
@@ -2312,7 +2339,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     white-space: normal;
   }
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .hm-nl-chips button:hover,
   .hm-mine-tabs button:hover {
     color: var(--ink);
@@ -2323,7 +2350,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   .hm-held-main:is(button):hover .hm-held-what b {
     color: var(--ember);
   }
-  .hm-daylist a:hover .hm-out {
+  .hm-daylist :is(a, button):hover .hm-out {
     background: var(--ink);
     color: var(--on-ink);
   }
@@ -2949,4 +2976,649 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
 :root[data-dir="mono"][data-lit][data-theme="dark"][data-pane="bridge"] .say-chip[data-open],
 :root[data-dir="mono"][data-lit][data-theme="dark"][data-pane="bridge"] .hm-today-chips .hm-chipgo[data-on] {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.13));
+}
+
+/*
+  ---- a story, opened (his ask, Dec 7) ----
+  The tile and the list row open a small sheet instead of leaving the app at once. The sheet holds
+  only what is ours to show: our one line, the publisher's own picture, the chips the story is
+  about, and the way to the publisher.
+*/
+.hm-storyopen {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  text-wrap: inherit;
+  cursor: pointer;
+}
+/* the corner arrow is its own way out, straight to the publisher, over the tile's own tap */
+.hm-story footer a.hm-out {
+  position: relative;
+  z-index: 1;
+}
+.hm-daylist button {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.stx {
+  display: grid;
+  gap: 0;
+  padding: 10px 10px 8px;
+}
+.stx-pic {
+  height: 232px;
+  margin: -2px -2px 20px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--fill);
+}
+.stx-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stx-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--ink-2);
+}
+.stx-meta .hm-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 640;
+}
+.stx-meta span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stx-meta time {
+  flex: none;
+  margin-left: auto;
+  font-weight: 540;
+  color: var(--ink-3);
+}
+.stx h3 {
+  margin-top: 16px;
+  font-size: 27px;
+  line-height: 1.14;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.stx-sum {
+  margin-top: 12px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.stx-about {
+  margin-top: 20px;
+  padding-top: 2px;
+  box-shadow: inset 0 1px 0 var(--hair);
+}
+.stx-about ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.stx-about button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 15px;
+  line-height: 40px;
+  cursor: pointer;
+  transition: background-color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.stx-about button:active {
+  scale: 0.96;
+}
+.stx-about button b {
+  font-weight: 640;
+}
+.stx-about button span {
+  font-weight: 540;
+  color: var(--ember);
+}
+.stx .stx-go {
+  width: 100%;
+  margin-top: 22px;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.stx-go svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stx-foot {
+  margin: 12px 2px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--ink-3);
+}
+@media (hover: hover) and (not (pointer: coarse)) {
+  .stx-about button:hover {
+    background: color-mix(in oklch, var(--ink) 10%, transparent);
+  }
+}
+@media (max-width: 899.98px) {
+  .stx-pic {
+    height: 190px;
+  }
+  .stx h3 {
+    font-size: 24px;
+  }
+}
+
+/*
+  ---- one pill slides between tabs (Yours, and the chips above the news line) ----
+  The chosen tab used to light up where it stood while the old one went dark: two things blinking.
+  Now it is one object that moves, like the Simple / Pro switch. `--tx` and `--tw` come from
+  lib/thumb.ts; before it has measured, the plain look above still marks the chosen tab.
+*/
+:is(.hm-mine-tabs, .hm-nl-chips) {
+  position: relative;
+}
+:is(.hm-mine-tabs, .hm-nl-chips)[data-thumb]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--tw);
+  border-radius: 999px;
+  background: var(--float);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  translate: var(--tx) 0;
+  pointer-events: none;
+}
+:is(.hm-mine-tabs, .hm-nl-chips)[data-thumb="on"]::before {
+  transition: translate 380ms var(--ease-chip), width 380ms var(--ease-chip);
+}
+:is(.hm-mine-tabs, .hm-nl-chips)[data-thumb] button {
+  position: relative;
+  background: none;
+  box-shadow: none;
+  transition: color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+:is(.hm-mine-tabs, .hm-nl-chips) button:active {
+  scale: 0.96;
+}
+/* a tab's own list arrives quicker and smaller than the page did: 8 px, a quarter of a second */
+.hm-mine-panel[data-swap] {
+  animation: hm-swap 260ms var(--ease-glide) backwards;
+}
+.hm-mine-panel[data-swap] > * {
+  animation: none;
+}
+@keyframes hm-swap {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-mine-panel[data-swap] {
+    animation: none;
+  }
+}
+
+/*
+  ==== small motions (the polish pass, Dec 7) ====
+  Each one says something: a bar that fills shows how far the month has run, a picture that fades
+  in was not there a moment ago, a sheet's lines arrive in reading order.
+*/
+/* how far through its month: the bar fills to its place once, row after row */
+.hm-mo-bar i {
+  transform-origin: 0 50%;
+  animation: hm-fill 700ms var(--ease-glide) 260ms backwards;
+}
+.hm-held li:nth-child(2) .hm-mo-bar i {
+  animation-delay: 310ms;
+}
+.hm-held li:nth-child(3) .hm-mo-bar i {
+  animation-delay: 360ms;
+}
+.hm-held li:nth-child(4) .hm-mo-bar i {
+  animation-delay: 410ms;
+}
+.hm-held li:nth-child(n + 5) .hm-mo-bar i {
+  animation-delay: 460ms;
+}
+@keyframes hm-fill {
+  from {
+    scale: 0 1;
+  }
+}
+/* a publisher's picture comes from their server: it fades in when it has arrived, never pops */
+:is(.hm-story-pic, .stx-pic) img {
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+}
+:is(.hm-story-pic, .stx-pic) img[data-in] {
+  opacity: 1;
+}
+/* a sheet's contents arrive in reading order, just behind the sheet itself */
+.stx > *,
+.labx-who > *,
+.labx-runs > * {
+  animation: hm-swap 380ms var(--ease-glide) backwards;
+  animation-delay: calc(70ms + var(--k, 0) * 34ms);
+}
+:is(.stx, .labx-who, .labx-runs) > :nth-child(2) {
+  --k: 1;
+}
+:is(.stx, .labx-who, .labx-runs) > :nth-child(3) {
+  --k: 2;
+}
+:is(.stx, .labx-who, .labx-runs) > :nth-child(4) {
+  --k: 3;
+}
+:is(.stx, .labx-who, .labx-runs) > :nth-child(5) {
+  --k: 4;
+}
+:is(.stx, .labx-who, .labx-runs) > :nth-child(n + 6) {
+  --k: 5;
+}
+.labx-runs > * {
+  animation-delay: calc(130ms + var(--k, 0) * 34ms);
+}
+/* a tile you can open gives a little under the press, like every button here */
+:is(.hm-labtile, .hm-labrow, .hm-story):has(:is(.hm-labopen, .hm-storyopen):active) {
+  scale: 0.985;
+}
+:is(.hm-labtile, .hm-labrow, .hm-story) {
+  transition: background-color var(--dur-quick) ease-out, translate var(--dur-base) var(--ease-glide), scale var(--dur-base) var(--ease-glide),
+    opacity var(--dur-base) ease-out, box-shadow var(--dur-base) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-mo-bar i,
+  .stx > *,
+  .labx-who > *,
+  .labx-runs > * {
+    animation: none;
+  }
+  :is(.hm-story-pic, .stx-pic) img {
+    transition: none;
+  }
+}
+/*
+  the month of prices draws itself from left to right, row after row, and each story's dot lands as
+  the line reaches its day (`--at` is the dot's place along the line, 0 to 100)
+*/
+.hm-nl-spark svg {
+  animation: hm-wipe 900ms var(--ease-glide) 240ms backwards;
+}
+.hm-nl-row:nth-of-type(2) .hm-nl-spark svg {
+  animation-delay: 310ms;
+}
+.hm-nl-row:nth-of-type(3) .hm-nl-spark svg {
+  animation-delay: 380ms;
+}
+@keyframes hm-wipe {
+  from {
+    clip-path: inset(-8px 100% -8px 0);
+  }
+  to {
+    clip-path: inset(-8px 0 -8px 0);
+  }
+}
+.hm-nl-pin {
+  animation: hm-pin 420ms var(--ease-pop) backwards;
+  animation-delay: calc(420ms + var(--at, 50) * 5ms);
+}
+@keyframes hm-pin {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+.hm-nl-guides {
+  animation: hm-fade 500ms ease-out 900ms backwards;
+}
+.hm-nl-chg {
+  animation: hm-fade 400ms ease-out 760ms backwards;
+}
+@keyframes hm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-nl-spark svg,
+  .hm-nl-pin,
+  .hm-nl-guides,
+  .hm-nl-chg {
+    animation: none;
+  }
+}
+/*
+  what scrolls under the dock dissolves before it reaches it: a strip that blurs more the lower it
+  goes (and, on the flat grounds, takes on the ground's colour), so a row never collides with the dock
+*/
+.hm-dockfade {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 112px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--ground) 70%, transparent) 72%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 62%);
+  mask-image: linear-gradient(to bottom, transparent, #000 62%);
+}
+/* the first page does not scroll, and its price line's dates sit down there */
+.hm[data-page="price"] .hm-dockfade {
+  display: none;
+}
+/* on the lit ground the light at the foot of the page stays as it is: blur only */
+:root[data-dir="mono"][data-lit][data-theme="dark"] .hm-dockfade {
+  background: none;
+}
+@media (max-width: 899.98px) {
+  .hm-dockfade {
+    display: none;
+  }
+}
+/*
+  a pane of glass shows what is behind it, so while a glass sheet fades in its text sits doubled
+  over the page's text. On glass the fade is over in a tenth of a second and the sheet arrives by
+  its move alone.
+*/
+:root[data-dir="mono"][data-lit][data-theme="dark"] .pk[data-kind="dialog"]:not([data-closing]) .pk-box {
+  transition: opacity 110ms linear, scale var(--dur-arrive) var(--ease-glide), translate var(--dur-arrive) var(--ease-glide);
+}
+:root[data-dir="mono"][data-lit][data-theme="dark"] .pk[data-kind="pop"]:not([data-closing]) .pk-box {
+  transition: opacity 110ms linear, scale var(--dur-base) var(--ease-glide);
+}
+/* a lock just landed in Yours: its place on the dock answers once (a small jump and a ring that leaves) */
+.hm-dock-item[data-landed] > svg {
+  animation: dock-land 620ms var(--ease-pop) 240ms backwards;
+}
+.hm-dock-item[data-landed]::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: dock-ring 900ms var(--ease-glide) 240ms both;
+}
+@keyframes dock-land {
+  0% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 -7px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes dock-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--ember) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 16px color-mix(in oklch, var(--ember) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-dock-item[data-landed] > svg,
+  .hm-dock-item[data-landed]::before {
+    animation: none;
+  }
+}
+/* who is logged in, on Yours: a quiet pill with a live dot; it opens the wallet sheet */
+.hm-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.hm-who i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+}
+
+/*
+  ---- the fast demo (his go, Dec 7) ----
+  One small pill at the end of the line under the sentence, right after "Paid out daily": the demo
+  exists to prove those words, so its door hangs on them. On it, the same sentence runs on the demo
+  chip: the same market on a fast clock, so a judge can lock and watch daily pay arrive within
+  minutes. It never reads as a live price: the chip is named "H100 demo" and its price "replayed".
+*/
+.hm-demo {
+  /* the pixels that rush through it under the pointer: violet, light and deep, with a white spark */
+  --px-a: light-dark(#c9bcff, #4a2fc4);
+  --px-b: light-dark(#8f7bf0, #382292);
+  --px-c: light-dark(#ffffff, #ffffff);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: -3px 0 -3px 12px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  /* the one thing on the page in the flame's blue that is not data: it is the door for a judge (his ask, Dec 7) */
+  background: var(--ember);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 640;
+  color: var(--on-ember);
+  cursor: pointer;
+  transition: background-color var(--dur-quick) ease-out, box-shadow var(--dur-base) ease-out, scale var(--dur-press) ease-out;
+}
+.hm-demo:active {
+  scale: 0.96;
+}
+/* its mark: the set's fast-forward */
+.hm-demo .nav-ico {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* on: the same blue, held by a ring of itself, and its pixels never stop (slower than under the pointer) */
+.hm-demo[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ember) 28%, transparent);
+}
+.hm-demo[aria-pressed="true"]::before {
+  opacity: 0.6;
+  animation: demo-rush 1800ms linear infinite;
+}
+.hm-demo-note {
+  max-width: 46ch;
+  margin: 10px auto 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink-3);
+  animation: hm-swap 320ms var(--ease-glide) backwards;
+}
+.hm-next {
+  color: var(--ember);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-demo-note {
+    animation: none;
+  }
+}
+
+/*
+  Pro fills the window, so its tiles share the top bar's edges: the logo's left and the theme
+  button's right (28 px), not the wider margin the reading pages use (his catch, Dec 7: the bar
+  and the tiles were 16 px apart on each side, which read as a mistake).
+*/
+.hm-page.hm-pro {
+  --pad: 28px;
+}
+/* and it is not capped to a centred column: a capped column drifts away from the bar as the window grows */
+@media (min-width: 1240px) {
+  .hm-page.hm-pro {
+    width: calc(100% - var(--pad) * 2);
+  }
+}
+
+/*
+  ---- "beta", beside the name (his ask, Dec 7) ----
+  A small raised tag, the way a superscript sits on a word. Its hairline is the flame's own run of
+  colour (sky to blue to violet), so it belongs to the logo and not to the interface; its word is
+  the logo word's colour. No fill to speak of: it is a note on the name, not a button.
+*/
+.hm-brand {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.hm-beta {
+  position: relative;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 12px;
+  margin-top: 8.5px;
+  /* "beta" has tall letters and nothing below the line, so plain centring leaves it sitting high:
+     1 px on top brings its ink to the middle (measured from pixels, Dec 7). The right side is
+     shorter by the tracking that trails the last letter. */
+  padding: 0.5px 3.85px 0 4.25px;
+  border-radius: 999px;
+  background: light-dark(rgb(31 111 224 / 0.06), rgb(155 227 255 / 0.08));
+  font-size: 7.8px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--embr-word);
+}
+.hm-beta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(120deg, light-dark(#52bcf3, #9be3ff), light-dark(#0b4ca8, #5b8cff) 55%, light-dark(#382292, #9a86ff));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.75;
+  pointer-events: none;
+}
+@media (max-width: 899.98px) {
+  .hm-beta {
+    margin-top: 4px;
+  }
+}
+
+/*
+  ---- Fast demo, under the pointer: a speed-up, the way a game shows a speed boost (his ask, Dec 7) ----
+  Small square pixels rush backwards through the pill in three rows, each at its own spacing, and the
+  two arrowheads pump forward. Everything moves in steps, not smoothly: that is what makes it read as
+  pixels and not as a shimmer. The colours are the flame's three (sky, blue, violet).
+*/
+.hm-demo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0;
+  /* four rows, two above the words and two below (none through the letters). Each pixel is a crisp
+     square with two dimmer squares trailing it, which is how a moving pixel is drawn in a game. */
+  background:
+    linear-gradient(90deg, var(--px-a) 0 3px, color-mix(in srgb, var(--px-a) 55%, transparent) 3px 6px, color-mix(in srgb, var(--px-a) 24%, transparent) 6px 9px, transparent 9px) 0 2px / 36px 3px repeat-x,
+    linear-gradient(90deg, var(--px-c) 0 2px, color-mix(in srgb, var(--px-b) 70%, transparent) 2px 6px, color-mix(in srgb, var(--px-b) 30%, transparent) 6px 12px, transparent 12px) 9px 6px / 48px 2px repeat-x,
+    linear-gradient(90deg, var(--px-b) 0 3px, color-mix(in srgb, var(--px-b) 50%, transparent) 3px 6px, color-mix(in srgb, var(--px-b) 22%, transparent) 6px 9px, transparent 9px) 4px 20px / 42px 2px repeat-x,
+    linear-gradient(90deg, var(--px-c) 0 3px, color-mix(in srgb, var(--px-a) 60%, transparent) 3px 6px, color-mix(in srgb, var(--px-a) 26%, transparent) 6px 9px, transparent 9px) 14px 23px / 30px 3px repeat-x;
+  /* thin at both ends, so pixels arrive and leave instead of popping at the edge */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 70%, transparent);
+  transition: opacity var(--dur-base) ease-out;
+  pointer-events: none;
+}
+@media (hover: hover) and (not (pointer: coarse)) {
+  /* under the pointer the pixels run faster, smoothly (no steps), and the arrows stay still (his notes, Dec 7) */
+  .hm-demo:hover::before,
+  .hm-demo[aria-pressed="true"]:hover::before {
+    opacity: 0.95;
+    animation: demo-rush 620ms linear infinite;
+  }
+  .hm-demo:hover {
+    box-shadow: 0 0 0 3px color-mix(in oklch, #8f7bf0 34%, transparent);
+  }
+}
+/* each row slides back by exactly one of its own spacings: the loop has no seam, and no two rows march together */
+@keyframes demo-rush {
+  to {
+    background-position: -36px 2px, -39px 5px, -38px 21px, -16px 23px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-demo:hover::before,
+  .hm-demo[aria-pressed="true"]::before {
+    animation: none;
+  }
+}
+/* the beta tag is a button now: it opens the guide (what embr is, and the tour) */
+button.hm-beta {
+  cursor: pointer;
+  transition: scale var(--dur-press) ease-out, background-color var(--dur-quick) ease-out;
+}
+button.hm-beta:active {
+  scale: 0.94;
+}
+@media (hover: hover) and (not (pointer: coarse)) {
+  button.hm-beta:hover {
+    background: light-dark(rgb(31 111 224 / 0.14), rgb(155 227 255 / 0.18));
+  }
+}
+/* a history row's own transaction: quiet, under its time (live builds; his note, Dec 7) */
+.hm-held-log .seen {
+  justify-self: end;
+  font-size: 12.5px;
+}
+/* a lab whose sources do not say where its chips run */
+.hm-nomark {
+  font-size: 12.5px;
+  color: var(--ink-3);
 }

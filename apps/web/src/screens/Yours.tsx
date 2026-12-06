@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { type AllowanceItem, type ExitPreview, type GpuId, type PositionItem, type TradePreview, gpuHours, gpuLabel, toBig, usd } from "@embr/client";
 import { Coin } from "../brand/Coin";
 import { invalidate, api, useQuery } from "../lib/data";
+import { act, type ActOk, STEP_WORDS } from "../lib/act";
 import "./screens.css";
 
 const day = (ts: number) => new Date(ts * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -92,7 +93,7 @@ export function AgentCard({ a, onRevoke }: { a: AllowanceItem; onRevoke: () => v
 }
 
 /** Selling back a lock or a view: what you get, said before you do it. */
-export function SellBack({ what, month, wallet, onDone }: { what: PositionItem | View; month: string; wallet: string; onDone: () => void }) {
+export function SellBack({ what, month, wallet, onDone }: { what: PositionItem | View; month: string; wallet: string; onDone: (done?: ActOk) => void }) {
   const isView = "key" in what;
   const exit = useQuery<ExitPreview>(isView ? null : `exit:${what.address}`, () =>
     api.preview<ExitPreview>({ kind: "exit", position: (what as PositionItem).address, owner: wallet }),
@@ -101,7 +102,10 @@ export function SellBack({ what, month, wallet, onDone }: { what: PositionItem |
     api.preview<TradePreview>({ kind: "trade", series: what.series, side: what.side, action: "sell", q: what.q }),
   );
   const [busy, setBusy] = useState(false);
-  const [refused, setRefused] = useState(false);
+  // live only: the step the transaction is on, in plain words
+  const [step, setStep] = useState<string | null>(null);
+  // false, or the plain reason it did not go through
+  const [refused, setRefused] = useState<string | false>(false);
   // a quote from an earlier look is stale: ask again whenever this sheet opens
   const quoteKey = isView ? `sale:${what.key}:${what.q}` : `exit:${what.address}`;
   useEffect(() => invalidate(quoteKey), [quoteKey]);
@@ -118,7 +122,9 @@ export function SellBack({ what, month, wallet, onDone }: { what: PositionItem |
       </div>
       <p className="sign-note">
         {refused
-          ? "That did not go through. Nothing was sold."
+          ? refused
+          : settled && !ok && !isView && exit.data?.error === "InsufficientFunds" && exit.data.needsUsd
+          ? `Closing needs ${usd(exit.data.needsUsd)} test dollars in your wallet for a moment. It comes straight back.`
           : settled && !ok
           ? "There are not enough buyers for this right now. Try again in a little while."
           : isView
@@ -133,21 +139,22 @@ export function SellBack({ what, month, wallet, onDone }: { what: PositionItem |
         onClick={async () => {
           setBusy(true);
           setRefused(false);
-          const res = await api.mock
-            .action(
-              isView
-                ? { type: what.side === "long" ? "sellLong" : "sellShort", owner: wallet, series: what.series, q: what.q }
-                : { type: "exitPosition", owner: wallet, position: what.address },
-            )
-            .catch(() => null);
-          if (res?.ok) return onDone();
+          // lab: the mock; live: a real transaction from the connected wallet (src/lib/act.ts)
+          const res = await act(
+            isView
+              ? { type: what.side === "long" ? "sellLong" : "sellShort", owner: wallet, series: what.series, q: what.q }
+              : { type: "exitPosition", owner: wallet, position: what.address },
+            { onStep: (s) => setStep(STEP_WORDS[s]) },
+          );
+          setStep(null);
+          if (res.ok) return onDone(res);
           // refused or unreachable: stay open and say so, instead of closing as if it had sold
-          setRefused(true);
+          setRefused(res.message);
           setBusy(false);
           invalidate(quoteKey);
         }}
       >
-        {busy ? "Selling…" : "Sell back"}
+        {busy ? (step ?? "Selling…") : "Sell back"}
       </button>
     </div>
   );

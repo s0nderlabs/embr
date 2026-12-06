@@ -121,10 +121,20 @@ export interface Lock {
   preview: TradePreview | undefined;
   /** if only: what is set aside now and what comes back */
   waiting: IntentPreview | undefined;
+  /** Pro only: the most you will pay per hour (micro-dollars), or null for "what is on offer" */
+  cap: string | null;
+  setCap: (micro: string | null) => void;
+  /** a ceiling is set and these hours cannot all be had at or under it right now */
+  capBlocks: boolean;
+  /**
+   * The ceiling is too low to fill now, but this market takes orders that wait (an open book): the
+   * order can rest in the book at that price instead of being refused. Never true on older markets.
+   */
+  rests: boolean;
   /** true while a newer preview is on its way (figures on screen are one step behind) */
   settling: boolean;
   book: BookResponse | undefined;
-  /** price per hour to show in the sentence */
+  /** the rate per hour the sentence states (see rateOf: on the down side this is the cap minus the token's price) */
   price: string | undefined;
   /** true when everything needed to sign is on screen and fillable */
   ready: boolean;
@@ -132,12 +142,42 @@ export interface Lock {
 
 const STEP = 50_000n; // five cents, the step the trigger price moves in
 
-export function useLock(gpu: GpuId, series: SeriesItem[], today: string | undefined): Lock {
+/**
+ * The rate a sentence states, from the price of the token it buys.
+ *
+ * The up side (Long) pays the month's average, so its token price IS the rate. The down side
+ * (Short) pays the cap MINUS the average, so what an owner really locks, and the level a "cheaper"
+ * view has to end under, is the cap minus the Short's price. Showing the Short's own price as "the
+ * income" told an owner they locked more than the market rate (found Dec 6, confirmed on devnet
+ * Dec 7: Short at $4.63 under a cap of $8.85 is an income of $4.22, not $4.63).
+ * Money lines (what you pay, the most you can lose) are token amounts and never go through this.
+ */
+/** What a waiting buy order sets aside: its price for every hour (`q` in base units, one token is one GPU-hour). */
+export function setAside(price: string, q: string): string {
+  return ((BigInt(price) * BigInt(q)) / 1_000_000n).toString();
+}
+
+export function rateOf(side: Side, tokenPrice: string | undefined, series: Pick<SeriesItem, "cap"> | undefined): string | undefined {
+  if (!tokenPrice || side === "long") return tokenPrice;
+  if (!series) return undefined;
+  const r = BigInt(series.cap) - BigInt(tokenPrice);
+  return r > 0n ? r.toString() : "0";
+}
+
+export function useLock(gpu: GpuId, all: SeriesItem[], today: string | undefined): Lock {
+  // Only months that can still be locked, the running one first. The demo chip keeps every month it
+  // has ever finished in its list: without this the sentence opened on a month that was long over
+  // (price $0.00, nothing on offer).
+  const series = useMemo(() => {
+    const open = all.filter((s) => s.status !== "final");
+    return [...open.filter((s) => s.status === "active"), ...open.filter((s) => s.status !== "active")];
+  }, [all]);
   const [kind, setKind] = useState<Kind>("cost");
   const [lean, setLean] = useState<Lean>("pricier");
   const [address, setAddress] = useState<string | null>(null);
   const [hours, setHoursRaw] = useState<number>(100);
   const [triggerRaw, setTrigger] = useState<string | null>(null);
+  const [cap, setCap] = useState<string | null>(null);
   const [preview, setPreview] = useState<TradePreview | undefined>(undefined);
   const [waiting, setWaiting] = useState<IntentPreview | undefined>(undefined);
   const [settling, setSettling] = useState(false);
@@ -155,6 +195,9 @@ export function useLock(gpu: GpuId, series: SeriesItem[], today: string | undefi
     setAddress(null);
     setTrigger(null);
   }, [gpu]);
+  // A ceiling was set against one book: another month, side or chip has other prices.
+  useEffect(() => setCap(null), [gpu, address, kind, lean]);
+
 
   // The trigger starts a little above today's price, on a five-cent step. Drawing a default only.
   const trigger = useMemo(() => {
@@ -213,8 +256,16 @@ export function useLock(gpu: GpuId, series: SeriesItem[], today: string | undefi
   }, [target, side, kind, daily, q, trigger, bookStamp]);
 
   const quote = chosen?.quote;
-  const price = kind === "if" ? trigger : (preview?.avgPrice ?? (side === "long" ? quote?.longPrice : quote?.shortPrice));
-  const ready = !settling && (kind === "if" ? Boolean(waiting?.ok) : Boolean(preview?.ok));
+  const price = kind === "if" ? trigger : rateOf(side, preview?.avgPrice ?? (side === "long" ? quote?.longPrice : quote?.shortPrice), chosen);
+  // The engine buys all the hours at or under the ceiling, or none of them. The preview says the
+  // dearest price these hours need, so the page can tell before anything is signed.
+  const capBlocks = cap !== null && kind !== "if" && Boolean(preview?.ok) && BigInt(preview?.worstPrice ?? "0") > BigInt(cap);
+  // An open book also takes the order when there are simply not enough hours on offer (a thin or
+  // empty book, where the preview cannot fill): it takes what sells at or under the price and the
+  // remainder waits. That is when an order that waits is most useful.
+  const thin = cap !== null && kind !== "if" && preview !== undefined && !preview.ok;
+  const rests = (capBlocks || thin) && book.data?.openBook === true;
+  const ready = !settling && !capBlocks && (kind === "if" ? Boolean(waiting?.ok) : Boolean(preview?.ok));
 
   return {
     kind,
@@ -231,6 +282,10 @@ export function useLock(gpu: GpuId, series: SeriesItem[], today: string | undefi
     q,
     trigger,
     setTrigger: (micro) => setTrigger(micro),
+    cap,
+    setCap,
+    capBlocks,
+    rests,
     preview,
     waiting,
     settling,

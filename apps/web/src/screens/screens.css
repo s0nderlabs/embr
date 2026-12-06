@@ -136,7 +136,7 @@
   text-wrap: balance;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .news a:hover b {
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
