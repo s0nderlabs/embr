@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, Fragment } from "react";
 import {
   type ActivityItem,
   type AllowanceItem,
@@ -26,6 +26,7 @@ import { useThumb } from "../lib/thumb";
 import { cue } from "../fx/sound";
 import { setAside } from "../chip/model";
 import { AgentConnect } from "./AgentConnect";
+import { AskRow } from "./AgentAsk";
 import { AgentCard, SellBack, type View } from "../screens/Yours";
 
 /*
@@ -148,6 +149,8 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   const orders = resting.data?.orders ?? [];
   const filled = (resting.data?.unsettled ?? []).filter((u) => BigInt(u.q) > 0n || BigInt(u.usd) > 0n);
   const agents = allowances.data ?? [];
+  // requests waiting for an answer are counted on the tab, so they are seen from Holding too
+  const asks = agents.reduce((n, a) => n + a.pendingApprovals.length, 0);
   const history = activity.data ?? [];
   const seriesOf = (address: string) => series.data?.find((s) => s.address === address);
   const monthOf = (address: string) => seriesOf(address)?.monthLabel.split(" ")[0] ?? "";
@@ -168,7 +171,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
       { key: "holding", name: "Holding", n: open.length + views.length, show: true },
       { key: "waiting", name: "Waiting", n: waiting.length + orders.length + filled.length, show: waiting.length + orders.length + filled.length > 0 },
       // always there: it is also where an agent is connected in the first place
-      { key: "agent", name: "Agent", n: agents.length, show: true },
+      { key: "agent", name: "Agent", n: agents.length + asks, show: true },
       { key: "history", name: "History", n: 0, show: history.length > 0 },
     ] as { key: Tab; name: string; n: number; show: boolean }[]
   ).filter((t) => t.show);
@@ -379,7 +382,13 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
       ) : at === "agent" ? (
         <div className="hm-tile hm-mine-agent">
           {agents.map((a) => (
-            <AgentCard key={a.address} a={a} onRevoke={() => void act({ type: "revokeAgentAllowance", owner: wallet, allowance: a.address })} />
+            <Fragment key={a.address}>
+              {/* what this agent is waiting on you for comes first */}
+              {a.pendingApprovals.map((id) => (
+                <AskRow key={id} id={id} />
+              ))}
+              <AgentCard a={a} onRevoke={() => void act({ type: "revokeAgentAllowance", owner: wallet, allowance: a.address })} />
+            </Fragment>
           ))}
           <div className="hm-agent-new" data-first={agents.length ? undefined : ""}>
             <p>

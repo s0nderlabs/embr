@@ -204,7 +204,7 @@ function liveRun(a: MockAction, ctx: ActionContext): Promise<ActionResult> {
 
 /** What a finished action touches: refetch it so balances and lists are honest at once. */
 function refresh(): void {
-  invalidate("positions:", "intents:", "holdings:", "activity:", "agent:", "book:", "exit:", "sale:", "orders:");
+  invalidate("positions:", "intents:", "holdings:", "activity:", "agent:", "book:", "exit:", "sale:", "orders:", "approval:");
 }
 
 /**
@@ -309,7 +309,7 @@ export async function getTestDollars(wallet: string): Promise<{ ok: true; signat
     // turned on, render the widget when turnstileSiteKey is set and pass its token here.
     const r: FaucetResponse = await api.faucet({ wallet });
     if ("signature" in r) return { ok: true, signature: r.signature, tusd: r.tusd };
-    const when = r.retryAt ? ` Next one ${new Date(r.retryAt * 1000).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}.` : "";
+    const when = r.retryAt ? ` Next one ${new Date(r.retryAt * 1000).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })}.` : "";
     return { ok: false, message: `${sayError(r.error)}${when}`, ...(r.retryAt ? { retryAt: r.retryAt } : {}) };
   } catch (e) {
     return { ok: false, message: e instanceof EmbrApiError ? sayError(e.code, e.message) : GENERIC };

@@ -3766,3 +3766,93 @@ button.hm-beta:active {
 .agx-link .nav-ico {
   color: var(--ink-2);
 }
+
+/* ---------- an agent asks (src/home/AgentAsk.tsx) ---------- */
+.agq {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 14px 14px 14px 18px;
+  border-radius: 20px;
+  background: color-mix(in oklch, var(--ember) 9%, transparent);
+  text-align: left;
+  color: var(--ink);
+  transition: background-color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.agq:active {
+  scale: 0.99;
+}
+.agq-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ember);
+}
+.agq-what {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.agq-what b {
+  font-size: 16px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.agq-what small {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.agq-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  font-size: 14px;
+  font-weight: 640;
+  color: var(--on-ink);
+}
+.agq-sheet > * {
+  min-width: 0;
+}
+.agq-sheet .sign-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.agq-plain {
+  margin: 14px 0 22px;
+  font-size: 19px;
+  line-height: 1.4;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.agq-later {
+  justify-self: center;
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--ink-3);
+  transition: color var(--dur-quick) ease-out, background-color var(--dur-quick) ease-out;
+}
+@media (hover: hover) and (not (pointer: coarse)) {
+  .agq:hover {
+    background: color-mix(in oklch, var(--ember) 13%, transparent);
+  }
+  .agq-later:hover {
+    background: color-mix(in oklch, var(--ink) 6%, transparent);
+    color: var(--ink);
+  }
+}

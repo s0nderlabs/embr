@@ -106,12 +106,13 @@ function touched(e: SseEvent): string[] {
       return ["series", "positions:"];
     case "quote_updated":
     case "book_updated":
-      return ["series", "book:", "quotes:", "exit:", "sale:"];
+      // (a request's price is worked out from the book each time it is read)
+      return ["series", "book:", "quotes:", "exit:", "sale:", "approval:"];
     case "resync":
       return [""];
     default:
       // Everything else belongs to a wallet: positions, rules, holdings, agent, activity.
-      return ["positions:", "intents:", "holdings:", "activity:", "agent:", "book:", "series", "exit:", "sale:"];
+      return ["positions:", "intents:", "holdings:", "activity:", "agent:", "approval:", "book:", "series", "exit:", "sale:"];
   }
 }
 

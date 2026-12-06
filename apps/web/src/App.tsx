@@ -8,6 +8,7 @@ import { BARE, FRAMED, setStage, useStage } from "./lib/stage";
 import { useWalletAddress } from "./wallet/store";
 import { WalletRoot } from "./wallet/WalletRoot";
 import { Guide } from "./guide/Guide";
+import { ApproveHost } from "./home/AgentAsk";
 import { Home } from "./home/Home";
 
 // The lab's own chrome (mock control, comment tool) never ships: this import is dropped from a
@@ -36,6 +37,7 @@ export function App() {
       <Guide />
       <Fx cursor={FRAMED ? "off" : stage.cursor} sound={stage.sound} />
       <SignSheet open={review} onClose={() => setReview(false)} lock={lock} gpu={stage.gpu} wallet={wallet} />
+      <ApproveHost wallet={wallet} />
       <WalletRoot />
       {LabChrome && !BARE ? (
         <Suspense fallback={null}>
