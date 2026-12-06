@@ -103,13 +103,26 @@ interface Problem {
 /** group -> problems found (empty = checked and fine); a group missing here could not be checked */
 type Findings = Map<string, Problem[]>;
 
-const ssh = (cmd: string, timeoutMs = 20_000): string | null => {
+const sshOnce = (cmd: string, timeoutMs: number): string | null => {
   const key = process.env.EMBR_SSH_KEY ?? join(homedir(), ".config/embr/keys/embr-box.pem");
   const r = Bun.spawnSync(["ssh", "-i", key, "-o", "ConnectTimeout=10", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", cfg.box, cmd], {
     stderr: "ignore",
     timeout: timeoutMs,
   });
   return r.exitCode === 0 ? r.stdout.toString() : null;
+};
+let ipRefreshed = false;
+/** ssh to the box; on failure (the Mac's rotating public IP fell out of the box security group)
+ *  run ops/standby/allow-my-ip.sh once per run and retry, so an IP change is not a CHECKER_DOWN. */
+const ssh = (cmd: string, timeoutMs = 20_000): string | null => {
+  const out = sshOnce(cmd, timeoutMs);
+  // --dry never changes infrastructure, so it skips the security-group refresh
+  if (out !== null || ipRefreshed || role !== "standby" || DRY) return out;
+  ipRefreshed = true;
+  const fix = Bun.spawnSync(["bash", join(REPO, "ops/standby/allow-my-ip.sh")], { stderr: "pipe", timeout: 90_000 });
+  log(`ssh failed; ${(fix.stdout.toString() || fix.stderr.toString()).trim().slice(0, 160)}`);
+  // retry whatever the helper's exit code: it may have added the rule before failing or timing out
+  return sshOnce(cmd, timeoutMs);
 };
 
 async function checkChain(rpc: Rpc, f: Findings) {

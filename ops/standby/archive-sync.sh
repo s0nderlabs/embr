@@ -14,7 +14,8 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 HOST="${EMBR_HOST:-ubuntu@13.229.2.221}"
 SSH_KEY="${EMBR_SSH_KEY:-$HOME/.config/embr/keys/embr-box.pem}"
 ARCHIVE="${EMBR_ARCHIVE_A:-$HOME/.agate-index-logger/data}"
-SSH=(ssh -i "$SSH_KEY" -o ConnectTimeout=15 -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$HOST")
+export EMBR_HOST="$HOST" EMBR_SSH_KEY="$SSH_KEY"
+SSH=("$(dirname "$0")/box-ssh.sh")  # ssh to $HOST; refreshes the security group once if the Mac IP rotated
 BUN=/home/embr/.bun/bin/bun
 
 today="$(date -u +%F)"
@@ -39,6 +40,8 @@ echo "$(ts) archive-sync: $n completed hour dirs from $from to $today"
 [[ "$n" -gt 0 ]] || exit 0
 { echo "readings.jsonl"; sed 's#/\*\*\*$##' "$list" | awk -F/ '{print $1"/"$2; print $1"/"$2"/"$3}'; echo raw; } | sort -u > "$list.inc"
 cat "$list" >> "$list.inc"
+# preflight through box-ssh.sh so a rotated Mac IP is let in before rsync (which uses plain ssh)
+"${SSH[@]}" true
 rsync -az --rsync-path="sudo -u embr rsync" -e "ssh -i $SSH_KEY -o BatchMode=yes -o StrictHostKeyChecking=accept-new" \
   --include-from="$list.inc" --exclude='*' "$ARCHIVE/" "$HOST:/var/lib/embr/archive/"
 rm -f "$list.inc"

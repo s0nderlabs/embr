@@ -17,7 +17,8 @@ off="$(cat "$OFF_FILE" 2>/dev/null || echo 0)"; [[ "$off" =~ ^[0-9]+$ ]] || off=
 
 # one ssh: print the box file size on the first line, then the bytes after the offset (bounded by
 # that size, so a line being appended right now is never half-copied past the size we report)
-out="$(ssh -i "$SSH_KEY" -o ConnectTimeout=10 -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$HOST" \
+# box-ssh.sh refreshes the box security group once and retries if the Mac's public IP rotated
+out="$("$(dirname "$0")/../standby/box-ssh.sh" \
   "f=$BOX_LOG; s=\$(sudo stat -c %s \"\$f\" 2>/dev/null || echo 0); o=$off; [ \"\$s\" -lt \"\$o\" ] && o=0; echo \"\$s \$o\"; [ \"\$s\" -gt \"\$o\" ] && sudo tail -c +\$((o + 1)) \"\$f\" | head -c \$((s - o)); true")" || {
   echo "$(date -u +%FT%TZ) pull-box-log: ssh failed" >&2; exit 1; }
 
