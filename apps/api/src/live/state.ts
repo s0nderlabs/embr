@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ActivityItem, AllowanceItem, ApprovalItem, GpuId, IntentItem, RealGpuId, Side, TradeItem } from "@embr/client/src/types";
-import { type DecodedMarket, decodeMarket, findProgramAddress } from "@embr/phoenix";
+import { type DecodedMarket, decodeMarket, findProgramAddress, getSeatManagerAddress } from "@embr/phoenix";
 import { type GpuState, type ProgramSnapshot, type RingFix, type SeriesState, decodeProgramAccounts, emptySnapshot } from "./chain";
 import type { Rpc } from "./rpc";
 
@@ -20,6 +20,10 @@ export interface BookState {
   /** Unix seconds of the last decode (expired orders are dropped at decode time). */
   decodedTs: number;
   dataKey: string;
+  /** Raw market account (for per-wallet order reads). */
+  data: Uint8Array;
+  /** Authority is the Phoenix Seat Manager: anyone can claim a seat and post limit orders. */
+  open: boolean;
 }
 
 export interface SeedPoint {
@@ -180,7 +184,10 @@ export class LiveState {
       return;
     }
     const changed = !prev || prev.dataKey !== dataKey;
-    const b: BookState = { market, series: ref.series, side: ref.side, decoded, updatedTs: changed ? t : prev.updatedTs, decodedTs: t, dataKey };
+    const b: BookState = {
+      market, series: ref.series, side: ref.side, decoded, updatedTs: changed ? t : prev.updatedTs, decodedTs: t, dataKey,
+      data, open: decoded.header.authority === getSeatManagerAddress(market),
+    };
     this.books.set(market, b);
     const before = prev ? { bestBid: prev.decoded.book.bestBid, bestAsk: prev.decoded.book.bestAsk } : null;
     if (!before || before.bestBid !== decoded.book.bestBid || before.bestAsk !== decoded.book.bestAsk) this.onBookChange?.(b, before);

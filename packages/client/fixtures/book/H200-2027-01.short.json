@@ -88,5 +88,6 @@
   ],
   "last": "5400000",
   "spread": "40000",
-  "updatedTs": 1796634000
+  "updatedTs": 1796634000,
+  "openBook": true
 }

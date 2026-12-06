@@ -13,6 +13,8 @@ import type {
   BandGrade,
   BookLevel,
   BookResponse,
+  OpenOrderItem,
+  OrdersResponse,
   ComputeChainResponse,
   ConfigResponse,
   ErrorCode,
@@ -374,6 +376,8 @@ export class MockEngine {
   // World building
 
   reset(): void {
+    this.limitOrders.clear();
+    this.limitSeq = 1n;
     this.gpus.clear();
     this.series.clear();
     this.positions.clear();
@@ -1315,7 +1319,24 @@ export class MockEngine {
       last: b.last === null ? null : s(b.last),
       spread: b.bids[0] && b.asks[0] ? s(b.asks[0].price - b.bids[0].price) : null,
       updatedTs: b.updatedTs,
+      // the mock's books stand for open (Seat Manager) markets: limit orders are allowed everywhere
+      openBook: true,
     };
+  }
+
+  /** Resting limit orders (the mock never fills them; cancel returns the escrow). */
+  limitOrders = new Map<string, { id: string; owner: string; series: string; side: Side; way: "buy" | "sell"; price: bigint; q: bigint; escrow: bigint }>();
+  private limitSeq = 1n;
+
+  ordersOf(owner: string): OrdersResponse {
+    const orders: OpenOrderItem[] = [];
+    for (const o of this.limitOrders.values()) {
+      if (o.owner !== owner) continue;
+      const se = this.series.get(o.series);
+      if (!se) continue;
+      orders.push({ id: o.id, series: o.series, gpu: se.gpu, month: se.month, side: o.side, way: o.way, price: s(o.price), q: s(o.q) });
+    }
+    return { orders, unsettled: [] };
   }
 
   trades(address: string, side: Side | undefined, limit: number): TradeItem[] | undefined {
@@ -1729,6 +1750,65 @@ export class MockEngine {
         const signature = this.emitTx(evs);
         return created ? { signature, created } : { signature };
       }
+      case "placeLimit": {
+        const se = this.mustSeries(a.series);
+        const q = this.q(a.q);
+        if (q % TRADE_LOT !== 0n) fail("NotTradeLot");
+        const price = BigInt(a.price);
+        if (price <= 0n || price % 10_000n !== 0n) fail("BadParams", "price must be a positive multiple of $0.01");
+        const b = se.books[a.side];
+        if (a.postOnly !== false && (a.way === "buy" ? b.asks[0] && price >= b.asks[0].price : b.bids[0] && price <= b.bids[0].price))
+          fail("BadParams", "a post-only order would cross the book");
+        const w = this.wallet(a.owner);
+        const crosses = a.way === "buy" ? b.asks[0] && price >= b.asks[0].price : b.bids[0] && price <= b.bids[0].price;
+        if (crosses) {
+          // postOnly:false that crosses takes at once like an instant trade (the mock books are deep)
+          const pre = this.tradePreview(se, a.side, a.way, q, false);
+          if (a.way === "buy" && w.tusd < BigInt(pre.cost)) fail("InsufficientFunds", `needs ${usd(pre.cost)}`);
+          const bal = this.bal(w, se.address);
+          if (a.way === "sell" && bal[a.side] < q) fail("InsufficientFunds", "not enough tokens");
+          const { amount, avg } = this.fill(se, a.side, a.way, q, price);
+          if (a.way === "buy") {
+            w.tusd -= amount;
+            bal[a.side] += q;
+          } else {
+            bal[a.side] -= q;
+            w.tusd += amount;
+          }
+          const ev: Ev = a.way === "buy"
+            ? { type: "bought", series: se.address, side: a.side, owner: a.owner, q: s(q), price: s(avg), cost: s(amount), daily: false, venue: "phoenix" }
+            : { type: "sold", series: se.address, side: a.side, owner: a.owner, q: s(q), price: s(avg), proceeds: s(amount), daily: false, venue: "phoenix" };
+          return { signature: this.emitTx([ev, ...this.bookEvents(se, a.side)]) };
+        }
+        const escrow = a.way === "buy" ? ceilDiv(price * q, U) : q;
+        if (a.way === "buy") {
+          if (w.tusd < escrow) fail("InsufficientFunds", `needs ${usd(s(escrow))}`);
+          w.tusd -= escrow;
+        } else {
+          const bal = this.bal(w, se.address);
+          if (bal[a.side] < q) fail("InsufficientFunds", "not enough tokens");
+          bal[a.side] -= q;
+        }
+        const seq = this.limitSeq++;
+        const ticks = price / 10_000n;
+        const id = a.way === "buy" ? `b-${ticks}-${(1n << 64n) - 1n - seq}` : `a-${ticks}-${seq}`;
+        this.limitOrders.set(id, { id, owner: a.owner, series: se.address, side: a.side, way: a.way, price, q, escrow });
+        return { signature: this.emitTx([]) };
+      }
+      case "cancelLimit": {
+        if (a.orders && a.orders.length === 0) fail("BadParams", "no orders to cancel");
+        const mine = [...this.limitOrders.values()].filter((o) => o.owner === a.owner && o.series === a.series && o.side === a.side && (!a.orders || a.orders.includes(o.id)));
+        for (const o of mine) {
+          const w = this.wallet(o.owner);
+          if (o.way === "buy") w.tusd += o.escrow;
+          else this.bal(w, o.series)[o.side] += o.escrow;
+          this.limitOrders.delete(o.id);
+        }
+        return { signature: this.emitTx([]) };
+      }
+      case "withdrawFills":
+        this.mustSeries(a.series);
+        return { signature: this.emitTx([]) };
       case "sellLong":
       case "sellShort": {
         const se = this.mustSeries(a.series);

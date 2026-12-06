@@ -16,6 +16,12 @@ import type { EvidenceDoc } from "./evidence";
 import { demoEvidenceUrl, evidenceUrl } from "./evidence";
 import { type BookSide, CLASSIC_RENT, type TradeContext, tradePreview } from "@embr/client/src/previews";
 import type { LiveState } from "./state";
+import { decodeOrders } from "@embr/phoenix";
+import type { OpenOrderItem, OrdersResponse, UnsettledFunds } from "@embr/client/src/types";
+
+/** Same id format as @embr/client actions.orderRef: "b-<ticks>-<seq>" / "a-<ticks>-<seq>". */
+const orderRef = (o: { side: "bid" | "ask"; priceInTicks: bigint; orderSequenceNumber: bigint }) =>
+  `${o.side === "bid" ? "b" : "a"}-${o.priceInTicks}-${o.orderSequenceNumber}`;
 
 export interface ViewOptions {
   evidenceBase: string;
@@ -421,7 +427,7 @@ export function bookView(st: LiveState, address: string, side: Side, now: number
   const b = st.book(se, side);
   const lv = (l: { price: bigint; size: bigint }) => ({ price: s(l.price), size: s(l.size) });
   const last = market ? (st.trades.get(market)?.[0]?.price ?? null) : null;
-  if (!b) return { series: address, side, market, bids: [], asks: [], last, spread: null, updatedTs: now };
+  if (!b) return { series: address, side, market, bids: [], asks: [], last, spread: null, updatedTs: now, openBook: false };
   const book = b.decoded.book;
   return {
     series: address,
@@ -432,7 +438,29 @@ export function bookView(st: LiveState, address: string, side: Side, now: number
     last,
     spread: book.spread === null ? null : s(book.spread),
     updatedTs: b.updatedTs,
+    openBook: b.open,
   };
+}
+
+/** GET /v1/orders?owner= : resting limit orders and unwithdrawn fills of one wallet, over every market. */
+export function ordersOf(st: LiveState, owner: string, now: number): OrdersResponse {
+  const orders: OpenOrderItem[] = [];
+  const unsettled: UnsettledFunds[] = [];
+  for (const b of st.books.values()) {
+    const se = st.seriesByAddr.get(b.series);
+    const g = se ? st.gpuOfSeries(se) : undefined;
+    if (!se || !g) continue;
+    const t = b.decoded.traders.find((x) => x.trader === owner);
+    if (!t) continue; // no seat on this market
+    for (const o of decodeOrders(b.data, { trader: owner, unixTimestamp: BigInt(now) })) {
+      orders.push({ id: orderRef(o), series: se.address, gpu: g.id, month: se.month, side: b.side, way: o.side === "bid" ? "buy" : "sell", price: s(o.price), q: s(o.size) });
+    }
+    const h = b.decoded.header;
+    const usd = t.quoteLotsFree * h.quoteLotSize;
+    const q = t.baseLotsFree * h.baseLotSize;
+    if (usd > 0n || q > 0n) unsettled.push({ series: se.address, side: b.side, usd: s(usd), q: s(q) });
+  }
+  return { orders, unsettled };
 }
 
 export function tradesView(st: LiveState, address: string, side: Side | undefined, limit: number): TradeItem[] | null {

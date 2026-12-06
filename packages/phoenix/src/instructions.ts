@@ -1,7 +1,7 @@
 // Hand-written Phoenix Legacy instruction encoders (borsh, little endian).
 // Account lists and byte layouts: docs/PHOENIX.md. Checked byte for byte
 // against the phoenix-v1 0.2.4 builders (test/fixtures/oracle.json).
-import { addressBytes } from "./crypto";
+import { addressBytes, findProgramAddress } from "./crypto";
 import {
   AccountRole,
   EMBR_MARKET,
@@ -367,4 +367,129 @@ export function swap(a: TraderAccounts & IocArgs): PhoenixInstruction {
   data[0] = Tag.Swap;
   data.set(packet, 1);
   return ix([...head(a.market), roS(a.trader), ...traderVaultAccounts(a)], data);
+}
+
+// ---------------------------------------------------------------- authority hand-over + user orders
+
+/** NameSuccessor (102): the market authority names who may claim authority next. */
+export function nameSuccessor(a: { market: string; authority: string; successor: string }): PhoenixInstruction {
+  return ix([...head(a.market), roS(a.authority)], new W().u8(Tag.NameSuccessor).pubkey(a.successor).bytes());
+}
+
+/** ClaimAuthority (101): the named successor takes the market authority. */
+export function claimAuthority(a: { market: string; successor: string }): PhoenixInstruction {
+  return ix([...head(a.market), roS(a.successor)], Uint8Array.of(Tag.ClaimAuthority));
+}
+
+/**
+ * ForceCancelOrders (107): the market authority cancels a trader's resting orders on one side
+ * (the seat must no longer be Approved) and returns the funds to the trader's token accounts.
+ */
+export function forceCancelOrders(a: TraderAccounts & { authority: string; side: Side }): PhoenixInstruction {
+  // CancelUpToParams { side, tick_limit: None, num_orders_to_search: None, num_orders_to_cancel: None }
+  const data = new W().u8(Tag.ForceCancelOrders).u8(a.side).optU64(null).optU32(null).optU32(null).bytes();
+  return ix(
+    [...head(a.market), roS(a.authority), ro(a.trader), ro(getSeatAddress(a.market, a.trader)), ...traderVaultAccounts(a)],
+    data,
+  );
+}
+
+export interface OrderId {
+  side: Side;
+  priceInTicks: bigint;
+  orderSequenceNumber: bigint;
+}
+
+/** CancelMultipleOrdersById (10): cancel the listed orders and withdraw their funds to the trader's token accounts. */
+export function cancelMultipleOrdersById(a: TraderAccounts & { orders: OrderId[] }): PhoenixInstruction {
+  const w = new W().u8(Tag.CancelMultipleOrdersById).u32(a.orders.length);
+  for (const o of a.orders) w.u8(o.side).u64(o.priceInTicks).u64(o.orderSequenceNumber);
+  return ix([...head(a.market), roS(a.trader), ...traderVaultAccounts(a)], w.bytes());
+}
+
+// ---------------------------------------------------------------- Phoenix Seat Manager (PSMx...)
+// Ellipsis Labs' permissionless seat program (github.com/Ellipsis-Labs/phoenix-seat-manager-v1).
+// Once it holds a market's authority, any trader can ClaimSeat with its own signature; whoever ran
+// ClaimMarketAuthority stays the Seat Manager authority (market status, DMMs, naming a successor).
+
+export const SEAT_MANAGER_PROGRAM_ID = "PSMxQbAoDWDbvd9ezQJgARyq6R9L5kJAasaLDVcZwf1";
+
+export const SmTag = {
+  ClaimMarketAuthority: 0,
+  ClaimSeat: 1,
+  ClaimSeatAuthorized: 2,
+  EvictSeat: 3,
+  AddDesignatedMarketMaker: 4,
+  RemoveDesignatedMarketMaker: 5,
+  ChangeMarketStatus: 8,
+  NameMarketAuthoritySuccessor: 9,
+} as const;
+
+const smIx = (accounts: AccountMeta[], data: Uint8Array): PhoenixInstruction => ({
+  programAddress: SEAT_MANAGER_PROGRAM_ID,
+  accounts,
+  data,
+});
+
+/** Seat Manager state PDA for a market: seeds [market]. */
+export function getSeatManagerAddress(market: string): string {
+  return findProgramAddress([addressBytes(market)], SEAT_MANAGER_PROGRAM_ID)[0];
+}
+
+/** Seat deposit collector PDA: seeds [market, "deposit"]. */
+export function getSeatDepositCollectorAddress(market: string): string {
+  return findProgramAddress([addressBytes(market), "deposit"], SEAT_MANAGER_PROGRAM_ID)[0];
+}
+
+/**
+ * ClaimMarketAuthority (0): the Seat Manager PDA takes the market authority (Phoenix must already
+ * name it successor). `payer` becomes the Seat Manager authority. The deposit collector must hold
+ * 2 token-account rents per existing seat first.
+ */
+export function smClaimMarketAuthority(a: { market: string; payer: string }): PhoenixInstruction {
+  return smIx(
+    [
+      ro(PHOENIX_PROGRAM_ID),
+      ro(PHOENIX_LOG_AUTHORITY),
+      rw(a.market),
+      rw(getSeatManagerAddress(a.market)),
+      rwS(a.payer),
+      ro(getSeatDepositCollectorAddress(a.market)),
+      ro(SYSTEM_PROGRAM_ID),
+    ],
+    Uint8Array.of(SmTag.ClaimMarketAuthority),
+  );
+}
+
+/**
+ * ClaimSeat (1): permissionless. The trader signs and gets an approved seat; `payer` (usually the
+ * trader) pays the seat rent and a deposit of 2 token-account rents (refunded on eviction).
+ */
+export function smClaimSeat(a: { market: string; trader: string; payer?: string }): PhoenixInstruction {
+  const payer = a.payer ?? a.trader;
+  const accounts = [
+    ro(PHOENIX_PROGRAM_ID),
+    ro(PHOENIX_LOG_AUTHORITY),
+    rw(a.market),
+    rw(getSeatManagerAddress(a.market)),
+    rw(getSeatDepositCollectorAddress(a.market)),
+    payer === a.trader ? rwS(a.trader) : roS(a.trader),
+    rwS(payer),
+    rw(getSeatAddress(a.market, a.trader)),
+    ro(SYSTEM_PROGRAM_ID),
+  ];
+  return smIx(accounts, Uint8Array.of(SmTag.ClaimSeat));
+}
+
+/** AddDesignatedMarketMaker (4): a DMM's seat can never be evicted by the Seat Manager. */
+export function smAddDesignatedMarketMaker(a: { market: string; trader: string; authority: string }): PhoenixInstruction {
+  return smIx([ro(a.market), rw(getSeatManagerAddress(a.market)), ro(a.trader), roS(a.authority)], Uint8Array.of(SmTag.AddDesignatedMarketMaker));
+}
+
+/** NameMarketAuthoritySuccessor (9): the Seat Manager authority names who may reclaim the market. */
+export function smNameMarketAuthoritySuccessor(a: { market: string; authority: string; successor: string }): PhoenixInstruction {
+  return smIx(
+    [ro(PHOENIX_PROGRAM_ID), ro(PHOENIX_LOG_AUTHORITY), rw(a.market), ro(getSeatManagerAddress(a.market)), roS(a.authority)],
+    new W().u8(SmTag.NameMarketAuthoritySuccessor).pubkey(a.successor).bytes(),
+  );
 }

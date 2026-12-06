@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import {
   EMBR_MARKET,
+  SelfTradeBehavior,
   FailedMultipleLimitOrderBehavior,
   MarketStatus,
   PHOENIX_LOG_AUTHORITY,
@@ -239,6 +240,7 @@ describe("market decoder", () => {
       side: Side.Bid,
       priceInTicks: 465n,
       numBaseLots: 400n,
+      selfTradeBehavior: SelfTradeBehavior.CancelProvide,
     });
     expect(buy.instruction).toEqual(same);
     const sell = buildUserSell({ market, header: m.header, trader: K.trader!, takerFeeBps: 0n, q: 2_000_000n, p: 4_401_000n });
@@ -250,5 +252,50 @@ describe("market decoder", () => {
     expect(fb.quoteBound).toBe(18_600_000n + 9_300n + 1n);
     const fs = buildUserSell({ market, header: m.header, trader: K.trader!, takerFeeBps: 5n, q: 2_000_000n, p: 4_401_000n });
     expect(fs.quoteBound).toBe(8_820_000n - 4_410n - 1n);
+  });
+});
+
+describe("open book: Seat Manager + user orders", async () => {
+  const P = await import("../src");
+  const raw = new Uint8Array(gunzipSync(readFileSync(here("./fixtures/market-EaRhx-devnet.bin.gz"))));
+  // AU3Vjz... was the Dec 7 throwaway open-book market: the Seat Manager program created both PDAs
+  // on devnet at these addresses (checked with getAccountInfo, owner PSMx... / system).
+  const OPEN = "AU3Vjz5fGunpJeSBKdxmfBb4Toa6YJZ6Z7Vez5pZfQ5U";
+  test("Seat Manager PDAs match the ones the program created on devnet", () => {
+    expect(P.getSeatManagerAddress(OPEN)).toBe("BQG3DjrEF2f2EnQNmynJqTuXRJ6mVJA2ai1JNYNRRPQU");
+    expect(P.getSeatDepositCollectorAddress(OPEN)).toBe("BMQUso1pTBxzieRcycj7AJLHZwpiPQ6rE8XE3YNbxN8V");
+  });
+  test("open-market size: 512/512/1153 (bids + asks + 1 + 128 DMMs)", () => {
+    expect(P.EMBR_OPEN_MARKET.numSeats).toBe(512n + 512n + 1n + 128n);
+    expect(marketAccountSize(512, 512, 1153)).toBe(P.EMBR_OPEN_MARKET.space);
+  });
+  test("instruction bytes", () => {
+    const a = "Exbhf93oxME29ZxtgpVMyC9PHvTZ4dLnGi5uP5rgHer6";
+    const ns = P.nameSuccessor({ market: OPEN, authority: a, successor: P.getSeatManagerAddress(OPEN) });
+    expect(ns.data[0]).toBe(102);
+    expect(ns.data.length).toBe(33);
+    expect(P.claimAuthority({ market: OPEN, successor: a }).data).toEqual(Uint8Array.of(101));
+    const fc = P.forceCancelOrders({ market: OPEN, authority: a, trader: a, baseMint: a, quoteMint: a, side: P.Side.Ask });
+    expect([...fc.data]).toEqual([107, 1, 0, 0, 0]);
+    expect(fc.accounts.length).toBe(11);
+    const cm = P.cancelMultipleOrdersById({ market: OPEN, trader: a, baseMint: a, quoteMint: a, orders: [{ side: P.Side.Bid, priceInTicks: 400n, orderSequenceNumber: 7n }] });
+    expect(cm.data.length).toBe(1 + 4 + 17);
+    expect([...cm.data.slice(0, 6)]).toEqual([10, 1, 0, 0, 0, 0]);
+    const cs = P.smClaimSeat({ market: OPEN, trader: a });
+    expect(cs.programAddress).toBe(P.SEAT_MANAGER_PROGRAM_ID);
+    expect([...cs.data]).toEqual([1]);
+    expect(cs.accounts.length).toBe(9);
+    expect(cs.accounts[7]!.address).toBe(P.getSeatAddress(OPEN, a));
+    expect([...P.smNameMarketAuthoritySuccessor({ market: OPEN, authority: a, successor: a }).data.slice(0, 1)]).toEqual([9]);
+  });
+  test("decodeOrders: per-order view sums to the L2 book, owners resolved", () => {
+    const m = decodeMarket(raw, { depth: Infinity });
+    const all = P.decodeOrders(raw);
+    const asks = all.filter((o) => o.side === "ask");
+    expect(asks.reduce((t, o) => t + o.numBaseLots, 0n)).toBe(m.book.asks.reduce((t, l) => t + l.sizeInBaseLots, 0n));
+    for (const o of all) expect(m.traders.some((t) => t.trader === o.trader)).toBe(true);
+    const one = all[0]!.trader;
+    expect(P.decodeOrders(raw, { trader: one }).every((o) => o.trader === one)).toBe(true);
+    expect(P.decodeOrders(raw, { trader: "11111111111111111111111111111111" })).toEqual([]);
   });
 });

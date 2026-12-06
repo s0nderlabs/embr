@@ -116,6 +116,10 @@ export function createMockApp(engine: MockEngine, opts: MockAppOptions = {}) {
     const owner = c.req.query("owner");
     return owner ? c.json(engine.positionsOf(owner)) : c.json(err("BadRequest", "owner is required"), 400);
   });
+  app.get("/v1/orders", (c) => {
+    const owner = c.req.query("owner");
+    return owner ? c.json(engine.ordersOf(owner)) : c.json(err("BadRequest", "owner is required"), 400);
+  });
   app.get("/v1/intents", (c) => {
     const owner = c.req.query("owner");
     return owner ? c.json(engine.intentsOf(owner)) : c.json(err("BadRequest", "owner is required"), 400);

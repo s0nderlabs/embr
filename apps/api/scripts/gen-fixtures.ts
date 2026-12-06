@@ -52,6 +52,7 @@ export function generate(): number {
   }
   add("GET", `/v1/positions?owner=${owner}`, "positions.json", e.positionsOf(owner));
   add("GET", `/v1/intents?owner=${owner}`, "intents.json", e.intentsOf(owner));
+  add("GET", `/v1/orders?owner=${owner}`, "orders.json", e.ordersOf(owner));
   add("GET", "/v1/activity?limit=30", "activity.json", e.activity(undefined, 30));
   add("GET", `/v1/activity?wallet=${owner}&limit=30`, "activity.wallet.json", e.activity(owner, 30));
   add("GET", "/v1/stats", "stats.json", e.stats());

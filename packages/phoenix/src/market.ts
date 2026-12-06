@@ -332,3 +332,55 @@ export function walkBook(book: L2Book, header: MarketHeader, side: "buy" | "sell
   }
   return { filled: want - left, quote, worstPrice: worst, full: left === 0n && want === size && size > 0n };
 }
+
+/** One resting order with its owner, for "my open orders" and cancel-by-id. */
+export interface OpenOrder extends RestingOrder {
+  side: "bid" | "ask";
+  trader: string;
+  /** Quote atoms per base unit (micro-dollars per token on embr markets). */
+  price: bigint;
+  /** Base atoms. */
+  size: bigint;
+}
+
+/**
+ * Every resting order on both sides (expired ones dropped as in decodeMarket), each with its
+ * trader's address. `trader` filters to one wallet. The id to cancel an order is
+ * (side, priceInTicks, orderSequenceNumber).
+ */
+export function decodeOrders(data: Uint8Array, opts: DecodeOptions & { trader?: string } = {}): OpenOrder[] {
+  const header = decodeMarketHeader(data);
+  const need = marketAccountSize(header.bidsSize, header.asksSize, header.numSeats);
+  if (data.length < need) throw new Error(`market account is ${data.length} bytes, expected ${need}`);
+  const r = new R(data);
+  const bidsOff = TREES;
+  const asksOff = bidsOff + TREE_HEADER + header.bidsSize * ORDER_NODE;
+  const tradersOff = asksOff + TREE_HEADER + header.asksSize * ORDER_NODE;
+  const byIndex = new Map<number, string>();
+  walkTree(r, tradersOff, header.numSeats, TRADER_NODE, (off, index) => {
+    byIndex.set(index, r.key(off));
+    return true;
+  });
+  const out: OpenOrder[] = [];
+  for (const [side, off, cap] of [["bid", bidsOff, header.bidsSize], ["ask", asksOff, header.asksSize]] as const) {
+    walkTree(r, off, cap, ORDER_NODE, (o) => {
+      const order: RestingOrder = {
+        priceInTicks: r.u64(o),
+        orderSequenceNumber: r.u64(o + 8),
+        traderIndex: r.u64(o + 16),
+        numBaseLots: r.u64(o + 24),
+        lastValidSlot: r.u64(o + 32),
+        lastValidUnixTimestampInSeconds: r.u64(o + 40),
+      };
+      const expired =
+        (opts.slot !== undefined && order.lastValidSlot !== 0n && order.lastValidSlot < opts.slot) ||
+        (opts.unixTimestamp !== undefined && order.lastValidUnixTimestampInSeconds !== 0n && order.lastValidUnixTimestampInSeconds < opts.unixTimestamp);
+      const trader = byIndex.get(Number(order.traderIndex)) ?? "";
+      if (!expired && (!opts.trader || opts.trader === trader)) {
+        out.push({ ...order, side, trader, price: order.priceInTicks * header.tickSizeInQuoteAtomsPerBaseUnit, size: order.numBaseLots * header.baseLotSize });
+      }
+      return true;
+    });
+  }
+  return out;
+}

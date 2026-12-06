@@ -386,6 +386,38 @@ describe("live mock server", () => {
 // ---------------------------------------------------------------------------
 // 4. Engine-level: the demo month runs to the end and rolls over
 
+describe("limit orders (mock)", () => {
+  test("place escrows, /v1/orders lists, cancel by id refunds, post-only cannot cross", async () => {
+    const srv = startMockServer({ port: 0, tickMs: 0, keepaliveSecs: 1, quiet: true });
+    try {
+      const api = createApi({ baseUrl: srv.url });
+      const w = "LimitTest11111111111111111111111111111111111";
+      await api.faucet({ wallet: w });
+      const demo = (await api.series()).find((x) => x.gpu === "dH100" && x.status === "active")!;
+      const book = await api.book(demo.address, "long");
+      expect(book.openBook).toBe(true);
+      const best = BigInt(book.asks[0]!.price);
+      const before = BigInt((await api.holdings(w)).tusd);
+      const price = best - 50_000n - (best % 10_000n); // $0.05 under the best ask, on a tick
+      const r = await api.mock.action({ type: "placeLimit", owner: w, series: demo.address, side: "long", way: "buy", q: "2000000", price: price.toString() });
+      expect(r.ok).toBe(true);
+      const o = await api.orders(w);
+      expect(o.orders.length).toBe(1);
+      expect(o.orders[0]!).toMatchObject({ series: demo.address, side: "long", way: "buy", price: price.toString(), q: "2000000" });
+      expect(o.orders[0]!.id).toMatch(/^b-\d+-\d+$/);
+      expect(BigInt((await api.holdings(w)).tusd)).toBe(before - price * 2n);
+      const cross = await api.mock.action({ type: "placeLimit", owner: w, series: demo.address, side: "long", way: "buy", q: "1000000", price: (best + 10_000n).toString() }).catch((e) => e);
+      expect(JSON.stringify(cross)).toContain("BadParams");
+      const c = await api.mock.action({ type: "cancelLimit", owner: w, series: demo.address, side: "long", orders: [o.orders[0]!.id] });
+      expect(c.ok).toBe(true);
+      expect((await api.orders(w)).orders).toEqual([]);
+      expect(BigInt((await api.holdings(w)).tusd)).toBe(before);
+    } finally {
+      srv.stop();
+    }
+  });
+});
+
 describe("demo month rollover", () => {
   test("k reaches N, positions close, next month lists with RULE or SEEDED band", () => {
     const e = new MockEngine({ frozenNow: FIXTURE_NOW });

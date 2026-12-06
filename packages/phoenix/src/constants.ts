@@ -27,6 +27,17 @@ export const EMBR_MARKET = {
   space: 84_944,
 } as const;
 
+/**
+ * The open-book variant: the Phoenix Seat Manager only takes markets with
+ * num_seats = bids + asks + 1 + MAX_DMMS (128), so 512/512/1153. Same trading
+ * params; about 1.62 SOL of rent instead of 0.59 (refunded on tombstone).
+ */
+export const EMBR_OPEN_MARKET = {
+  ...EMBR_MARKET,
+  numSeats: 1153n,
+  space: 232_544,
+} as const;
+
 /** Account roles, numerically identical to @solana/kit's AccountRole. */
 export const AccountRole = {
   READONLY: 0,

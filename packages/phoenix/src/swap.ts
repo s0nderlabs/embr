@@ -1,6 +1,7 @@
 // The user's trade: "buy (or sell) q tokens, paying at most (or receiving at
 // least) p per token", as one Phoenix Swap (IOC, full fill or nothing).
-import { Side, type PhoenixInstruction } from "./constants";
+import {
+  SelfTradeBehavior, Side, type PhoenixInstruction } from "./constants";
 import { swap } from "./instructions";
 import { baseUnitAtoms, type MarketHeader } from "./market";
 
@@ -71,6 +72,10 @@ function build(a: UserSwapArgs, side: Side): UserSwap {
     priceInTicks,
     numBaseLots,
     minBaseLotsToFill: numBaseLots,
+    // A wallet with resting limit orders (open book) would abort its own instant trade on a
+    // self-cross under the default Abort; CancelProvide cancels the wallet's own order instead
+    // (its funds become free funds in the market: withdrawFills / GET /v1/orders unsettled).
+    selfTradeBehavior: SelfTradeBehavior.CancelProvide,
   });
   return { instruction, numBaseLots, priceInTicks, quoteBound };
 }

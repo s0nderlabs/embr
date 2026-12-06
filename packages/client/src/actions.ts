@@ -9,7 +9,22 @@
 //
 // Mock mode: pass `mock: { api }` (VITE_EMBR_MOCK=1) and the action POSTs to /v1/mock/action
 // instead of touching the chain, returning the mock's fake signature.
-import { buildUserBuy, buildUserSell, decodeMarket, walkBook, type MarketHeader } from "@embr/phoenix";
+import {
+  buildUserBuy,
+  buildUserSell,
+  cancelAllOrders as phxCancelAll,
+  cancelMultipleOrdersById as phxCancelByIds,
+  decodeMarket,
+  decodeOrders,
+  getSeatAddress,
+  getSeatManagerAddress,
+  placeLimitOrder as phxPlaceLimit,
+  Side as PhxSide,
+  smClaimSeat,
+  walkBook,
+  withdrawFunds as phxWithdraw,
+  type MarketHeader,
+} from "@embr/phoenix";
 import { AccountRole, address, type Address, type Instruction } from "@solana/kit";
 import { createApi, EmbrApiError } from "./api";
 import {
@@ -866,3 +881,153 @@ export async function requestFaucet(p: { wallet: Address | string; baseUrl?: str
   return api.faucet({ wallet: String(p.wallet), ...(p.turnstileToken ? { turnstileToken: p.turnstileToken } : {}) });
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Limit orders on an open book (markets held by the Phoenix Seat Manager)
+// ---------------------------------------------------------------------------------------------
+// A market is "open" when its authority is the Seat Manager PDA: any wallet claims its own seat
+// (first order only; seat rent + a refundable deposit of two token-account rents, ~0.006 SOL) and
+// posts resting orders. A buy order locks price x q of tUSD, a sell order locks q tokens, both in
+// the Phoenix market. Fills land as "free funds" in the market: withdrawFills (or cancelLimit,
+// which withdraws too) moves them to the wallet. Tokens from a filled buy can then be turned into
+// daily pay with streamOut. Order ids: "b-<ticks>-<seq>" / "a-<ticks>-<seq>".
+
+export type OrderWay = "buy" | "sell";
+
+export interface PlaceLimitParams {
+  series: Address | string;
+  /** Which token: the Long or the Short of the series. */
+  side: Side;
+  /** buy = a resting bid (locks price x q tUSD); sell = a resting ask (locks q tokens). */
+  way: OrderWay;
+  /** Base units, a multiple of TRADE_LOT (0.01 token). */
+  q: Amount;
+  /** Micro-dollars per token, a multiple of one tick ($0.01). */
+  price: Amount;
+  /** true (default): never takes; rejected if it would cross the book. false: takes what crosses, rests the rest. */
+  postOnly?: boolean;
+  seriesAccount?: Series;
+}
+
+/** "b-<ticks>-<seq>" or "a-<ticks>-<seq>", as GET /v1/orders returns it. */
+export type OrderRef = string;
+
+export function orderRef(o: { side: "bid" | "ask"; priceInTicks: bigint; orderSequenceNumber: bigint }): OrderRef {
+  return `${o.side === "bid" ? "b" : "a"}-${o.priceInTicks}-${o.orderSequenceNumber}`;
+}
+
+function parseOrderRef(r: OrderRef): { side: PhxSide; priceInTicks: bigint; orderSequenceNumber: bigint } {
+  const m = /^([ba])-(\d+)-(\d+)$/.exec(r);
+  if (!m) throw new EmbrTxError("BadParams", `not an order id: ${r}`);
+  return { side: m[1] === "b" ? PhxSide.Bid : PhxSide.Ask, priceInTicks: BigInt(m[2]!), orderSequenceNumber: BigInt(m[3]!) };
+}
+
+async function openMarket(ctx: TxContext, seriesAddr: Address | string, side: Side, pre?: Series, requireOpen = true) {
+  const [cfg, series] = await Promise.all([loadConfig(ctx.rpc), loadSeries(ctx.rpc, seriesAddr, pre)]);
+  const mv = await loadMarket(ctx.rpc, series, side);
+  // cancel / withdraw must still work after embr took a market back from the Seat Manager
+  if (requireOpen && mv.header.authority !== getSeatManagerAddress(mv.market))
+    throw new EmbrTxError("BookClosed", "this market only takes instant orders (it is not open to resting orders)");
+  const accts = {
+    market: mv.market as string,
+    trader: ctx.signer.address as string,
+    baseMint: mv.header.baseMint,
+    quoteMint: mv.header.quoteMint,
+    baseVault: mv.header.baseVault,
+    quoteVault: mv.header.quoteVault,
+  };
+  return { cfg, series, mv, accts, sideMint: mintForSide(series, side) };
+}
+
+/** Post a resting limit order; claims the wallet's seat on that market first if it has none. */
+export async function placeLimitInstructions(ctx: TxContext, p: PlaceLimitParams): Promise<BuiltAction> {
+  const q = big(p.q);
+  checkTradeQ(q);
+  const price = big(p.price);
+  if (price < TICK || price % TICK !== 0n) throw new EmbrTxError("BadParams", "price must be a positive multiple of $0.01");
+  const { cfg, mv, accts, sideMint } = await openMarket(ctx, p.series, p.side, p.seriesAccount);
+  const owner = ctx.signer;
+  // Phoenix rejects a crossing post-only order on chain; say so up front with the documented code
+  if (p.postOnly !== false) {
+    const best = p.way === "buy" ? mv.book.bestAsk : mv.book.bestBid;
+    if (best !== null && (p.way === "buy" ? price >= best : price <= best))
+      throw new EmbrTxError("BadParams", "a post-only order would cross the book (it would trade now)");
+  }
+  const ixs: Instruction[] = [
+    createAtaIdempotentIx({ payer: owner, owner: owner.address, mint: sideMint }),
+    createAtaIdempotentIx({ payer: owner, owner: owner.address, mint: cfg.usdMint }),
+  ];
+  const [seat] = await fetchRawMany(ctx.rpc, [getSeatAddress(mv.market, owner.address)]);
+  if (!seat) ixs.push(fromPhoenix(smClaimSeat({ market: mv.market, trader: owner.address }), owner));
+  // seat layout: discriminant 8, market 32, trader 32, approval_status u64 (1 = Approved)
+  else if (new DataView(seat.data.buffer, seat.data.byteOffset).getBigUint64(72, true) !== 1n)
+    throw new EmbrTxError("BookClosed", "this wallet's seat on the market is no longer approved");
+  ixs.push(
+    fromPhoenix(
+      phxPlaceLimit({
+        ...accts,
+        side: p.way === "buy" ? PhxSide.Bid : PhxSide.Ask,
+        priceInTicks: price / mv.header.tickSizeInQuoteAtomsPerBaseUnit,
+        numBaseLots: q / mv.header.baseLotSize,
+        kind: p.postOnly === false ? "limit" : "postOnly",
+      }),
+      owner,
+    ),
+  );
+  return { instructions: ixs };
+}
+
+export async function placeLimit(ctx: ActionContext, p: PlaceLimitParams): Promise<ActionResult> {
+  if (ctx.mock)
+    return mockRun(ctx, { type: "placeLimit", owner: ctx.signer.address, series: String(p.series), side: p.side, way: p.way, q: str(p.q), price: str(p.price), postOnly: p.postOnly ?? true });
+  return run(ctx, await placeLimitInstructions(ctx, p));
+}
+
+/** Cancel the listed orders (or every order of the wallet on that market) and withdraw everything to the wallet. */
+export async function cancelLimitInstructions(ctx: TxContext, p: { series: Address | string; side: Side; orders?: OrderRef[]; seriesAccount?: Series }): Promise<BuiltAction> {
+  // [] means "nothing selected", never "everything": only an absent list cancels all
+  if (p.orders !== undefined && p.orders.length === 0) throw new EmbrTxError("BadParams", "no orders to cancel");
+  const { cfg, accts, sideMint } = await openMarket(ctx, p.series, p.side, p.seriesAccount, false);
+  const owner = ctx.signer;
+  const ixs: Instruction[] = [
+    createAtaIdempotentIx({ payer: owner, owner: owner.address, mint: sideMint }),
+    createAtaIdempotentIx({ payer: owner, owner: owner.address, mint: cfg.usdMint }),
+  ];
+  if (p.orders) ixs.push(fromPhoenix(phxCancelByIds({ ...accts, orders: p.orders.map(parseOrderRef) }), owner));
+  else ixs.push(fromPhoenix(phxCancelAll(accts), owner));
+  ixs.push(fromPhoenix(phxWithdraw(accts), owner));
+  return { instructions: ixs };
+}
+
+export async function cancelLimit(ctx: ActionContext, p: { series: Address | string; side: Side; orders?: OrderRef[] }): Promise<ActionResult> {
+  if (ctx.mock) return mockRun(ctx, { type: "cancelLimit", owner: ctx.signer.address, series: String(p.series), side: p.side, ...(p.orders ? { orders: p.orders } : {}) });
+  return run(ctx, await cancelLimitInstructions(ctx, p));
+}
+
+/** Move filled proceeds (free funds in the market) to the wallet; resting orders stay. */
+export async function withdrawFillsInstructions(ctx: TxContext, p: { series: Address | string; side: Side; seriesAccount?: Series }): Promise<BuiltAction> {
+  const { cfg, accts, sideMint } = await openMarket(ctx, p.series, p.side, p.seriesAccount, false);
+  const owner = ctx.signer;
+  return {
+    instructions: [
+      createAtaIdempotentIx({ payer: owner, owner: owner.address, mint: sideMint }),
+      createAtaIdempotentIx({ payer: owner, owner: owner.address, mint: cfg.usdMint }),
+      fromPhoenix(phxWithdraw(accts), owner),
+    ],
+  };
+}
+
+export async function withdrawFills(ctx: ActionContext, p: { series: Address | string; side: Side }): Promise<ActionResult> {
+  if (ctx.mock) return mockRun(ctx, { type: "withdrawFills", owner: ctx.signer.address, series: String(p.series), side: p.side });
+  return run(ctx, await withdrawFillsInstructions(ctx, p));
+}
+
+/** Read a wallet's resting orders straight from one market account (the API's /v1/orders does this for every market). */
+export function ordersFromMarket(data: Uint8Array, owner: string, nowTs = Math.floor(Date.now() / 1000)) {
+  return decodeOrders(data, { trader: owner, unixTimestamp: BigInt(nowTs) }).map((o) => ({
+    id: orderRef(o),
+    way: (o.side === "bid" ? "buy" : "sell") as OrderWay,
+    price: o.price,
+    q: o.size,
+  }));
+}

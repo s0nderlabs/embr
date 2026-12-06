@@ -100,7 +100,7 @@ export type ApiErrorCode = "RateLimited" | "TurnstileFailed" | "NotFound" | "Bad
 /** Raised client-side (before or after sending), never by the program. */
 export type ClientErrorCode =
   | "NotEnoughLiquidity" | "SlippageTooHigh" | "WalletRejected" | "BlockhashExpired" | "RpcUnavailable"
-  | "SimulationFailed" | "PhoenixError";
+  | "SimulationFailed" | "PhoenixError" | "BookClosed";
 /** Forecast resolver (embr-resolve program, last in, first cut). */
 export type ResolveErrorCode = "ForecastClosed" | "ForecastNotResolvable" | "ForecastNotSettled" | "NothingToRedeem";
 export type ErrorCode = ProgramErrorCode | ApiErrorCode | ClientErrorCode | ResolveErrorCode;
@@ -389,6 +389,37 @@ export interface BookResponse {
   last: Micro | null;
   spread: Micro | null;
   updatedTs: Ts;
+  /** true = the market is open (Phoenix Seat Manager): anyone can post resting limit orders here. */
+  openBook: boolean;
+}
+
+/** GET /v1/orders?owner= : the wallet's resting limit orders and fills waiting to be withdrawn. */
+export interface OrdersResponse {
+  orders: OpenOrderItem[];
+  /** Proceeds of filled orders still inside a market (withdrawFills / cancelLimit moves them). */
+  unsettled: UnsettledFunds[];
+}
+export interface OpenOrderItem {
+  /** "b-<ticks>-<seq>" / "a-<ticks>-<seq>": pass to cancelLimit({ orders: [id] }). */
+  id: string;
+  series: Address;
+  gpu: GpuId;
+  month: number;
+  /** Which token. */
+  side: Side;
+  /** buy = resting bid (tUSD locked), sell = resting ask (tokens locked). */
+  way: "buy" | "sell";
+  price: Micro;
+  /** Remaining size (base units). */
+  q: Units;
+}
+export interface UnsettledFunds {
+  series: Address;
+  side: Side;
+  /** tUSD from filled sells (micro-dollars). */
+  usd: Micro;
+  /** Tokens from filled buys (base units). */
+  q: Units;
 }
 
 export interface TradeItem {
@@ -794,6 +825,9 @@ export type MockAction =
   | { type: "lockIncome"; owner: Address; series: Address; q: Units; maxPrice?: Micro; payee?: Address }
   | { type: "buyLong" | "buyShort"; owner: Address; series: Address; q: Units; maxPrice?: Micro; daily?: boolean; payee?: Address }
   | { type: "sellLong" | "sellShort"; owner: Address; series: Address; q: Units; minPrice?: Micro }
+  | { type: "placeLimit"; owner: Address; series: Address; side: Side; way: "buy" | "sell"; q: Units; price: Micro; postOnly?: boolean }
+  | { type: "cancelLimit"; owner: Address; series: Address; side: Side; orders?: string[] }
+  | { type: "withdrawFills"; owner: Address; series: Address; side: Side }
   | { type: "streamOut"; owner: Address; series: Address; side: Side; q: Units; payee?: Address; daily?: boolean }
   | { type: "exitPosition"; owner: Address; position: Address }
   | { type: "collect"; owner: Address; position: Address }

@@ -37,6 +37,7 @@ import type {
   TradeItem,
   WhoRunsOnWhat,
   LabsAbout,
+  OrdersResponse,
   LearnUpdated,
 } from "./types";
 
@@ -125,6 +126,8 @@ export function createApi(opts: ApiOptions = {}) {
     trades: (series: string, q: { side?: Side; limit?: number } = {}) => get<TradeItem[]>(`/v1/trades/${enc(series)}`, q),
 
     positions: (owner: string) => get<PositionItem[]>("/v1/positions", { owner }),
+    /** Resting limit orders + fills waiting to be withdrawn (open-book markets). */
+    orders: (owner: string) => get<OrdersResponse>("/v1/orders", { owner }),
     intents: (owner: string) => get<IntentItem[]>("/v1/intents", { owner }),
     activity: (q: { wallet?: string; limit?: number } = {}) => get<ActivityItem[]>("/v1/activity", q),
     stats: () => get<StatsResponse>("/v1/stats"),
