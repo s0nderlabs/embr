@@ -45,7 +45,7 @@ Path `packages/client`, workspace link. Modules:
 
 **Previews** (client functions, and the same shapes from `POST /v1/preview`):
 
-- `TradePreview` (lockCost, lockIncome, buy, sell): `{ok, error?, venue, avgPrice, worstPrice, bestPrice, slippageBps, feeUsd, maxFillable, cost, maxLoss, bestCase, worstCase, dailyPayEstimate, rentLamports, networkFeeLamports}`. Computed by walking the Phoenix book. `cost` = tUSD paid (buy) or received (sell). `bestCase` / `worstCase` = signed net for the whole month. `rentLamports` is refundable rent (Position, ATAs), shown apart from `networkFeeLamports`.
+- `TradePreview` (lockCost, lockIncome, buy, sell): `{ok, error?, venue, avgPrice, worstPrice, bestPrice, slippageBps, feeUsd, maxFillable, cost, maxLoss, bestCase, worstCase, dailyPayEstimate, paidNow, rentLamports, networkFeeLamports}`. Computed by walking the Phoenix book. `paidNow` = what a daily position pays straight back in the same transaction (the month days already settled, `series.owed(side, q)`), 0 when not daily; net cost = `cost - paidNow`. `cost` = tUSD paid (buy) or received (sell). `bestCase` / `worstCase` = signed net for the whole month. `rentLamports` is refundable rent (Position, ATAs), shown apart from `networkFeeLamports`.
 - `ExitPreview`: `{ok, error?, venue, proceeds, repay, net, needsUsd?, rentLamports, networkFeeLamports}` (unstream needs `tUSD >= paid` in the wallet first; `needsUsd` says how much is missing).
 - `IntentPreview`: `{ok, error?, escrowUsd, refundOnExecute, refundOnExpiry, expiryTs, rentLamports, networkFeeLamports}`.
 - `ForecastPreview`: `{ok, error?, side, amountUsd, shares, avgPrice, maxPayout, priceImpactBps, rentLamports, networkFeeLamports}`.

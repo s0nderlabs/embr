@@ -19,7 +19,7 @@ import {
   tradePreview,
   type TradeContext,
 } from "../src/previews";
-import type { SeriesMath } from "../src/math";
+import { owed, type SeriesMath } from "../src/math";
 
 const PHX = join(import.meta.dir, "..", "..", "phoenix", "test", "fixtures");
 // The Dec 5 devnet proof market (real bytes): one ask level, 6 tokens @ $4.60, Active, 0 bps fee.
@@ -72,6 +72,15 @@ describe("payout math", () => {
   });
 });
 
+describe("paidNow", () => {
+  test("a daily lock pays back series.owed for the filled q; a plain buy pays back nothing", () => {
+    const c = ctx();
+    const p = lockCostPreview(c, 2_000_000n);
+    expect(BigInt(p.paidNow)).toBe(owed(c.series, "long", 2_000_000n));
+    expect(tradePreview(c, { side: "long", action: "buy", q: 2_000_000n }).paidNow).toBe("0");
+  });
+});
+
 describe("lockCostPreview", () => {
   test("2 tokens walk two ask levels", () => {
     const p = lockCostPreview(ctx(), 2_000_000n);
@@ -89,6 +98,7 @@ describe("lockCostPreview", () => {
       bestCase: "5597741",
       worstCase: "-2921613",
       dailyPayEstimate: "150967",
+      paidNow: owed(ctx().series, "long", 2_000_000n).toString(),
       // Long ATA missing + the Position.
       rentLamports: String(2_039_280n + 2_540_400n),
       networkFeeLamports: "5000",

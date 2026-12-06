@@ -236,7 +236,7 @@ export function txPayloads(st: LiveState, tx: TxInput, o: IngestOptions): Payloa
 }
 
 function emptyPreview() {
-  return { ok: true, venue: "phoenix" as const, avgPrice: "0", worstPrice: "0", bestPrice: "0", slippageBps: 0, feeUsd: "0", maxFillable: "0", cost: "0", maxLoss: "0", bestCase: "0", worstCase: "0", dailyPayEstimate: "0", rentLamports: "0", networkFeeLamports: "0" };
+  return { ok: true, venue: "phoenix" as const, avgPrice: "0", worstPrice: "0", bestPrice: "0", slippageBps: 0, feeUsd: "0", maxFillable: "0", cost: "0", maxLoss: "0", bestCase: "0", worstCase: "0", dailyPayEstimate: "0", paidNow: "0", rentLamports: "0", networkFeeLamports: "0" };
 }
 
 function closeIntent(st: LiveState, address: string, state: IntentItem["state"], signature?: string): void {

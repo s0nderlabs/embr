@@ -1505,7 +1505,7 @@ export class MockEngine {
     const zero = "0";
     const base: TradePreview = {
       ok: false, venue: "phoenix", avgPrice: zero, worstPrice: zero, bestPrice: zero, slippageBps: 0, feeUsd: zero, maxFillable: zero,
-      cost: zero, maxLoss: zero, bestCase: zero, worstCase: zero, dailyPayEstimate: zero,
+      cost: zero, maxLoss: zero, bestCase: zero, worstCase: zero, dailyPayEstimate: zero, paidNow: zero,
       rentLamports: s(action === "buy" ? ATA_RENT + (daily ? POSITION_RENT : 0n) : 0n), networkFeeLamports: s(NETWORK_FEE),
     };
     if (q <= 0n) return { ...base, error: "ZeroAmount" };
@@ -1534,6 +1534,7 @@ export class MockEngine {
       bestCase: s(action === "buy" ? bestPay - cost : cost - worstPay),
       worstCase: s(action === "buy" ? worstPay - cost : cost - bestPay),
       dailyPayEstimate: s(action === "buy" && daily ? daily1 : 0n),
+      paidNow: s(action === "buy" && daily ? owed(m, side, qq) : 0n),
     };
     if (!out.ok) out.error = "NotEnoughLiquidity";
     return out;

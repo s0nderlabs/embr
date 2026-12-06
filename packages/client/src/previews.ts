@@ -27,7 +27,7 @@ import {
   type Series,
 } from "./decode";
 import { MarketStatus } from "@embr/phoenix";
-import { clamp, ringFromSlots, sync, TRADE_LOT, U, type SeriesMath, type Side } from "./math";
+import { clamp, owed, ringFromSlots, sync, TRADE_LOT, U, type SeriesMath, type Side } from "./math";
 import { ata, marketForSide, mintForSide } from "./pda";
 import { LAMPORTS_PER_SIGNATURE } from "./tx";
 import { getIntentSize, getPositionSize } from "./generated";
@@ -133,6 +133,7 @@ function emptyTrade(rentLamports: bigint, fee: bigint, error?: ErrorCode): Trade
     bestCase: z,
     worstCase: z,
     dailyPayEstimate: z,
+    paidNow: z,
     rentLamports: s(rentLamports),
     networkFeeLamports: s(fee),
   };
@@ -205,6 +206,8 @@ export function tradePreview(ctx: TradeContext, r: TradeRequest): TradePreview {
     bestCase: s(r.action === "buy" ? bestPay - cost : cost - worstPay),
     worstCase: s(r.action === "buy" ? worstPay - cost : cost - bestPay),
     dailyPayEstimate: s(daily ? dailyPay(st, r.side, w.filled, ctx.x) : 0n),
+    // stream_out pays series.owed(side, q) straight back (programs/embr series.rs, after sync)
+    paidNow: s(daily ? owed(st, r.side, w.filled) : 0n),
     rentLamports: s(rent),
     networkFeeLamports: s(fee),
   };

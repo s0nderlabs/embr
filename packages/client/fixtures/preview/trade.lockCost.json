@@ -12,6 +12,7 @@
   "bestCase": "457200000",
   "worstCase": "-237800000",
   "dailyPayEstimate": "7548387",
+  "paidNow": "225000000",
   "rentLamports": "4579680",
   "networkFeeLamports": "15000"
 }

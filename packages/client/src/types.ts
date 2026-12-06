@@ -654,6 +654,9 @@ export interface TradePreview {
   worstCase: Micro;
   /** Estimated pay per day at today's index value (daily positions), micro-dollars. */
   dailyPayEstimate: Micro;
+  /** What a daily position pays straight back in the same transaction: the days of the month
+   *  already settled (series.owed at the synced series). 0 when not daily. Net cost = cost - paidNow. */
+  paidNow: Micro;
   /** Refundable rent (Position, ATAs) shown separately. */
   rentLamports: Lamports;
   networkFeeLamports: Lamports;
