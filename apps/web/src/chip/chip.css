@@ -1,0 +1,1587 @@
+/* ======================================================================
+   Shared parts of a Chip page. Directions restyle these through tokens
+   and a few overrides; structure and behaviour stay one.
+   ====================================================================== */
+
+/* ---- rolling numbers ------------------------------------------------- */
+.roll {
+  display: inline-flex;
+  white-space: pre;
+}
+.roll-c {
+  display: inline-block;
+}
+.roll-c.is-digit {
+  font-variant-numeric: tabular-nums;
+}
+.roll-c.is-in {
+  animation: roll-up var(--dur-number) var(--ease-swap) both;
+}
+
+@keyframes roll-up {
+  from {
+    translate: 0 0.34em;
+    opacity: 0;
+    filter: blur(0.05em);
+  }
+}
+@keyframes roll-down {
+  from {
+    translate: 0 -0.34em;
+    opacity: 0;
+    filter: blur(0.05em);
+  }
+}
+
+/* ---- price chart ----------------------------------------------------- */
+.pc {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pc {
+  min-width: 0;
+}
+/* out of flow, so the drawing can never hold its own container open when the page narrows */
+.pc svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.pc-line {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pc-after {
+  opacity: 0.28;
+}
+.pc-area {
+  transition: opacity var(--dur-quick) ease-out;
+}
+.pc[data-reading] .pc-area {
+  opacity: 0.45;
+}
+.pc-wipe {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: pc-wipe var(--dur-hero) var(--ease-glide) both;
+}
+@keyframes pc-wipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pc-dot {
+  fill: var(--ground);
+  stroke: var(--ember);
+  stroke-width: 1.6;
+  animation: pc-dot var(--dur-arrive) var(--ease-pop) both;
+  transition: opacity var(--dur-quick) ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pc-dot {
+  from {
+    scale: 0;
+    opacity: 0;
+  }
+}
+.pc-today {
+  transition: opacity var(--dur-quick) ease-out;
+}
+.pc-now {
+  fill: var(--ember);
+  stroke: var(--ground);
+  stroke-width: 3;
+}
+.pc-halo {
+  fill: var(--ember);
+  opacity: 0.22;
+}
+.pc-read line {
+  stroke: var(--ink-4);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.pc-read circle {
+  fill: var(--ember);
+  stroke: var(--ground);
+  stroke-width: 3.5;
+}
+.pc-level line {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+.pc-level-tag {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--r-full);
+  background: var(--float);
+  box-shadow: var(--shadow-rest), inset 0 0 0 1px var(--hair);
+  font-size: var(--t-small);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  translate: 0 -50%;
+  pointer-events: none;
+  transition: top var(--dur-arrive) var(--ease-glide);
+}
+.pc-mark {
+  fill: var(--ink-4);
+  transition: fill var(--dur-quick) ease-out, scale var(--dur-base) var(--ease-pop);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pc-mark.is-seeded {
+  fill: none;
+  stroke: var(--ink-4);
+  stroke-width: 1.2;
+}
+.pc-mark[data-on] {
+  fill: var(--ember);
+  stroke: none;
+  scale: 1.35;
+}
+.pc-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+/* a look's own layers, under and over the line */
+.pc-under,
+.pc-over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pc-over {
+  z-index: 2;
+}
+/* ---- the sentence ---------------------------------------------------- */
+.say-line {
+  font-size: var(--t-say);
+  line-height: 1.5;
+  font-weight: 660;
+  letter-spacing: -0.03em;
+  word-spacing: 0.04em;
+  font-variation-settings: "ROND" var(--rond-full);
+  text-wrap: balance;
+}
+
+.say-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+  height: 1.3em;
+  padding: 0 0.22em 0 0.34em;
+  border-radius: var(--r-full);
+  vertical-align: baseline;
+  line-height: 1.3;
+  font: inherit;
+  letter-spacing: inherit;
+  font-variation-settings: inherit;
+  white-space: nowrap;
+  transition: scale 420ms var(--ease-chip), box-shadow var(--dur-base) ease-out, background-color var(--dur-quick) ease-out;
+}
+.say-chip[data-kind="ctx"] {
+  background: var(--say-ctx);
+  color: var(--say-ctx-ink);
+}
+.say-chip[data-kind="num"] {
+  background: var(--say-num);
+  color: var(--say-num-ink);
+}
+.say-chip:active {
+  scale: 0.97;
+}
+.say-chip[data-open] {
+  scale: 1.04;
+  box-shadow: 0 0 0 3px var(--ground), 0 0 0 5.5px currentColor;
+}
+.say-caret {
+  width: 0.5em;
+  height: 0.5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition: rotate var(--dur-base) var(--ease-glide);
+}
+.say-chip[data-open] .say-caret {
+  rotate: 180deg;
+}
+@media (hover: hover) and (pointer: fine) {
+  .say-chip:hover {
+    scale: 1.02;
+  }
+  .say-chip[data-open]:hover {
+    scale: 1.04;
+  }
+}
+
+/* what follows the sentence: the money, said plainly */
+.out {
+  display: grid;
+  gap: 14px;
+}
+.out-line {
+  font-size: calc(var(--t-say) * 0.62);
+  line-height: 1.25;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  color: var(--ink-2);
+  font-variation-settings: "ROND" var(--rond-warm);
+}
+.out-line b {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---- picker surface -------------------------------------------------- */
+.pk {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.pk-veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, #070614 44%, transparent);
+  opacity: 1;
+  transition: opacity var(--dur-arrive) linear;
+}
+.pk[data-kind="pop"] .pk-veil {
+  background: transparent;
+}
+.pk-box {
+  position: absolute;
+  background: var(--float);
+  color: var(--ink);
+  box-shadow: var(--shadow-float), inset 0 0 0 1px var(--hair);
+}
+@starting-style {
+  .pk-veil {
+    opacity: 0;
+  }
+}
+.pk[data-closing] .pk-veil {
+  opacity: 0;
+  transition-duration: var(--dur-quick);
+}
+
+/* anchored popover: grows out of the chip that opened it */
+.pk[data-kind="pop"] .pk-box {
+  border-radius: 30px;
+  padding: 10px;
+  opacity: 1;
+  scale: 1;
+  transition: opacity var(--dur-base) var(--ease-glide), scale var(--dur-base) var(--ease-glide);
+}
+@starting-style {
+  .pk[data-kind="pop"] .pk-box {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+.pk[data-kind="pop"][data-closing] .pk-box {
+  opacity: 0;
+  scale: 0.98;
+  transition-duration: var(--dur-quick);
+}
+
+/* bottom sheet: rises under the thumb */
+.pk[data-kind="sheet"] .pk-box {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: calc(100dvh - 56px);
+  overflow: auto;
+  border-radius: 32px 32px 0 0;
+  padding: 6px 12px calc(var(--safe-bottom) + 12px);
+  box-shadow: var(--shadow-sheet);
+  translate: 0 0;
+  transition: translate var(--dur-arrive) var(--ease-glide);
+}
+@starting-style {
+  .pk[data-kind="sheet"] .pk-box {
+    translate: 0 100%;
+  }
+}
+.pk[data-kind="sheet"][data-closing] .pk-box {
+  translate: 0 100%;
+  transition-duration: 220ms;
+}
+.pk-grab {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  touch-action: none;
+  cursor: grab;
+}
+.pk-grab i {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--fill-2);
+}
+
+/* centred dialog on a wide screen */
+.pk[data-kind="dialog"] {
+  display: grid;
+  place-items: center;
+}
+.pk[data-kind="dialog"] .pk-box {
+  position: relative;
+  border-radius: 34px;
+  padding: 14px;
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  transition: opacity var(--dur-base) var(--ease-glide), scale var(--dur-arrive) var(--ease-glide),
+    translate var(--dur-arrive) var(--ease-glide);
+}
+@starting-style {
+  .pk[data-kind="dialog"] .pk-box {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 12px;
+  }
+}
+.pk[data-kind="dialog"][data-closing] .pk-box {
+  opacity: 0;
+  scale: 0.98;
+  transition-duration: var(--dur-quick);
+}
+
+/* ---- picker contents ------------------------------------------------- */
+.pick-head {
+  padding: 14px 16px 12px;
+}
+.pick-head h3 {
+  font-size: var(--t-title);
+  line-height: 1.2;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  font-variation-settings: "ROND" var(--rond-warm);
+}
+.pick-head p {
+  margin-top: 5px;
+  font-size: var(--t-sub);
+  line-height: 1.35;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.pick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px 10px 16px;
+  border-radius: 22px;
+  text-align: left;
+  transition: background-color 100ms ease-out, scale var(--dur-press) ease-out;
+}
+.pick-row:active {
+  scale: 0.985;
+}
+.pick-row[aria-pressed="true"] {
+  background: var(--fill);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pick-row:hover {
+    background: var(--fill);
+  }
+}
+.pick-main {
+  display: grid;
+  gap: 1px;
+}
+.pick-main b {
+  font-weight: 640;
+  font-size: var(--t-body);
+}
+.pick-main small {
+  font-size: var(--t-sub);
+  color: var(--ink-3);
+}
+.pick-tag {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--r-full);
+  background: var(--fill-2);
+  font-size: var(--t-sub);
+  font-weight: 640;
+  line-height: 34px;
+  font-variation-settings: "ROND" var(--rond-data);
+  transition: background-color var(--dur-quick) ease-out, color var(--dur-quick) ease-out;
+}
+.pick-row[aria-pressed="true"] .pick-tag {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.pick-ladder {
+  list-style: none;
+  margin: 0;
+  padding: 4px 16px 14px;
+  display: grid;
+  gap: 10px;
+}
+.pick-ladder li {
+  display: grid;
+  grid-template-columns: 64px 1fr 56px;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--t-sub);
+  font-weight: 600;
+  font-variation-settings: "ROND" var(--rond-data);
+  color: var(--ink-3);
+  transition: color var(--dur-quick) ease-out;
+}
+.pick-ladder li[data-used] {
+  color: var(--ink);
+}
+.pick-ladder small {
+  font-size: var(--t-small);
+  text-align: right;
+  color: var(--ink-3);
+}
+.pick-bar {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.pick-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--ember);
+  transform-origin: left center;
+  transition: scale var(--dur-base) var(--ease-glide);
+}
+
+/* ---- hours ----------------------------------------------------------- */
+.hrs {
+  display: grid;
+  gap: 12px;
+  padding: 4px 6px 8px;
+}
+.hrs-field {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 20px;
+  border-radius: 24px;
+  background: var(--fill);
+}
+.hrs-field input {
+  width: 3.4ch;
+  min-width: 0;
+  flex: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: 52px;
+  line-height: 1;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  font-variation-settings: "ROND" var(--rond-warm);
+  field-sizing: content;
+}
+.hrs-field span {
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.hrs-field em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: var(--t-small);
+  color: var(--ink-4);
+}
+.hrs-track {
+  position: relative;
+  height: 64px;
+  border-radius: var(--r-full);
+  background: var(--fill);
+  touch-action: none;
+  cursor: ew-resize;
+}
+.hrs-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 6px;
+  border-radius: var(--r-full);
+  background: var(--ember);
+}
+.hrs-fill b {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--float);
+  color: var(--ink);
+  box-shadow: 0 2px 8px color-mix(in oklch, #000 22%, transparent);
+  transition: scale var(--dur-base) var(--ease-chip);
+}
+.hrs-track[data-held] .hrs-fill b {
+  scale: 0.9;
+}
+.hrs-fill svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hrs-steps {
+  display: flex;
+  gap: 6px;
+}
+.hrs-steps button {
+  flex: 1;
+  height: 40px;
+  border-radius: var(--r-full);
+  background: var(--fill);
+  font-size: var(--t-sub);
+  font-weight: 620;
+  color: var(--ink-2);
+  transition: background-color var(--dur-quick) ease-out, color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.hrs-steps button:active {
+  scale: 0.94;
+}
+.hrs-steps button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/*
+  ---- before you sign ----
+  Read top to bottom like a receipt, set left: the sentence said back with its values marked, what
+  leaves your pocket now, the two ends of what can happen drawn to scale on one bar, then the small
+  print as plain rows.
+*/
+.sign {
+  display: grid;
+  padding: 14px 14px 12px;
+}
+.sign-eyebrow {
+  font-size: var(--t-small);
+  font-weight: 620;
+  color: var(--ink-3);
+}
+.sign-say {
+  margin-top: 10px;
+  font-size: 23px;
+  line-height: 1.5;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+  font-variation-settings: "ROND" var(--rond-warm);
+}
+.sign-v {
+  padding: 0.12em 0.42em 0.14em;
+  border-radius: 999px;
+  background: var(--fill-2);
+  white-space: nowrap;
+}
+.sign-v[data-kind="num"] {
+  color: var(--ember);
+}
+.sign-hero {
+  display: grid;
+  gap: 4px;
+  margin: 24px 0 20px;
+}
+.sign-amount {
+  font-size: 52px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variation-settings: "ROND" var(--rond-warm);
+}
+.sign-sub {
+  font-size: var(--t-small);
+  font-weight: 560;
+  color: var(--ink-3);
+}
+.sign-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+  padding: 16px 18px 18px;
+  border-radius: 24px;
+  background: var(--fill);
+}
+.sign-end {
+  display: grid;
+  gap: 2px;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.sign-end b {
+  font-size: 19px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variation-settings: "ROND" var(--rond-data);
+}
+.sign-end[data-up] {
+  text-align: right;
+}
+.sign-end[data-up] b {
+  color: var(--up);
+}
+.sign-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+.sign-bar i {
+  flex: 1 1 0;
+  min-width: 10px;
+  border-radius: 3px;
+  transition: flex-grow var(--dur-arrive) var(--ease-glide);
+}
+.sign-bar i[data-dn] {
+  border-radius: 5px 3px 3px 5px;
+  background: color-mix(in oklch, var(--down) 55%, transparent);
+}
+.sign-bar i[data-up] {
+  border-radius: 3px 5px 5px 3px;
+  background: var(--up);
+}
+.sign-rows {
+  margin: 6px 0 0;
+  padding: 0 4px;
+}
+.sign-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+}
+.sign-rows > div + div {
+  box-shadow: inset 0 1px 0 var(--hair);
+}
+.sign-rows dt {
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.sign-rows dd {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 620;
+  font-variation-settings: "ROND" var(--rond-data);
+}
+.sign-free {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  background: color-mix(in oklch, var(--up) 16%, transparent);
+  color: var(--up);
+  font-size: var(--t-small);
+}
+.sign-note {
+  margin: 10px 4px 16px;
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+.sign[data-phase="failed"] .sign-note {
+  color: var(--down);
+}
+
+/* hold to sign: the pill fills while you hold, and signs when it is full */
+.hold {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 62px;
+  border-radius: var(--r-full);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 640;
+  font-variation-settings: "ROND" var(--rond-warm);
+  overflow: hidden;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition: scale var(--dur-base) var(--ease-glide), opacity var(--dur-quick) ease-out;
+}
+.hold[disabled] {
+  opacity: 0.45;
+}
+.hold[data-holding] {
+  scale: 0.97;
+}
+.hold span {
+  position: relative;
+}
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-glide);
+}
+.hold[data-holding] .hold-fill {
+  animation: hold-fill 820ms linear forwards;
+}
+.hold[data-busy] .hold-fill {
+  transform: scaleX(1);
+  transition: none;
+}
+@keyframes hold-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.sign-done {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 26px 10px 6px;
+  text-align: center;
+}
+.sign-done h3 {
+  margin-top: 10px;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  font-variation-settings: "ROND" var(--rond-full);
+}
+.sign-done p {
+  max-width: 22em;
+  margin-bottom: 18px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.sign-done .pill {
+  width: 100%;
+  height: 62px;
+}
+.sign-check {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--ember);
+  color: var(--on-ember);
+  animation: check-in var(--dur-stage) var(--ease-pop) both;
+}
+.sign-check svg {
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  animation: check-draw 420ms 180ms var(--ease-glide) forwards;
+}
+@keyframes check-in {
+  from {
+    scale: 0.5;
+    opacity: 0;
+    rotate: -40deg;
+  }
+}
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- segmented tabs with a sliding thumb ----------------------------- */
+.seg {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  padding: 4px;
+  border-radius: var(--r-full);
+  background: var(--fill);
+}
+.seg-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: var(--r-full);
+  background: var(--float);
+  box-shadow: var(--shadow-rest);
+  translate: calc(var(--i) * 100%) 0;
+  transition: translate 380ms var(--ease-chip);
+}
+.seg button {
+  position: relative;
+  min-width: 68px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-full);
+  font-size: var(--t-sub);
+  font-weight: 620;
+  color: var(--ink-3);
+  transition: color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.seg button:active {
+  scale: 0.95;
+}
+.seg button[aria-selected="true"] {
+  color: var(--ink);
+}
+.seg-quiet {
+  background: transparent;
+}
+.seg-quiet .seg-thumb {
+  background: var(--fill-2);
+  box-shadow: none;
+}
+.seg-quiet button {
+  min-width: 56px;
+  height: 34px;
+  font-size: var(--t-small);
+  font-variation-settings: "ROND" var(--rond-data);
+}
+
+/* ---- theme disc: sun, moon, or half and half for "follow the device" -- */
+.theme-disc {
+  position: relative;
+}
+.theme-disc svg {
+  position: absolute;
+  inset: 13px;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  rotate: -50deg;
+  scale: 0.6;
+  transition: opacity var(--dur-base) ease-out, rotate var(--dur-arrive) var(--ease-glide), scale var(--dur-arrive) var(--ease-glide);
+}
+.theme-disc svg .is-solid {
+  fill: currentColor;
+  stroke: none;
+}
+.theme-disc svg .is-back {
+  opacity: 0.5;
+}
+.theme-disc[data-theme-choice="light"] .td-sun,
+.theme-disc[data-theme-choice="dark"] .td-moon,
+.theme-disc[data-theme-choice="glass"] .td-glass,
+.theme-disc[data-theme-choice="system"] .td-auto {
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
+}
+
+/* ---- who posted today's price ---------------------------------------- */
+.posted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
+/*
+  ---- why the price is what it is (the new layout) ----
+  The number, then each cloud as a bar on one scale, cheapest first, with the middle drawn as one
+  dotted line down through all of them. The row that IS the middle is the one in colour.
+*/
+.wp {
+  padding: 12px 12px 6px;
+}
+.wp-label {
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--ink-3);
+}
+.wp-num {
+  margin-top: 4px;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 640;
+  letter-spacing: -0.04em;
+}
+.wp-sub {
+  margin-top: 8px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.wp-list {
+  --name: 124px;
+  --tag: 56px;
+  position: relative;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wp-list::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: calc(var(--name) + (100% - var(--name) - var(--tag)) * var(--mid));
+  border-left: 1.5px dotted color-mix(in oklch, var(--ember) 70%, transparent);
+  pointer-events: none;
+}
+.wp-list li {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr) var(--tag);
+  align-items: center;
+  height: 32px;
+  font-size: 14px;
+}
+.wp-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 10px;
+}
+.wp-name a {
+  font-weight: 580;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: color var(--dur-quick) ease-out;
+}
+.wp-name small {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.wp-bar {
+  display: block;
+  height: 8px;
+}
+.wp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--ink) 13%, transparent);
+}
+.wp-list b {
+  font-weight: 600;
+  text-align: right;
+  color: var(--ink-2);
+}
+.wp-list li[data-mid] :is(a, b) {
+  font-weight: 660;
+  color: var(--ink);
+}
+.wp-list li[data-mid] .wp-bar i {
+  background: var(--ember);
+}
+.wp-list li[data-beside] :is(a, b) {
+  color: var(--ink-3);
+}
+.wp-list li[data-beside] .wp-bar i {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--ink) 16%, transparent);
+}
+.wp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-top: 12px;
+  padding-top: 8px;
+  box-shadow: inset 0 1px 0 var(--hair);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.wp-by,
+.wp-ev {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-weight: 560;
+  color: var(--ink-3);
+  transition: color var(--dur-quick) ease-out, background-color var(--dur-quick) ease-out;
+}
+.wp-by svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.wp-by i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.wp-ev svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wp-said {
+  flex-basis: 100%;
+  padding: 2px 0 8px;
+  line-height: 1.4;
+  animation: wp-said 220ms var(--ease-glide) backwards;
+}
+@keyframes wp-said {
+  from {
+    opacity: 0;
+    translate: 0 -3px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .wp-name a:hover,
+  .wp-by:hover,
+  .wp-ev:hover {
+    color: var(--ink);
+  }
+  :is(.wp-by, .wp-ev):hover {
+    background: color-mix(in oklch, var(--ink) 5%, transparent);
+  }
+}
+
+/* ---- price explained, cloud by cloud --------------------------------- */
+.clouds {
+  display: grid;
+  gap: 18px;
+}
+
+/* ---- a coin inside a sentence chip ----------------------------------- */
+/* The pill sits on the sentence's baseline by its WORD, not by the little drawing before it: a
+   pill that starts with a drawing used to hang about 3 px lower than its neighbours. */
+.say-chip-in {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.22em;
+}
+.say-chip-in > :is(.say-glyph, .coin) {
+  align-self: center;
+}
+.say-chip .coin {
+  font-size: 0.74em;
+  vertical-align: 0;
+}
+
+/* ---- trigger price stepper -------------------------------------------- */
+.trig {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 14px;
+}
+.trig-value {
+  text-align: center;
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 640;
+  letter-spacing: -0.04em;
+  font-variation-settings: "ROND" var(--rond-full);
+}
+.trig .disc svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ---- who is speaking: the kind of sentence ---------------------------- */
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kinds button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-full);
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition: color var(--dur-quick) ease-out, background-color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.kinds button:active {
+  scale: 0.96;
+}
+.kinds button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kinds button:not([aria-pressed="true"]):hover {
+    color: var(--ink);
+    background: var(--fill);
+  }
+}
+
+/* ---- who runs on this chip -------------------------------------------- */
+.runs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-sub);
+  color: var(--ink-2);
+}
+.runs .coins {
+  font-size: 26px;
+}
+.runs b {
+  font-weight: 620;
+  color: var(--ink);
+}
+
+/* ---- the time still to come, drawn into the chart ---------------------- */
+.pc-ahead .is-good {
+  fill: color-mix(in oklch, var(--ember) 22%, transparent);
+}
+.pc-ahead .is-rest {
+  fill: color-mix(in oklch, var(--ink) 2.5%, transparent);
+}
+.pc-ahead-word,
+.pc-ahead-end {
+  position: absolute;
+  z-index: 1;
+  font-size: var(--t-small);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pc-ahead-word {
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-2);
+  white-space: normal;
+  text-wrap: balance;
+  transition: top var(--dur-arrive) var(--ease-glide);
+}
+/* the words above the line hang from it, however many lines they take */
+.pc-ahead-word.is-above {
+  translate: 0 calc(-100% - 20px);
+}
+.pc-ahead-word[data-good] {
+  font-weight: 640;
+  color: var(--ink);
+}
+.pc-ahead-word {
+  font-size: var(--t-sub);
+  font-variant-numeric: tabular-nums;
+}
+.pc-ahead-end {
+  right: 0;
+  color: var(--ink-3);
+}
+
+/* ---- glyphs before the values ----------------------------------------- */
+.say-glyph {
+  flex: none;
+  width: 0.62em;
+  height: 0.62em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+/* ---- a value's editor, standing where the sentence stood --------------- */
+.say-line[hidden] {
+  display: none;
+}
+.say-edit {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 460px);
+  animation: edit-in 380ms var(--ease-glide) both;
+}
+@keyframes edit-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 10px;
+  }
+}
+.say-edit .pick-head {
+  padding: 0 0 6px;
+}
+.say-edit .pick-head h3 {
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.15;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  font-variation-settings: "ROND" var(--rond-full);
+}
+.say-edit .pick-list,
+.say-edit .pick-ladder {
+  padding: 0;
+}
+.say-edit .hrs,
+.say-edit .trig {
+  padding-left: 0;
+  padding-right: 0;
+}
+.say-done {
+  justify-self: start;
+  height: 44px;
+  margin-top: 8px;
+  padding: 0 24px;
+  font-size: var(--t-sub);
+}
+
+/* a chip's row in the chip list: the labs that run on it, as their logos */
+.pick-labs {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.pick-labs .coins {
+  font-size: 15px;
+}
+
+/*
+  ---- a pill you can feel (after hunch, measured Dec 6) ----
+  A filled pill in the sentence gets two hairlines of light: a soft sheen over its top half and a
+  one-pixel rim, lit above and shaded below. Nothing else changes; it is the difference between a
+  coloured word and a thing you can press.
+*/
+.say-chip {
+  position: relative;
+}
+.say-chip::before,
+.say-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.say-chip::before {
+  background: linear-gradient(light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.14)), transparent 60%);
+  box-shadow: 0 1px 2px light-dark(rgb(15 31 82 / 0.1), rgb(0 0 0 / 0.22));
+  opacity: 0.6;
+}
+.say-chip::after {
+  box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.14)), inset 0 -1px 0 light-dark(rgb(15 31 82 / 0.09), rgb(0 0 0 / 0.22));
+}
+/* where the sentence is set as plain words (no pill behind them), there is nothing to light */
+
+.say-tie {
+  white-space: nowrap;
+}
+/* a second sentence in the line moves down whole, instead of leaving one word behind */
+.say-part {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/*
+  ---- the menu of what a sentence can do (hunch's strategy menu, to its measures) ----
+  Small one-line rows in two short columns, each with a 28 px mark and a bare 52 by 24 drawing of
+  what you get. The menu stands on a ground one step darker than a card, so the row you are on can
+  be the one light thing in it. One line at the foot says what the row under the pointer does.
+*/
+.pk-box:has(> .km) {
+  background: light-dark(#efeff0, #1d1d20);
+}
+.km-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.km-col {
+  padding: 0 2px;
+}
+.km-col + .km-col {
+  margin-left: 6px;
+  padding-left: 8px;
+  box-shadow: inset 1px 0 0 color-mix(in oklch, var(--ink) 8%, transparent);
+}
+.km-head {
+  padding: 6px 12px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.km ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.km-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 46px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  text-align: left;
+  color: var(--ink);
+  transition: background-color 120ms ease-out, scale var(--dur-press) ease-out;
+}
+.km-row:active {
+  scale: 0.98;
+}
+.km-row b {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 580;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.km-disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--ink) 7%, transparent);
+  color: var(--ink-2);
+}
+.km-ico {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.km-spark {
+  flex: none;
+  width: 52px;
+  height: 24px;
+  overflow: visible;
+}
+.km-spark polyline {
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.km-up {
+  stroke: var(--up);
+}
+.km-dn {
+  stroke: var(--down);
+}
+.km-faint {
+  stroke: color-mix(in oklch, var(--ink) 18%, transparent);
+}
+.km-gain {
+  fill: color-mix(in oklch, var(--up) 18%, transparent);
+}
+.km-loss {
+  fill: color-mix(in oklch, var(--down) 15%, transparent);
+}
+.km-zero {
+  stroke: color-mix(in oklch, var(--ink) 30%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 1.5 2.5;
+  vector-effect: non-scaling-stroke;
+}
+/* the one you are on: the single light object in the menu (white by day, hunch's pearl by night) */
+.km-row[aria-pressed="true"] {
+  /* light-dark() takes colours only, so the gradient is built from them: flat white by day */
+  background-image: linear-gradient(#ffffff, light-dark(#ffffff, oklch(0.913 0.014 88.7)) 55%, light-dark(#ffffff, oklch(0.79 0.015 84.6)));
+  color: light-dark(var(--ink), #121317);
+  box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5)), inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.6));
+}
+.km-row[aria-pressed="true"] .km-disc {
+  background: light-dark(color-mix(in oklch, var(--ink) 7%, transparent), rgb(18 19 23 / 0.08));
+  color: inherit;
+}
+.km-row[aria-pressed="true"] .km-spark {
+  --up: light-dark(oklch(0.55 0.13 160), oklch(0.5 0.14 155));
+  --down: light-dark(oklch(0.56 0.17 22), oklch(0.53 0.18 25));
+}
+.km-row[aria-pressed="true"] :is(.km-zero, .km-faint) {
+  stroke: light-dark(color-mix(in oklch, var(--ink) 30%, transparent), rgb(18 19 23 / 0.3));
+}
+.km-said {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 2px 0;
+  padding: 10px 9px 4px;
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--ink) 8%, transparent);
+}
+.km-said > span:last-child {
+  display: grid;
+  gap: 1px;
+}
+.km-said b {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.km-said small {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+@media (max-width: 519.98px) {
+  .km-cols {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .km-col + .km-col {
+    margin-left: 0;
+    padding-left: 2px;
+    box-shadow: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .km-row:not([aria-pressed="true"]):hover {
+    background: color-mix(in oklch, var(--ink) 6%, transparent);
+  }
+}
+
+/*
+  ---- a value's panel (with a pointer and room; after hunch) ----
+  Opens right under the value, 392 wide, nothing dimmed. The sentence stays where it is and keeps
+  reading true. The panel ends with what the sentence costs, because it stands on that line.
+*/
+/* no caret to make room for: the same space on both sides, so the word sits in the middle of its pill */
+.say-chip[data-fixed] {
+  padding-right: 0.34em;
+  cursor: default;
+}
+.say-chip[data-fixed]:hover,
+.say-chip[data-fixed]:active {
+  scale: 1;
+}
+.say-pop {
+  display: grid;
+  gap: 2px;
+}
+.say-pop .pick-head {
+  padding: 8px 12px 8px;
+}
+.say-pop .pick-head h3 {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.say-pop .pick-head p {
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+.say-pop .pick-row {
+  min-height: 58px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 20px;
+}
+.say-pop .pick-main b {
+  font-size: 16px;
+}
+.say-pop .pick-main small {
+  font-size: 13.5px;
+}
+.say-pop .pick-ladder {
+  padding: 4px 12px 8px;
+}
+.say-pop :is(.hrs, .trig) {
+  padding: 4px 12px 8px;
+}
+.say-pop-foot {
+  margin-top: 6px;
+  padding: 12px 12px 6px;
+  border-top: 1px solid color-mix(in oklch, var(--ink) 8%, transparent);
+}
+.say-pop-foot .out-line {
+  font-size: 14.5px;
+  line-height: 1.3;
+  font-weight: 520;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+}
+.say-pop-foot .out-line b {
+  font-weight: 650;
+  color: var(--ink);
+}
+.say-edit-foot {
+  padding-top: 6px;
+}
+.say-edit-foot .out-line {
+  font-size: 14.5px;
+  line-height: 1.3;
+  font-weight: 520;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+}
+.say-edit-foot .out-line b {
+  font-weight: 650;
+  color: var(--ink);
+}

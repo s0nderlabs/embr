@@ -1,0 +1,154 @@
+/*
+  embr tokens.
+
+  Every colour is a token with a light and a dark value (light-dark()), so the page is right in
+  all three viewer states: an explicit light choice, an explicit dark choice, and "system", where
+  nothing is stamped on <html> and the OS decides.
+
+  The palette is drawn from the logo's flame (locked Dec 6 2026): cyan #52BCF3 at the base, flame
+  blue #0B4CA8 in the body, violet #382292 at the tip, an icy core #CFE8FF, and Midnight #0F2766
+  as the ink the word is set in. Warm paper under it on light, the logo's midnight tile on dark.
+  The token names keep "ember" (the brand); the values are the blue flame.
+
+  A direction (data-dir on <html>) may restate colour tokens. Type, space and motion are shared.
+*/
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- type ---------------------------------------------------------- */
+  --font: "Allo", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Allo's roundness axis is embr's tone of voice: rounder = friendlier, flatter = denser data. */
+  --rond-data: 20;
+  --rond-text: 50;
+  --rond-warm: 78;
+  --rond-full: 100;
+
+  --t-hero: 72px;
+  --t-say: 34px;
+  --t-title: 20px;
+  --t-body: 17px;
+  --t-sub: 15px;
+  --t-small: 13px;
+  --t-micro: 11.5px;
+
+  /* ---- space --------------------------------------------------------- */
+  --gutter: 24px;
+  --gap: 24px;
+  --r-card: 28px;
+  --r-inner: 20px;
+  --r-full: 999px;
+  --safe-top: max(env(safe-area-inset-top), 14px);
+  --safe-bottom: max(env(safe-area-inset-bottom), 10px);
+
+  /* ---- motion -------------------------------------------------------- */
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1); /* travel, sheets, entrances */
+  --ease-swap: cubic-bezier(0.22, 1, 0.36, 1); /* in-place swaps, numbers */
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.18); /* small entrances only, never a close */
+  --ease-chip: cubic-bezier(0.3, 1.3, 0.5, 1); /* the sentence chips: a little spring */
+  --dur-press: 120ms;
+  --dur-quick: 160ms;
+  --dur-base: 240ms;
+  --dur-arrive: 360ms;
+  --dur-stage: 520ms;
+  --dur-hero: 900ms;
+  --dur-number: 460ms;
+  --stagger: 40ms;
+
+  /* ---- colour: Paper (default) -------------------------------------- */
+  --ground: light-dark(#fbf8f3, #0a0918);
+  --card: light-dark(#ffffff, #121130);
+  --tray: light-dark(#f1ede6, #06050f);
+  --float: light-dark(#ffffff, #1a1940);
+  --ink: light-dark(#0f1f52, #e6ecff);
+  --on-ink: light-dark(#fbf8f3, #0a0918);
+  /* the word in the logo */
+  --embr-word: light-dark(#0f2766, #cfddff);
+
+  /* the one accent: flame blue on paper, the flame's cyan base on midnight */
+  --ember: light-dark(oklch(0.53 0.2 261), #52bcf3);
+  --ember-deep: light-dark(#0b4ca8, oklch(0.68 0.15 248));
+  --ember-soft: light-dark(oklch(0.925 0.045 242), oklch(0.36 0.085 252));
+  --on-ember: light-dark(#f7faff, #06132e);
+  /* the flame's three stops, for the few places that draw its gradient */
+  --flame-base: #52bcf3;
+  --flame-body: #0b4ca8;
+  --flame-tip: #382292;
+  --flame-core: #cfe8ff;
+
+  /*
+    Glass: the one material for anything that floats. Smoked on dark, frosted on light, with a
+    hairline rim that catches light at two opposite corners (never an even border).
+  */
+  --glass-top: light-dark(rgb(255 255 255 / 0.5), rgb(3 3 9 / 0.52));
+  --glass-foot: light-dark(rgb(255 255 255 / 0.34), rgb(3 3 9 / 0.32));
+  --glass: linear-gradient(var(--glass-top), var(--glass-top) 50%, var(--glass-foot));
+  --glass-solid: linear-gradient(
+    light-dark(rgb(250 251 255 / 0.88), rgb(13 13 21 / 0.88)),
+    light-dark(rgb(243 245 252 / 0.82), rgb(10 10 18 / 0.82))
+  );
+  --glass-rim: linear-gradient(
+    160deg,
+    light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.34)),
+    light-dark(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0)) 34%,
+    light-dark(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0)) 66%,
+    light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.3))
+  );
+  --glass-in: light-dark(rgb(255 255 255 / 0.36), rgb(255 255 255 / 0.045));
+  --glass-in-2: light-dark(rgb(255 255 255 / 0.56), rgb(255 255 255 / 0.09));
+  --glass-blur: blur(14px) saturate(1.5);
+
+  --up: light-dark(oklch(0.55 0.13 160), oklch(0.8 0.14 163));
+  --down: light-dark(oklch(0.56 0.17 22), oklch(0.75 0.14 22));
+
+  /* sentence chips are coloured by meaning: what and when (the flame's tip) / your numbers (its base) */
+  --say-ctx: light-dark(oklch(0.925 0.042 292), oklch(0.35 0.11 288));
+  --say-ctx-ink: light-dark(#382292, oklch(0.93 0.05 292));
+  --say-num: var(--ember-soft);
+  --say-num-ink: light-dark(#0b4ca8, oklch(0.93 0.055 232));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ---- derived (never restate these per direction) ---------------------- */
+:root {
+  --ink-2: color-mix(in oklch, var(--ink) 66%, transparent);
+  --ink-3: color-mix(in oklch, var(--ink) 50%, transparent);
+  --ink-4: color-mix(in oklch, var(--ink) 34%, transparent);
+  --hair: color-mix(in oklch, var(--ink) 8%, transparent);
+  --fill: color-mix(in oklch, var(--ink) 5%, transparent);
+  --fill-2: color-mix(in oklch, var(--ink) 9%, transparent);
+  --ember-wash: color-mix(in oklch, var(--ember) 14%, transparent);
+  --ember-faint: color-mix(in oklch, var(--ember) 7%, transparent);
+  --shadow-rest: 0 1px 2px color-mix(in oklch, #0f1f52 7%, transparent);
+  --shadow-float: 0 1px 2px color-mix(in oklch, #0f1f52 7%, transparent),
+    0 18px 40px -16px color-mix(in oklch, #0f1f52 24%, transparent);
+  --shadow-sheet: 0 -1px 0 color-mix(in oklch, var(--ink) 6%, transparent),
+    0 -24px 60px -20px color-mix(in oklch, #000 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 1ms;
+    --dur-quick: 1ms;
+    --dur-base: 1ms;
+    --dur-arrive: 1ms;
+    --dur-stage: 1ms;
+    --dur-hero: 1ms;
+    --dur-number: 1ms;
+    --stagger: 0ms;
+  }
+}
+
+@media (min-width: 900px) {
+  :root {
+    --t-hero: 88px;
+    --t-say: 40px;
+    --gutter: 32px;
+  }
+}

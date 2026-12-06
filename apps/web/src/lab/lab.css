@@ -1,0 +1,365 @@
+/*
+  Lab chrome. Always dark and always in its own colours, whatever the app theme or direction,
+  so it can never be mistaken for part of the product. Everything is scoped under #embr-lab and
+  #embr-fb so screen CSS cannot restyle it.
+*/
+#embr-lab,
+#embr-fb {
+  --l-bg: #16181c;
+  --l-ink: #e9ecef;
+  --l-dim: #8d949e;
+  --l-fill: rgba(255, 255, 255, 0.09);
+  --l-on: #f1f3f5;
+  font: 500 13px/1.35 "Allo", system-ui, sans-serif;
+  font-variation-settings: "ROND" 30;
+  letter-spacing: 0;
+  color: var(--l-ink);
+}
+#embr-lab *,
+#embr-fb * {
+  box-sizing: border-box;
+}
+#embr-lab button,
+#embr-fb button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+#embr-lab kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  font: 600 10.5px/1 ui-monospace, monospace;
+  color: var(--l-dim);
+}
+
+.lab-handle {
+  position: fixed;
+  right: 0;
+  top: 46%;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 54px;
+  border-radius: 10px 0 0 10px;
+  background: rgba(20, 22, 26, 0.55);
+  backdrop-filter: blur(8px) saturate(1.4);
+}
+.lab-handle i {
+  width: 4px;
+  height: 20px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.lab-panel {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  z-index: 80;
+  width: 268px;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow: auto;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--l-bg);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  translate: 0 -50%;
+  animation: lab-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes lab-in {
+  from {
+    opacity: 0;
+    translate: 10px -50%;
+  }
+}
+.lab-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lab-panel header b {
+  font-weight: 700;
+  font-size: 14px;
+}
+.lab-x {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--l-fill);
+  font-size: 16px;
+  line-height: 1;
+}
+.lab-panel h4 {
+  margin: 14px 0 6px;
+  font: 600 11px/1.2 inherit;
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--l-dim);
+}
+
+.lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lab-row + .lab-row {
+  margin-top: 6px;
+}
+.lab-row button,
+.lab-wide {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--l-fill);
+}
+#embr-lab .lab-row button[aria-pressed="true"] {
+  background: var(--l-on);
+  color: #16181c;
+}
+.lab-wide {
+  width: 100%;
+  justify-content: space-between;
+  height: 36px;
+  border-radius: 12px;
+}
+/* what is locked, said once at the top of the panel */
+
+.lab-note {
+  margin: 14px 0 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--l-dim);
+}
+.lab-close {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--l-fill);
+}
+.lab-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 90;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--l-bg);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: lab-toast 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes lab-toast {
+  from {
+    opacity: 0;
+    translate: -50% 12px;
+  }
+}
+
+/* ---- comment tool ---------------------------------------------------- */
+html[data-fb-on] {
+  cursor: crosshair;
+}
+html[data-fb-on] * {
+  cursor: crosshair !important;
+}
+#embr-fb * {
+  cursor: auto !important;
+}
+#embr-fb button {
+  cursor: pointer !important;
+}
+.fb-ring {
+  position: fixed;
+  z-index: 95;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #3b82f6, 0 0 0 5px rgba(59, 130, 246, 0.22);
+  pointer-events: none;
+  transition: left 70ms ease-out, top 70ms ease-out, width 70ms ease-out, height 70ms ease-out;
+}
+.fb-ring[data-picked] {
+  box-shadow: 0 0 0 2.5px #3b82f6, 0 0 0 7px rgba(59, 130, 246, 0.28);
+}
+.fb-bar {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: var(--l-bg);
+  box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: lab-toast 260ms cubic-bezier(0.16, 1, 0.3, 1) reverse backwards;
+  animation: none;
+}
+.fb-bar b {
+  color: #93c5fd;
+  font-weight: 650;
+}
+.fb-bar button,
+.fb-row button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--l-fill);
+}
+#embr-fb button[data-kind="go"] {
+  background: #3b82f6;
+  color: #fff !important;
+  font-weight: 650;
+}
+#embr-fb button[disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.fb-box {
+  position: fixed;
+  z-index: 97;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--l-bg);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.fb-what {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--l-dim);
+}
+.fb-box textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--l-ink);
+  font: 500 16px/1.4 "Allo", system-ui, sans-serif;
+  resize: vertical;
+  cursor: text !important;
+}
+.fb-box textarea:focus {
+  outline: 2px solid rgba(59, 130, 246, 0.6);
+}
+.fb-fail {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 12px;
+}
+.fb-row {
+  display: flex;
+  gap: 6px;
+}
+.fb-row button[data-kind="go"] {
+  margin-left: auto;
+}
+.fb-count {
+  position: fixed;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 80;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--l-bg);
+  color: var(--l-dim);
+  font-size: 12px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/*
+  ---- the phone view: the app as one column in the middle of the window ----
+  No drawn phone body. A quiet ground, a column 393 wide and as tall as an iPhone 15 (or the
+  window, if that is shorter), rounded, with a hairline.
+*/
+.lab-device {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: light-dark(#e9ebee, #050506);
+}
+.lab-phone {
+  position: relative;
+  width: 393px;
+  height: min(852px, calc(100dvh - 40px));
+  border-radius: 48px;
+  overflow: hidden;
+  background: var(--ground);
+  color: light-dark(#0b0b0f, #ffffff);
+  box-shadow: 0 0 0 1px light-dark(rgb(20 22 26 / 0.08), rgb(255 255 255 / 0.09)),
+    0 30px 70px -30px light-dark(rgb(20 22 26 / 0.35), transparent);
+}
+.lab-phone iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* the status bar an iPhone 15 draws: 59 tall, the island in the middle of it */
+.lab-status {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 59px;
+  padding: 0 30px 0 0;
+  pointer-events: none;
+  font: 600 17px/1 -apple-system, "SF Pro Text", system-ui, sans-serif;
+}
+.lab-status b {
+  justify-self: center;
+  padding-left: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lab-island {
+  width: 126px;
+  height: 37px;
+  border-radius: 20px;
+  background: #000;
+}
+.lab-status span {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 6px;
+}
+.lab-status svg {
+  fill: currentColor;
+}
+.lab-homebar {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.9;
+  translate: -50% 0;
+  pointer-events: none;
+}
+

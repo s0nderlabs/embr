@@ -1,0 +1,66 @@
+/*
+  The top-bar logo. --u is the flame's own height; everything else is measured from it.
+  The flame file carries clear space around the flame (it is 70% of its box's height), and both
+  files sit on the same baseline, so the offsets below put the flame's round base on the word's
+  baseline and keep the brand's gap (about a third of the x-height).
+*/
+.top-mark {
+  --u: 24px;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-self: start;
+  line-height: 0;
+  color: var(--embr-word);
+  margin-left: calc(var(--u) * -0.2);
+}
+.top-mark-flame {
+  flex: none;
+  width: calc(var(--u) * 1.05);
+  margin-bottom: calc(var(--u) * -0.128);
+}
+.top-mark-word {
+  flex: none;
+  height: calc(var(--u) * 0.9);
+  margin-left: calc(var(--u) * -0.1);
+}
+.top-mark-word svg {
+  width: auto;
+  height: 100%;
+}
+@media (max-width: 639px) {
+  .top-mark {
+    --u: 28px;
+  }
+}
+
+/*
+  ---- logos: bare, sized by the text they sit in ----
+  No disc behind them (his note, Dec 6: "i don't like the usage of this white bg div beneath the
+  logo"). One-colour marks take the ink, so they hold in light and in dark.
+*/
+.coin {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  color: var(--ink);
+  vertical-align: -0.14em;
+}
+.coin svg {
+  width: 84%;
+  height: 84%;
+}
+.coin[data-logo="nvidia"] svg,
+.coin[data-logo="aws"] svg,
+.coin[data-logo="meta"] svg {
+  width: 96%;
+  height: 96%;
+}
+/* a short row of logos */
+.coins {
+  display: inline-flex;
+}
+.coins .coin + .coin {
+  margin-left: 0.22em;
+}

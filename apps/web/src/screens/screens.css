@@ -1,0 +1,203 @@
+/*
+  The panels that take turns under the sentence: labs, news, yours.
+  The rule here is few words. Each panel shows a handful of things at one glance and opens the
+  rest on tap. Nothing is boxed: space, one column and hairlines do the grouping.
+  Type is held to the board's sizes: the lead size, the row size and the small size.
+*/
+
+.lab-coin {
+  font-size: 46px;
+}
+.lab-initial {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--fill-2);
+  font-size: var(--lead);
+  font-weight: 640;
+}
+
+.mini {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-full);
+  background: var(--fill-2);
+  font-size: var(--t-small);
+  font-weight: 620;
+  transition: scale var(--dur-press) ease-out, background-color var(--dur-quick) ease-out;
+}
+.mini[data-kind="prime"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.mini:active {
+  scale: 0.95;
+}
+.agent-ring {
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  rotate: -90deg;
+}
+.agent-ring circle {
+  fill: none;
+  stroke: var(--fill-2);
+  stroke-width: 4;
+}
+.agent-ring circle + circle {
+  stroke: var(--ember);
+  stroke-linecap: round;
+}
+.agent-figs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+.agent-figs dt {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.agent-figs dd {
+  margin: 2px 0 0;
+  font-size: var(--lead);
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+.agent-end {
+  justify-self: start;
+}
+.agent-sure {
+  display: grid;
+  gap: 12px;
+}
+.agent-sure p {
+  font-size: var(--t-sub);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.agent-sure span {
+  display: flex;
+  gap: 8px;
+}
+.sell-go {
+  width: 100%;
+}
+
+.agent header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.agent h3 {
+  font-size: var(--lead);
+  line-height: 1.2;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+.agent header p {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+/* ---- labs: the logos, and nothing else until you tap one --------------- */
+.labs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 2px;
+  margin-left: -14px;
+}
+
+/* ---- news: a few headlines, one column --------------------------------- */
+
+.news {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.news li + li {
+  box-shadow: 0 -1px 0 var(--hair);
+}
+.news a {
+  display: grid;
+  gap: 6px;
+  padding: 16px 0;
+}
+.news li:first-child a {
+  padding-top: 0;
+}
+.news b {
+  font-size: var(--lead);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .news a:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+}
+
+/* quiet words that switch what a panel lists */
+.words {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 4px -12px;
+}
+.words button {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-full);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--ink-3);
+  transition: color var(--dur-quick) ease-out, background-color var(--dur-quick) ease-out;
+}
+.words button[aria-selected="true"] {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rows li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+.rows li + li {
+  box-shadow: 0 -1px 0 var(--hair);
+}
+
+.agent {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+@media (max-width: 560px) {
+  .labs {
+    gap: 2px 0;
+    margin-left: -8px;
+  }
+  
+  
+  
+}
+
+/* Glass: chips sit on glass */
+:root[data-dir="glass"] .mini:not([data-kind="prime"]) {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.09));
+}

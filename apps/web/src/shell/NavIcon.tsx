@@ -1,0 +1,25 @@
+import type { Panel } from "../lib/stage";
+
+/*
+  The four places, drawn for the bar. One canvas (18 by 18, one unit is one pixel at the size they
+  are shown), one line (1.6, round ends and joins), live area 2.5 to 15.5. The rules are in
+  apps/web/ICONS.md: read it before adding a fifth.
+*/
+const PATHS: Record<Panel, string> = {
+  // the daily price as embr draws it: a line that moves in steps
+  chart: "M2.5 13.4h2.9V8.3h3.3v3.1h3.1V4.6h3.7",
+  // a flask: the labs
+  labs: "M6.1 2.5h5.8M7.2 2.5v4.3l-3.9 6.5a1.45 1.45 0 0 0 1.25 2.2h8.9a1.45 1.45 0 0 0 1.25-2.2l-3.9-6.5V2.5M5.3 11.3h7.4",
+  // a newspaper: the front page with the next sheet tucked behind its left edge
+  news: "M3.75 14.5h9.85a1.9 1.9 0 0 0 1.9-1.9V5.4a1.9 1.9 0 0 0-1.9-1.9H6.9A1.9 1.9 0 0 0 5 5.4v7.85a1.25 1.25 0 0 1-2.5 0V8.2M8.2 7.2h4.3M8.2 10.7h4.3",
+  // a wallet: what is yours
+  yours: "M15.5 7.5V5.9A1.9 1.9 0 0 0 13.6 4H4.4a1.9 1.9 0 0 0-1.9 1.9v6.7a1.9 1.9 0 0 0 1.9 1.9h9.2a1.9 1.9 0 0 0 1.9-1.9V11M15.5 7.5h-3.1a1.75 1.75 0 0 0 0 3.5h3.1Z",
+};
+
+export function NavIcon({ name }: { name: Panel }) {
+  return (
+    <svg className="nav-ico" viewBox="0 0 18 18" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

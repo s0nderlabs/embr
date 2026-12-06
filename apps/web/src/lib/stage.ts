@@ -1,0 +1,193 @@
+/*
+  The stage: everything about HOW the lab is shown that the mock server cannot know
+  (which theme, which chip, which wallet persona, which place). Money state never lives here:
+  trades, payouts and rules go through the mock server and come back over REST and live events.
+
+  Kept in localStorage so a reload shows the same thing. `?solo=1` keeps it in sessionStorage instead,
+  so a screenshot run or a second tab cannot overwrite what he is looking at.
+*/
+import { useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
+import { type GpuId, realGpuOf } from "@embr/client";
+
+/**
+ * How the app is lit. Light and dark are the same flat page; "glass" is the dark page standing on
+ * one blue light, with every floating piece made of glass (his three modes, Dec 7). "system"
+ * follows the device and can only ever mean light or dark: glass is always a choice.
+ */
+export type ThemeChoice = "system" | "light" | "dark" | "glass";
+export type WalletPersona = "none" | "fixture";
+/** Lab only: look at the app in a desktop window or inside a phone-sized frame. */
+export type Device = "desktop" | "phone";
+/** The sentence, or the trading panel. Only ever changed by the switch in the top bar. */
+export type Mode = "say" | "pro";
+/** The places of the app: the sentence with its price line, who runs on what, the news, and what is yours. */
+export type Panel = "chart" | "labs" | "news" | "yours";
+const PANELS: Panel[] = ["chart", "labs", "news", "yours"];
+const THEMES: ThemeChoice[] = ["system", "light", "dark", "glass"];
+const GPU_ID = /^d?(H100|H200|B200)$/;
+
+export interface Stage {
+  theme: ThemeChoice;
+  gpu: GpuId;
+  wallet: WalletPersona;
+  panel: Panel;
+  mode: Mode;
+  device: Device;
+  /** Bumped when a default should win over what was saved earlier. */
+  rev: number;
+}
+
+export const FIXTURE_WALLET = "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC";
+
+const KEY = "embr.stage";
+const DEFAULTS: Stage = {
+  theme: "light",
+  gpu: "H100",
+  wallet: "fixture",
+  panel: "chart",
+  mode: "say",
+  device: "desktop",
+  rev: 11,
+};
+
+const params = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
+export const SOLO = params.get("solo") === "1";
+/** `?bare=1` hides the lab's own chrome (panel, comment tool) for clean pictures. */
+export const BARE = params.get("bare") === "1";
+
+function storage(): Storage | null {
+  try {
+    return SOLO ? sessionStorage : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function read(): Stage {
+  let saved: Partial<Stage> & { lit?: boolean } = {};
+  try {
+    saved = JSON.parse(storage()?.getItem(KEY) ?? "{}") as Partial<Stage>;
+  } catch {
+    saved = {};
+  }
+  // rev 11: glass used to be "dark" with a separate switch; it is a theme of its own now.
+  if (saved.rev !== DEFAULTS.rev) {
+    if (saved.lit && saved.theme === "dark") saved.theme = "glass";
+    saved.rev = DEFAULTS.rev;
+  }
+  const fromUrl: Partial<Stage> = {};
+  const theme = params.get("theme");
+  if (theme && THEMES.includes(theme as ThemeChoice)) fromUrl.theme = theme as ThemeChoice;
+  const gpu = params.get("gpu");
+  if (gpu && GPU_ID.test(gpu)) fromUrl.gpu = gpu as GpuId;
+  const panel = params.get("panel");
+  if (panel && PANELS.includes(panel as Panel)) fromUrl.panel = panel as Panel;
+  const mode = params.get("mode");
+  if (mode === "say" || mode === "pro") fromUrl.mode = mode;
+  const device = params.get("device");
+  if (device === "desktop" || device === "phone") fromUrl.device = device;
+  const merged: Stage = {
+    theme: fromUrl.theme ?? saved.theme ?? DEFAULTS.theme,
+    gpu: fromUrl.gpu ?? saved.gpu ?? DEFAULTS.gpu,
+    wallet: saved.wallet ?? DEFAULTS.wallet,
+    panel: fromUrl.panel ?? saved.panel ?? DEFAULTS.panel,
+    mode: fromUrl.mode ?? saved.mode ?? DEFAULTS.mode,
+    device: fromUrl.device ?? saved.device ?? DEFAULTS.device,
+    rev: DEFAULTS.rev,
+  };
+  // Anything saved by an older build or typed by hand falls back to a known value.
+  if (!THEMES.includes(merged.theme)) merged.theme = DEFAULTS.theme;
+  if (!GPU_ID.test(String(merged.gpu))) merged.gpu = DEFAULTS.gpu;
+  if (merged.wallet !== "none" && merged.wallet !== "fixture") merged.wallet = DEFAULTS.wallet;
+  if (!PANELS.includes(merged.panel)) merged.panel = DEFAULTS.panel;
+  if (merged.mode !== "say" && merged.mode !== "pro") merged.mode = DEFAULTS.mode;
+  if (merged.device !== "desktop" && merged.device !== "phone") merged.device = DEFAULTS.device;
+  return merged;
+}
+
+// Inside the lab's phone view there is no real notch to report, so the page is told the
+// iPhone 15's own insets: 59 at the top (the island), 34 at the foot (the home bar).
+if (typeof document !== "undefined" && params.get("frame") === "phone") {
+  document.documentElement.style.setProperty("--safe-top", "59px");
+  document.documentElement.style.setProperty("--safe-bottom", "34px");
+}
+
+let state: Stage = read();
+const subs = new Set<() => void>();
+
+function paint(s: Stage): void {
+  const root = document.documentElement;
+  // glass is the dark page with its light on: the same dark tokens, plus what stands behind them
+  if (s.theme === "system") delete root.dataset.theme;
+  else root.dataset.theme = s.theme === "glass" ? "dark" : s.theme;
+  if (s.theme === "glass") root.dataset.lit = "";
+  else delete root.dataset.lit;
+  // The stylesheet still keys its rules on the names this look had while it was one of several
+  // tries in the lab. They are constants now.
+  root.dataset.dir = "mono";
+  root.dataset.go = "dock";
+  root.dataset.pane = "bridge";
+  root.dataset.ground = "blue";
+  root.dataset.gpu = realGpuOf(s.gpu);
+}
+
+export function getStage(): Stage {
+  return state;
+}
+
+export function setStage(patch: Partial<Stage>): void {
+  state = { ...state, ...patch };
+  try {
+    storage()?.setItem(KEY, JSON.stringify(state));
+  } catch {
+    /* private window or blocked storage: the choice still holds for this page */
+  }
+  paint(state);
+  for (const fn of subs) fn();
+}
+
+export function useStage(): Stage {
+  return useSyncExternalStore(
+    (fn) => {
+      subs.add(fn);
+      return () => subs.delete(fn);
+    },
+    () => state,
+  );
+}
+
+if (typeof document !== "undefined") {
+  paint(state);
+  // Another tab changed the stage: follow it (not in solo mode).
+  window.addEventListener("storage", (e) => {
+    if (SOLO || e.key !== KEY) return;
+    state = read();
+    paint(state);
+    for (const fn of subs) fn();
+  });
+}
+
+/**
+ * Change the stage as one continuous move where the browser can do it: whatever carries the same
+ * view-transition-name before and after travels and resizes instead of cutting. Falls back to a
+ * plain change (older browsers, or someone who asked for less motion).
+ */
+export function morph(patch: Partial<Stage>): void {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown> } };
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!doc.startViewTransition || calm) {
+    setStage(patch);
+    return;
+  }
+  // While it runs, whatever travels skips its own entrance: it is already arriving.
+  const root = document.documentElement;
+  root.dataset.via = "morph";
+  const done = () => delete root.dataset.via;
+  doc.startViewTransition(() => flushSync(() => setStage(patch))).finished.then(done, done);
+}
+
+/** The wallet address the app should behave as, or null when logged out. */
+export function walletOf(s: Stage): string | null {
+  return s.wallet === "fixture" ? FIXTURE_WALLET : null;
+}

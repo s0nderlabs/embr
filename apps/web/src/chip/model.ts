@@ -1,0 +1,268 @@
+/*
+  What a Chip page knows, independent of how a direction draws it.
+  No payout math here: every money figure comes from the API or its preview.
+*/
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type BookResponse,
+  type ConfigResponse,
+  type GpuId,
+  type HistoryPoint,
+  type IndexHistory,
+  type IndexToday,
+  type IntentPreview,
+  type SeriesItem,
+  type Side,
+  type TradePreview,
+  usd,
+} from "@embr/client";
+import { api, useQuery } from "../lib/data";
+
+export const RANGES = [
+  { key: "1W", days: 7, words: "past week", ago: "a week ago" },
+  { key: "2W", days: 14, words: "past two weeks", ago: "two weeks ago" },
+  { key: "1M", days: 31, words: "past month", ago: "a month ago" },
+] as const;
+export type RangeKey = (typeof RANGES)[number]["key"];
+
+export interface ChipData {
+  config: ConfigResponse | undefined;
+  today: IndexToday | undefined;
+  points: HistoryPoint[];
+  series: SeriesItem[];
+  ready: boolean;
+}
+
+export function useChipData(gpu: GpuId): ChipData {
+  const config = useQuery("config", () => api.config());
+  const today = useQuery<IndexToday>(`index:today:${gpu}`, () => api.indexToday(gpu));
+  const history = useQuery<IndexHistory>(`index:history:${gpu}`, () => api.indexHistory(gpu));
+  const series = useQuery<SeriesItem[]>(`series:${gpu}`, () => api.series({ gpu }));
+  return {
+    config: config.data,
+    today: today.data,
+    points: history.data?.points ?? [],
+    series: series.data ?? [],
+    ready: Boolean(today.data && history.data && series.data),
+  };
+}
+
+/** Micro-dollar string to a plain number, for drawing only (never for money shown as text). */
+export function toNum(micro: string | null | undefined): number {
+  return micro ? Number(micro) / 1_000_000 : 0;
+}
+
+export interface Move {
+  /** today minus the first point of the range, in micro-dollars (signed bigint as string) */
+  delta: string;
+  dir: "up" | "down" | "flat";
+  words: string;
+}
+
+/** Today against the price `days` days back (so "a week ago" really is seven days). */
+export function moveOver(points: HistoryPoint[], days: number, words: string, ago: string): Move | null {
+  if (points.length < 2) return null;
+  const slice = points.slice(-Math.min(days + 1, points.length));
+  const first = slice[0];
+  const last = slice[slice.length - 1];
+  if (!first || !last) return null;
+  const d = BigInt(last.value) - BigInt(first.value);
+  const dir = d > 0n ? "up" : d < 0n ? "down" : "flat";
+  const abs = d < 0n ? -d : d;
+  const amount = usd(abs.toString());
+  const text = dir === "flat" ? `Unchanged over the ${words}` : `${amount} ${dir === "up" ? "higher" : "lower"} than ${ago}`;
+  return { delta: d.toString(), dir, words: text };
+}
+
+/* ---- the lock sentence --------------------------------------------------- */
+
+export const HOUR_STEPS = [10, 25, 50, 100, 200, 400, 730] as const;
+export const HOURS_MIN = 1;
+export const HOURS_MAX = 1000;
+
+/**
+ * The four things a person can say.
+ * cost: a renter locks what they pay. income: an owner locks what their GPUs earn.
+ * view: someone with an opinion takes a side. if: a cost lock that waits for a price.
+ */
+export type Kind = "cost" | "income" | "view" | "if";
+export type Lean = "pricier" | "cheaper";
+/**
+ * Who is speaking. Each label says what the person wants (his words, Dec 6: "I have a view" and
+ * "If prices jump" did not say who they are for: "why don't we make it like i want to trade").
+ */
+export const KINDS: { key: Kind; tab: string; who: string }[] = [
+  { key: "cost", tab: "I rent GPUs", who: "Lock what you pay" },
+  { key: "income", tab: "I own GPUs", who: "Lock what you earn" },
+  { key: "view", tab: "I want to trade", who: "Take a side on where the price goes" },
+  { key: "if", tab: "I want a rule", who: "Lock what you pay only if the price jumps" },
+];
+
+export interface Lock {
+  kind: Kind;
+  setKind: (k: Kind) => void;
+  /** view only: which way you think the price goes */
+  lean: Lean;
+  setLean: (l: Lean) => void;
+  /** which token this sentence buys */
+  side: Side;
+  /** paid out every day (locks) or held and sold when you like (a view) */
+  daily: boolean;
+  series: SeriesItem | undefined;
+  months: SeriesItem[];
+  setSeries: (address: string) => void;
+  hours: number;
+  setHours: (h: number) => void;
+  /** hours as base units, the exact amount previewed and signed */
+  q: string;
+  /** if only: the price that sets it off, micro-dollars */
+  trigger: string;
+  setTrigger: (micro: string) => void;
+  preview: TradePreview | undefined;
+  /** if only: what is set aside now and what comes back */
+  waiting: IntentPreview | undefined;
+  /** true while a newer preview is on its way (figures on screen are one step behind) */
+  settling: boolean;
+  book: BookResponse | undefined;
+  /** price per hour to show in the sentence */
+  price: string | undefined;
+  /** true when everything needed to sign is on screen and fillable */
+  ready: boolean;
+}
+
+const STEP = 50_000n; // five cents, the step the trigger price moves in
+
+export function useLock(gpu: GpuId, series: SeriesItem[], today: string | undefined): Lock {
+  const [kind, setKind] = useState<Kind>("cost");
+  const [lean, setLean] = useState<Lean>("pricier");
+  const [address, setAddress] = useState<string | null>(null);
+  const [hours, setHoursRaw] = useState<number>(100);
+  const [triggerRaw, setTrigger] = useState<string | null>(null);
+  const [preview, setPreview] = useState<TradePreview | undefined>(undefined);
+  const [waiting, setWaiting] = useState<IntentPreview | undefined>(undefined);
+  const [settling, setSettling] = useState(false);
+  const ticket = useRef(0);
+
+  const chosen = useMemo(
+    () => series.find((s) => s.address === address) ?? series[0],
+    [series, address],
+  );
+  const side: Side = kind === "income" || (kind === "view" && lean === "cheaper") ? "short" : "long";
+  const daily = kind !== "view";
+
+  // A different chip has different months and a different price: forget the old picks.
+  useEffect(() => {
+    setAddress(null);
+    setTrigger(null);
+  }, [gpu]);
+
+  // The trigger starts a little above today's price, on a five-cent step. Drawing a default only.
+  const trigger = useMemo(() => {
+    if (triggerRaw) return triggerRaw;
+    if (!today) return "0";
+    const up = (BigInt(today) * 104n) / 100n;
+    return (((up + STEP - 1n) / STEP) * STEP).toString();
+  }, [triggerRaw, today]);
+
+  const book = useQuery<BookResponse>(chosen ? `book:${chosen.address}:${side}` : null, () => api.book(chosen!.address, side));
+
+  const q = String(Math.round(hours) * 1_000_000);
+  const bookStamp = book.data?.updatedTs;
+  const target = chosen?.address;
+
+  // Figures for another chip, month or kind of sentence are never shown as this one's.
+  useEffect(() => {
+    setPreview(undefined);
+    setWaiting(undefined);
+  }, [target, side, kind]);
+
+  useEffect(() => {
+    if (!target) return;
+    const mine = ++ticket.current;
+    setSettling(true);
+    const t = setTimeout(() => {
+      const ask =
+        kind === "if"
+          ? api
+              .preview<IntentPreview>({
+                kind: "intent",
+                series: target,
+                side: "long",
+                q,
+                maxPrice: trigger,
+                expiry: Math.floor(Date.now() / 1000) + 30 * 86_400,
+              })
+              .then((w) => {
+                if (mine === ticket.current) setWaiting(w);
+              })
+          : api.preview<TradePreview>({ kind: "trade", series: target, side, action: "buy", q, daily }).then((p) => {
+              if (mine === ticket.current) setPreview(p);
+            });
+      ask
+        .catch(() => {
+          // No figures are better than figures for a different amount.
+          if (mine !== ticket.current) return;
+          setPreview(undefined);
+          setWaiting(undefined);
+        })
+        .finally(() => {
+          if (mine === ticket.current) setSettling(false);
+        });
+    }, 90);
+    return () => clearTimeout(t);
+  }, [target, side, kind, daily, q, trigger, bookStamp]);
+
+  const quote = chosen?.quote;
+  const price = kind === "if" ? trigger : (preview?.avgPrice ?? (side === "long" ? quote?.longPrice : quote?.shortPrice));
+  const ready = !settling && (kind === "if" ? Boolean(waiting?.ok) : Boolean(preview?.ok));
+
+  return {
+    kind,
+    setKind,
+    lean,
+    setLean,
+    side,
+    daily,
+    series: chosen,
+    months: series,
+    setSeries: setAddress,
+    hours,
+    setHours: (h) => setHoursRaw(Math.max(HOURS_MIN, Math.min(HOURS_MAX, Math.round(h)))),
+    q,
+    trigger,
+    setTrigger: (micro) => setTrigger(micro),
+    preview,
+    waiting,
+    settling,
+    book: book.data,
+    price,
+    ready,
+  };
+}
+
+/** The sentence as plain text, for the sign sheet and for rows in Yours. */
+/** One piece of a sentence said back: plain words, or a value ("ctx" what and when, "num" a figure). */
+export type SayPart = string | { v: string; kind: "ctx" | "num" };
+
+/** The sentence as it stands, in pieces, so a sheet can say it back with its values marked. */
+export function sayParts(lock: Lock, gpuName: string): SayPart[] {
+  const month: SayPart = { v: monthWord(lock.series), kind: "ctx" };
+  const chip: SayPart = { v: gpuName, kind: "ctx" };
+  const hours: SayPart = { v: String(lock.hours), kind: "num" };
+  const hrs = lock.hours === 1 ? " hour" : " hours";
+  const at: SayPart = { v: lock.price ? usd(lock.price) : "…", kind: "num" };
+  if (lock.kind === "income")
+    return ["Lock my ", month, " ", chip, " income at ", at, " for ", hours, `${hrs}.`];
+  if (lock.kind === "view") {
+    const lean: SayPart = { v: lock.lean, kind: "ctx" };
+    return ["I think ", month, " ", chip, " gets ", lean, ". Back ", hours, `${hrs} at `, at, "."];
+  }
+  if (lock.kind === "if") return ["If ", chip, " passes ", at, ", lock my ", month, " cost for ", hours, `${hrs}.`];
+  return ["Lock my ", month, " ", chip, " cost at ", at, " for ", hours, `${hrs}.`];
+}
+
+
+/** "January" from "January 2027". */
+export function monthWord(s: SeriesItem | undefined): string {
+  return s ? s.monthLabel.split(" ")[0] ?? s.monthLabel : "";
+}

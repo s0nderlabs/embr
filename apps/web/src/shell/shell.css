@@ -1,0 +1,221 @@
+/*
+  The shell: the logo, what you have, the theme. Almost nothing, like the apps it learns from.
+  On a desktop the whole app is exactly one window tall: nothing grows downward.
+*/
+.app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  padding-bottom: calc(var(--safe-bottom) + 28px);
+}
+@media (min-width: 900px) and (min-height: 620px) {
+  .app {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+}
+
+.top {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  /* 24 from the top and the sides, every piece 40 tall and 8 apart: Superbridge's bar, measured */
+  padding: calc(var(--safe-top) + 10px) 24px 0;
+}
+
+.top .disc {
+  width: 40px;
+  height: 40px;
+}
+.top .theme-disc svg {
+  inset: 10px;
+  width: 20px;
+  height: 20px;
+}
+/* the bar's pieces lean toward the pointer and give under the finger */
+.top :is(.bal, .disc) {
+  transition: scale 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color var(--dur-quick) ease-out;
+}
+.top :is(.bal, .disc):active {
+  scale: 0.95;
+}
+@media (hover: hover) and (pointer: fine) {
+  .top :is(.bal, .disc):hover {
+    scale: 1.05;
+  }
+  .top :is(.bal, .disc):active {
+    scale: 0.95;
+  }
+}
+
+/*
+  ---- the places: Chart, Labs, News, Yours ----
+  One row of words with a knob that slides under the one you are on. It is the only navigation
+  in the app: in the middle of the bar on a desktop, the dock at the foot of a phone.
+*/
+.nav {
+  grid-column: 2;
+  justify-self: center;
+}
+.nav button,
+.mode button {
+  min-width: 68px;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mode button {
+  min-width: 58px;
+  padding: 0 12px;
+}
+/* each place has a small drawing before its word (ICONS.md) */
+.nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 92px;
+  padding: 0 14px 0 12px;
+}
+.nav-ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a quiet knob: the white button in the window is Review, nothing in the bar competes with it */
+.top .seg-thumb {
+  background: light-dark(rgb(12 18 48 / 0.08), rgb(255 255 255 / 0.13));
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .top .seg button:hover {
+    color: var(--ink);
+  }
+}
+/* wide enough for the row to sit in the true middle of the window, whatever stands either side */
+@media (min-width: 1000px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+@media (max-width: 899px) {
+  .top {
+    gap: 8px;
+  }
+  /* What scrolls under the dock melts away instead of colliding with it.
+     A masked blur, so it works on every ground without knowing its colour. */
+  .top::after {
+    content: "";
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 19;
+    height: calc(var(--safe-bottom) + 104px);
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 58%);
+    mask-image: linear-gradient(to bottom, transparent, #000 58%);
+  }
+  .nav {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--safe-bottom) + 6px);
+    z-index: 20;
+    padding: 5px;
+    background: color-mix(in oklch, var(--float) 86%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: var(--shadow-float), inset 0 0 0 1px var(--hair);
+    translate: -50% 0;
+  }
+  .nav .seg-thumb {
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc((100% - 10px) / var(--n));
+    background: var(--ink);
+  }
+  .nav button {
+    gap: 6px;
+    min-width: 82px;
+    height: 42px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .nav button[aria-selected="true"] {
+    color: var(--on-ink);
+  }
+  .mode button {
+    min-width: 50px;
+    height: 32px;
+    padding: 0 9px;
+    font-size: var(--t-small);
+  }
+}
+
+/* what you have to spend; it opens what is yours */
+.bal {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-full);
+  background: var(--fill);
+  font-size: 14px;
+  line-height: 40px;
+  color: var(--ink-3);
+  transition: scale var(--dur-press) ease-out, background-color var(--dur-quick) ease-out;
+}
+.bal b {
+  font-weight: 640;
+  color: var(--ink);
+}
+.bal:active {
+  scale: 0.96;
+}
+.bal[aria-pressed="true"] {
+  background: var(--fill-2);
+}
+@media (max-width: 520px) {
+  .bal span {
+    display: none;
+  }
+}
+
+/* ======================================================================== */
+/* The ground: a layer of light and a layer of grain, dressed per look      */
+/* ======================================================================== */
+.ground {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--ground);
+  transition: background-color 600ms var(--ease-swap);
+}
+.ground i {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- pickers and the sign sheet are the same glass when Glass is on ---- */
+
+:root[data-dir="glass"] .pk:not([data-kind="pop"]) .pk-veil {
+  background: light-dark(rgb(20 26 48 / 0.3), rgb(2 2 8 / 0.5));
+}
+

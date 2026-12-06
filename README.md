@@ -113,6 +113,7 @@ the people who rent or own the chips: plain sentences, daily pay, no margin call
 | `apps/api` | Live API + SSE relay + faucet (`api.embr.s0nderlabs.com`) |
 | `apps/agent` | MCP server for the AI agent pocket |
 | `apps/smoke` | The sign check page |
+| `apps/web` | The web app (Vite, React): a sentence you fill in to lock a price, with the price line under it, plus Labs, News, Yours and a Pro view. Three modes: light, dark, glass. `bun run dev` with the mock API (`apps/api`, `bun run dev:mock`) |
 | `ops/` | Devnet bootstrap, E2E run, deploy, alerts, standby, `tx-links.ts`, `overclaim-scan.ts` |
 | `docs/` | DESIGN, METHOD, CRE, PHOENIX, CONTRACT (API), ARCHITECTURE, JUDGES, TX-LINKS |
 
