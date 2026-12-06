@@ -25,6 +25,7 @@ export type Mode = "say" | "pro";
 export type Panel = "chart" | "labs" | "news" | "yours";
 const PANELS: Panel[] = ["chart", "labs", "news", "yours"];
 const THEMES: ThemeChoice[] = ["system", "light", "dark", "glass"];
+const CURSORS: Stage["cursor"][] = ["off", "arrow", "flame", "lens"];
 const GPU_ID = /^d?(H100|H200|B200)$/;
 
 export interface Stage {
@@ -34,6 +35,10 @@ export interface Stage {
   panel: Panel;
   mode: Mode;
   device: Device;
+  /** Effects, each its own switch while they are being tried (his ask, Dec 7): embr's own cursor, sound, and motion extras. */
+  cursor: "off" | "arrow" | "flame" | "lens";
+  sound: boolean;
+  fx: boolean;
   /** Bumped when a default should win over what was saved earlier. */
   rev: number;
 }
@@ -48,6 +53,9 @@ const DEFAULTS: Stage = {
   panel: "chart",
   mode: "say",
   device: "desktop",
+  cursor: "flame",
+  sound: true,
+  fx: true,
   rev: 11,
 };
 
@@ -55,6 +63,8 @@ const params = typeof location === "undefined" ? new URLSearchParams() : new URL
 export const SOLO = params.get("solo") === "1";
 /** `?bare=1` hides the lab's own chrome (panel, comment tool) for clean pictures. */
 export const BARE = params.get("bare") === "1";
+/** Inside the lab's phone view: a touch screen has no cursor of its own. */
+export const FRAMED = params.get("frame") === "phone";
 
 function storage(): Storage | null {
   try {
@@ -87,6 +97,14 @@ function read(): Stage {
   if (mode === "say" || mode === "pro") fromUrl.mode = mode;
   const device = params.get("device");
   if (device === "desktop" || device === "phone") fromUrl.device = device;
+  const flag = (name: "sound" | "fx") => {
+    const v = params.get(name);
+    if (v === "1" || v === "0") fromUrl[name] = v === "1";
+  };
+  const cur = params.get("cursor");
+  if (cur && CURSORS.includes(cur as Stage["cursor"])) fromUrl.cursor = cur as Stage["cursor"];
+  flag("sound");
+  flag("fx");
   const merged: Stage = {
     theme: fromUrl.theme ?? saved.theme ?? DEFAULTS.theme,
     gpu: fromUrl.gpu ?? saved.gpu ?? DEFAULTS.gpu,
@@ -94,6 +112,9 @@ function read(): Stage {
     panel: fromUrl.panel ?? saved.panel ?? DEFAULTS.panel,
     mode: fromUrl.mode ?? saved.mode ?? DEFAULTS.mode,
     device: fromUrl.device ?? saved.device ?? DEFAULTS.device,
+    cursor: fromUrl.cursor ?? (CURSORS.includes(saved.cursor as Stage["cursor"]) ? (saved.cursor as Stage["cursor"]) : DEFAULTS.cursor),
+    sound: fromUrl.sound ?? (typeof saved.sound === "boolean" ? saved.sound : DEFAULTS.sound),
+    fx: fromUrl.fx ?? (typeof saved.fx === "boolean" ? saved.fx : DEFAULTS.fx),
     rev: DEFAULTS.rev,
   };
   // Anything saved by an older build or typed by hand falls back to a known value.
@@ -130,6 +151,8 @@ function paint(s: Stage): void {
   root.dataset.pane = "bridge";
   root.dataset.ground = "blue";
   root.dataset.gpu = realGpuOf(s.gpu);
+  if (s.fx) root.dataset.fx = "";
+  else delete root.dataset.fx;
 }
 
 export function getStage(): Stage {
@@ -169,22 +192,56 @@ if (typeof document !== "undefined") {
 }
 
 /**
- * Change the stage as one continuous move where the browser can do it: whatever carries the same
- * view-transition-name before and after travels and resizes instead of cutting. Falls back to a
- * plain change (older browsers, or someone who asked for less motion).
+ * Change the theme as one move that starts where it was asked for: the new look opens as a circle
+ * from the button, over the old look held still. Both sides stay sharp the whole way (a plain
+ * crossfade passes through a muddy half-light, half-dark frame). Falls back to a plain change in
+ * older browsers, or for someone who asked for less motion.
  */
-export function morph(patch: Partial<Stage>): void {
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown> } };
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!doc.startViewTransition || calm) {
+export function reveal(patch: Partial<Stage>, at: { x: number; y: number }): void {
+  const go = circleFrom(at, "theme");
+  if (!go) {
     setStage(patch);
     return;
   }
-  // While it runs, whatever travels skips its own entrance: it is already arriving.
+  // while it runs nothing eases its own colours: the new look is already final under the circle
+  go.start(() => flushSync(() => setStage(patch)));
+}
+
+/** A view transition as the browser gives it back. */
+export interface CircleRun {
+  ready: Promise<unknown>;
+  finished: Promise<unknown>;
+}
+
+/**
+ * The start of every change that opens as a circle from where it was asked for (the theme, the fast
+ * demo): the checks, the centre and how far the circle must reach, and the mark on the root that
+ * the stylesheet keys its animation on (`data-via`). Returns null when it should be a plain change:
+ * an older browser, someone who asked for less motion, or another one already running.
+ * `margin` is how far past the furthest corner the edge must travel (the demo's band of pixels).
+ */
+export function circleFrom(at: { x: number; y: number }, via: string, margin = 0): { reach: number; start: (apply: () => void) => CircleRun } | null {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => CircleRun };
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
-  root.dataset.via = "morph";
-  const done = () => delete root.dataset.via;
-  doc.startViewTransition(() => flushSync(() => setStage(patch))).finished.then(done, done);
+  if (!doc.startViewTransition || calm || root.dataset.via) return null;
+  // far enough to cover the corner furthest from where it starts
+  const reach = Math.hypot(Math.max(at.x, window.innerWidth - at.x), Math.max(at.y, window.innerHeight - at.y)) + margin;
+  return {
+    reach,
+    start: (apply) => {
+      root.style.setProperty("--rv-x", `${at.x}px`);
+      root.style.setProperty("--rv-y", `${at.y}px`);
+      root.style.setProperty("--rv-r", `${Math.ceil(reach)}px`);
+      root.dataset.via = via;
+      const run = doc.startViewTransition!(apply);
+      const done = () => {
+        if (root.dataset.via === via) delete root.dataset.via;
+      };
+      run.finished.then(done, done);
+      return run;
+    },
+  };
 }
 
 /** The wallet address the app should behave as, or null when logged out. */

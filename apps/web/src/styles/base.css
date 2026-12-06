@@ -131,7 +131,7 @@ svg {
 .disc:active {
   scale: 0.94;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (not (pointer: coarse)) {
   .disc:hover,
   .pill[data-kind="soft"]:hover {
     background: color-mix(in oklch, var(--ink) 12%, transparent);
@@ -161,3 +161,51 @@ svg {
   pointer-events: none;
 }
 
+/*
+  ---- the theme changes as a circle opening from its button ----
+  The old look is held still underneath; the new one is already final inside the circle, so no
+  frame is ever half one theme and half the other.
+*/
+:root[data-via="theme"]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-via="theme"]::view-transition-new(root) {
+  animation: theme-reveal 620ms var(--ease-swap) both;
+  mix-blend-mode: normal;
+}
+:root[data-via="theme"] * {
+  view-transition-name: none !important;
+}
+/* nothing eases its own colours meanwhile, except the button's icon, which turns as the circle leaves it */
+:root[data-via="theme"] *:not(.theme-disc *),
+:root[data-via="theme"] *:not(.theme-disc *)::before,
+:root[data-via="theme"] *:not(.theme-disc *)::after {
+  transition: none !important;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--rv-x) var(--rv-y));
+  }
+  to {
+    clip-path: circle(var(--rv-r) at var(--rv-x) var(--rv-y));
+  }
+}
+
+/* ---- small things -------------------------------------------------- */
+/* selected text takes the flame's blue, in both themes */
+::selection {
+  background: color-mix(in oklch, var(--ember) 26%, transparent);
+  color: inherit;
+}
+/* a logo or a picture is not something to drag off the page */
+img,
+svg {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+/* where you type, the caret is the flame's blue */
+input,
+textarea {
+  caret-color: var(--ember);
+}

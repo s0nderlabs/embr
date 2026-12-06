@@ -80,11 +80,10 @@ function PhoneFrame() {
 const TOOLS_KEY = "embr.lab.tools";
 /** Whether the lab's own tools are showing. On unless they were put away here before. */
 function toolsOn(): boolean {
+  // asked for in the address: for this page only. It used to be saved too, so one tab opened with
+  // ?tools=0 (a screenshot run, another session) hid the tools in his own lab tab (Dec 7).
   const asked = new URLSearchParams(location.search).get("tools");
-  if (asked === "0" || asked === "1") {
-    saveTools(asked === "1");
-    return asked === "1";
-  }
+  if (asked === "0" || asked === "1") return asked === "1";
   try {
     return localStorage.getItem(TOOLS_KEY) !== "off";
   } catch {
@@ -214,6 +213,32 @@ export default function LabChrome() {
                   {w.name}
                 </button>
               ))}
+            </div>
+
+            <h4>The cursor, being tried</h4>
+            <div className="lab-row">
+              {(
+                [
+                  ["off", "System"],
+                  ["arrow", "Arrow"],
+                  ["flame", "Flame"],
+                  ["lens", "Lens"],
+                ] as const
+              ).map(([key, name]) => (
+                <button key={key} type="button" aria-pressed={stage.cursor === key} onClick={() => setStage({ cursor: key })}>
+                  {name}
+                </button>
+              ))}
+            </div>
+
+            <h4>Effects, being tried</h4>
+            <div className="lab-row">
+              <button type="button" aria-pressed={stage.sound} onClick={() => setStage({ sound: !stage.sound })}>
+                Sound
+              </button>
+              <button type="button" aria-pressed={stage.fx} onClick={() => setStage({ fx: !stage.fx })}>
+                Motion extras
+              </button>
             </div>
 
             <h4>Make something happen</h4>
