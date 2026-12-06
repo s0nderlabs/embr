@@ -50,3 +50,18 @@ export function FastIcon() {
     </svg>
   );
 }
+
+/*
+  The seventh: an agent, for a connected AI agent whose maker is not known (the connector link works
+  in any client, so the engine cannot say whose it is, and a company's mark would be a guess). A
+  head with two eyes and an antenna: same canvas, line, corner radius and live area as the others.
+*/
+const AGENT = "M9 2.5V6M5.4 6h7.2a1.9 1.9 0 0 1 1.9 1.9v4.7a1.9 1.9 0 0 1-1.9 1.9H5.4a1.9 1.9 0 0 1-1.9-1.9V7.9A1.9 1.9 0 0 1 5.4 6ZM6.9 9.5V11M11.1 9.5V11";
+
+export function AgentIcon() {
+  return (
+    <svg className="nav-ico" viewBox="0 0 18 18" aria-hidden="true">
+      <path d={AGENT} />
+    </svg>
+  );
+}

@@ -50,6 +50,9 @@ export type ExtName = "Phantom" | "Solflare";
 interface SignTxFeature {
   signTransaction(...inputs: { account: WalletAccount; chain?: string; transaction: Uint8Array }[]): Promise<{ signedTransaction: Uint8Array }[]>;
 }
+interface SignMsgFeature {
+  signMessage(...inputs: { account: WalletAccount; message: Uint8Array }[]): Promise<{ signature: Uint8Array }[]>;
+}
 interface ConnectFeature {
   connect(input?: { silent?: boolean }): Promise<{ accounts: readonly WalletAccount[] }>;
 }
@@ -86,6 +89,8 @@ export function onWalletsChanged(cb: () => void): () => void {
 
 export interface StandardConn {
   signer: TransactionModifyingSigner;
+  /** Sign plain bytes (no prefix), for proofs such as pairing an agent. Throws if the wallet cannot. */
+  signMessage: (message: Uint8Array) => Promise<Uint8Array>;
   account: WalletAccount;
   disconnect: () => Promise<void>;
   /** Called when the wallet switches or drops its account. Returns the unsubscribe. */
@@ -106,8 +111,15 @@ export async function connectStandard(wallet: Wallet, silent = false): Promise<S
   });
   const disc = wallet.features["standard:disconnect"] as DisconnectFeature | undefined;
   const events = wallet.features["standard:events"] as EventsFeature | undefined;
+  const msg = wallet.features["solana:signMessage"] as SignMsgFeature | undefined;
   return {
     signer,
+    signMessage: async (message) => {
+      if (!msg) throw new Error(`${wallet.name} cannot sign messages`);
+      const [res] = await msg.signMessage({ account, message });
+      if (!res) throw new Error(`${wallet.name} returned nothing`);
+      return res.signature;
+    },
     account,
     disconnect: async () => void (await disc?.disconnect().catch(() => undefined)),
     onChange: (cb) => (events ? events.on("change", (p) => p.accounts && cb(p.accounts)) : () => {}),

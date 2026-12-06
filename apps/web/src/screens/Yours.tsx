@@ -3,6 +3,7 @@ import { type AllowanceItem, type ExitPreview, type GpuId, type PositionItem, ty
 import { Coin } from "../brand/Coin";
 import { invalidate, api, useQuery } from "../lib/data";
 import { act, type ActOk, STEP_WORDS } from "../lib/act";
+import { AgentIcon } from "../shell/NavIcon";
 import "./screens.css";
 
 const day = (ts: number) => new Date(ts * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -38,7 +39,12 @@ export function AgentCard({ a, onRevoke }: { a: AllowanceItem; onRevoke: () => v
     <>
       <article className="agent" data-live={live || undefined}>
         <header>
-          {/claude/i.test(a.agentLabel) ? <Coin name="claude" className="lab-coin" /> : <span className="lab-coin lab-initial">A</span>}
+          {/claude/i.test(a.agentLabel) ? <Coin name="claude" className="lab-coin" /> : (
+            // whose agent it is cannot be known (any client can use the link): the app's own agent icon, never a letter
+            <span className="lab-coin lab-initial" data-ico="">
+              <AgentIcon />
+            </span>
+          )}
           <div>
             <h3>{a.agentLabel}</h3>
             <p>{live ? "Trading inside the limits you set" : a.state === "revoked" ? "Disconnected" : a.state === "expired" ? "Its time ran out" : "Its budget is used up"}</p>

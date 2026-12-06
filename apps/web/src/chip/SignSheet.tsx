@@ -8,6 +8,7 @@ import { api, useQuery } from "../lib/data";
 import { openWalletSheet } from "../wallet/store";
 import { type Lock, monthWord, sayParts, toNum, setAside } from "./model";
 import { Picker } from "./Picker";
+import { HoldButton } from "./HoldButton";
 import { Roll } from "./Roll";
 
 type Phase = "review" | "signing" | "done" | "failed";
@@ -32,7 +33,6 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
   const [phase, setPhase] = useState<Phase>("review");
   const { fx } = useStage();
   const [why, setWhy] = useState<string>("");
-  const [holding, setHolding] = useState(false);
   // live only: the step the transaction is on, in plain words, and its signature once it lands
   const [step, setStep] = useState<string | null>(null);
   const [sig, setSig] = useState<string | null>(null);
@@ -47,7 +47,6 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
       // closed and reopened while the wallet is still deciding: it is still signing, not a fresh review
       // (a second hold here would send a second transaction)
       setPhase(inFlight.current ? "signing" : "review");
-      setHolding(false);
     } else if (phase === "done") {
       // the sheet said "it sits in Yours now": as it closes, the dock shows where that is
       window.dispatchEvent(new Event("embr:landed"));
@@ -281,34 +280,9 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
             </p>
 
             {wallet ? (
-              <button
-                type="button"
-                className="hold"
-                data-cur="Hold"
-                disabled={blocked || phase === "signing"}
-                data-holding={(holding && !blocked && phase !== "signing") || undefined}
-                data-busy={phase === "signing" || undefined}
-                onPointerDown={() => {
-                  if (!blocked && phase !== "signing") setHolding(true);
-                }}
-                onPointerUp={() => setHolding(false)}
-                onPointerLeave={() => setHolding(false)}
-                onPointerCancel={() => setHolding(false)}
-                onContextMenu={(e) => e.preventDefault()}
-                // Keyboard and switch users cannot hold: a plain activation signs.
-                onClick={(e) => {
-                  if (e.detail === 0) void sign();
-                }}
-              >
-                <i
-                  className="hold-fill"
-                  onAnimationEnd={() => {
-                    setHolding(false);
-                    void sign();
-                  }}
-                />
-                <span>{phase === "signing" ? (step ?? "Signing…") : phase === "failed" ? "Hold to try again" : rests ? "Hold to place the order" : waits ? "Hold to set the rule" : lock.kind === "view" ? "Hold to buy" : "Hold to lock"}</span>
-              </button>
+              <HoldButton disabled={blocked} busy={phase === "signing"} onFire={() => void sign()}>
+                {phase === "signing" ? (step ?? "Signing…") : phase === "failed" ? "Hold to try again" : rests ? "Hold to place the order" : waits ? "Hold to set the rule" : lock.kind === "view" ? "Hold to buy" : "Hold to lock"}
+              </HoldButton>
             ) : (
               <button type="button" className="pill" data-kind="prime" onClick={openWalletSheet}>
                 Log in to lock

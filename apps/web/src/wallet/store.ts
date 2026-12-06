@@ -34,6 +34,8 @@ export interface WalletState {
   mode: "mock" | "live";
   status: WalletStatus;
   address: string | null;
+  /** What to call this login where it is shown: "Google" for a Google login (its kind is "Email", the Privy way). */
+  how: string | null;
   /** Which way this login came through ("Lab" for the fixture). */
   kind: WayKey | "Lab" | null;
   /** The last thing that went wrong, in plain words, or null. */
@@ -41,6 +43,8 @@ export interface WalletState {
   ways: Way[];
   /** Signs transactions (live only; null in the lab and when logged out). */
   signer: TransactionSigner | null;
+  /** Signs plain bytes, for proofs such as pairing an agent (live only). */
+  signMessage: ((message: Uint8Array) => Promise<Uint8Array>) | null;
 }
 
 export interface WalletApi extends WalletState {
@@ -62,7 +66,7 @@ interface Handlers {
   clearError: () => void;
 }
 
-const LIVE_START: WalletState = { mode: "live", status: "loading", address: null, kind: null, error: null, ways: [], signer: null };
+const LIVE_START: WalletState = { mode: "live", status: "loading", address: null, kind: null, how: null, error: null, ways: [], signer: null, signMessage: null };
 
 let live: WalletState = LIVE_START;
 let handlers: Handlers | null = null;
@@ -87,8 +91,10 @@ export function publishLive(patch: Partial<WalletState>, h?: Handlers): void {
     next.status === live.status &&
     next.address === live.address &&
     next.kind === live.kind &&
+    next.how === live.how &&
     next.error === live.error &&
     next.signer === live.signer &&
+    next.signMessage === live.signMessage &&
     next.ways.length === live.ways.length &&
     next.ways.every((w, i) => {
       const o = live.ways[i];
@@ -108,9 +114,9 @@ export function closeWalletSheet(): void {
   emit();
 }
 
-/** Read the live signer outside React (act.ts). */
-export function liveSigner(): { address: string; signer: TransactionSigner } | null {
-  return live.address && live.signer ? { address: live.address, signer: live.signer } : null;
+/** The live wallet outside React (act.ts): its address and both ways it signs, or null when logged out. */
+export function liveSigner(): { address: string; signer: TransactionSigner; signMessage: (message: Uint8Array) => Promise<Uint8Array> } | null {
+  return live.address && live.signer && live.signMessage ? { address: live.address, signer: live.signer, signMessage: live.signMessage } : null;
 }
 
 const MOCK_WAYS: Way[] = [
@@ -144,10 +150,12 @@ export function useWallet(): WalletApi {
       status: address ? "in" : "out",
       address,
       kind: address ? "Lab" : null,
+      how: address ? "Lab wallet" : null,
       // the lab's wallet cannot fail to connect
       error: null,
       ways: MOCK_WAYS,
       signer: null,
+      signMessage: null,
       connect: async () => setStage({ wallet: "fixture" }),
       disconnect: async () => setStage({ wallet: "none" }),
       clearError: () => {},

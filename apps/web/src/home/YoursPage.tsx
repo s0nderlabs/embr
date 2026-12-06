@@ -25,6 +25,7 @@ import { openWalletSheet } from "../wallet/store";
 import { useThumb } from "../lib/thumb";
 import { cue } from "../fx/sound";
 import { setAside } from "../chip/model";
+import { AgentConnect } from "./AgentConnect";
 import { AgentCard, SellBack, type View } from "../screens/Yours";
 
 /*
@@ -91,6 +92,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   const resting = useQuery<OrdersResponse>(wallet ? `orders:${wallet}` : null, () => api.orders(wallet!));
   const [leaving, setLeaving] = useState<PositionItem | View | null>(null);
   const [tab, setTab] = useState<Tab>("holding");
+  const [pairing, setPairing] = useState(false);
   const tabsRef = useThumb<HTMLDivElement>(tab);
   // a change of tab arrives quicker and smaller than the page itself did
   const [swapped, setSwapped] = useState(false);
@@ -130,6 +132,8 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   }
 
   const open = (positions.data ?? []).filter((p) => !p.closed);
+  // Only locks still open can be summed: a lock that is sold back closes its account on chain and
+  // leaves the list, so this figure is labelled for what it is (it used to read "so far" and shrank).
   const paid = sum(open.map((p) => p.paid));
   const toCollect = open.filter((p) => !p.daily && toBig(p.claimable) > 0n);
   const ready = sum(toCollect.map((p) => p.claimable));
@@ -163,7 +167,8 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
     [
       { key: "holding", name: "Holding", n: open.length + views.length, show: true },
       { key: "waiting", name: "Waiting", n: waiting.length + orders.length + filled.length, show: waiting.length + orders.length + filled.length > 0 },
-      { key: "agent", name: "Agent", n: agents.length, show: agents.length > 0 },
+      // always there: it is also where an agent is connected in the first place
+      { key: "agent", name: "Agent", n: agents.length, show: true },
       { key: "history", name: "History", n: 0, show: history.length > 0 },
     ] as { key: Tab; name: string; n: number; show: boolean }[]
   ).filter((t) => t.show);
@@ -175,7 +180,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
 
       <div className="hm-sums">
         <section className="hm-tile hm-sum">
-          <p className="hm-sum-label">Paid to you so far</p>
+          <p className="hm-sum-label">Paid by your open locks</p>
           <p className="hm-sum-num tnum">
             <Roll text={usd(paid)} />
           </p>
@@ -376,6 +381,15 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
           {agents.map((a) => (
             <AgentCard key={a.address} a={a} onRevoke={() => void act({ type: "revokeAgentAllowance", owner: wallet, allowance: a.address })} />
           ))}
+          <div className="hm-agent-new" data-first={agents.length ? undefined : ""}>
+            <p>
+              <b>{agents.length ? "Another agent" : "Let an AI agent lock and trade for you"}</b>
+              <small>{agents.length ? "Each one gets its own budget and its own link." : "It works inside a budget you set. What it buys is yours, and it cannot take money out."}</small>
+            </p>
+            <button type="button" className="pill" data-kind={agents.length ? "soft" : "prime"} data-cur="Open" onClick={() => setPairing(true)}>
+              Connect an agent
+            </button>
+          </div>
         </div>
       ) : (
         <ul className="hm-tile hm-held hm-held-log">
@@ -415,6 +429,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
           />
         ) : null}
       </Picker>
+      <AgentConnect wallet={wallet} open={pairing} onClose={() => setPairing(false)} />
     </div>
   );
 }

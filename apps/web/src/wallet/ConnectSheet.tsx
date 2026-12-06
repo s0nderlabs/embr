@@ -13,6 +13,7 @@ import { NavIcon } from "../shell/NavIcon";
 import { Roll } from "../chip/Roll";
 import { cue } from "../fx/sound";
 import { type WayKey, useWallet } from "./store";
+import { useCopy } from "../lib/copy";
 import "./wallet.css";
 
 // Kept here (not imported from signers.ts) so the lab never loads the wallet adapters.
@@ -23,7 +24,9 @@ export function ConnectSheet() {
   const config = useQuery<ConfigResponse>("config", () => api.config());
   const holdings = useQuery<HoldingsResponse>(w.address ? `holdings:${w.address}` : null, () => api.holdings(w.address!));
   const [drip, setDrip] = useState<{ busy: boolean; text: string | null; sig: string | null }>({ busy: false, text: null, sig: null });
-  const [copied, setCopied] = useState(false);
+  // (when the browser will not copy, the address is on screen to copy by hand)
+  const clip = useCopy();
+  const copied = clip.state === "copied";
   const [picked, setPicked] = useState<WayKey | null>(null);
   const devnet = (config.data?.cluster ?? "devnet") === "devnet";
   const explorer = config.data?.explorer;
@@ -43,16 +46,6 @@ export function ConnectSheet() {
     if (r.ok) cue("done");
   };
 
-  const copy = async () => {
-    if (!w.address) return;
-    try {
-      await navigator.clipboard.writeText(w.address);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
-    } catch {
-      /* no clipboard here: the address is on screen to copy by hand */
-    }
-  };
 
   const loggedIn = w.status === "in" && w.address;
   const h = holdings.data;
@@ -69,7 +62,7 @@ export function ConnectSheet() {
             <div className="wl-who">
               <WayMark way={w.kind} />
               <p>
-                <b>{w.kind === "Lab" ? "Lab wallet" : w.kind}</b>
+                <b>{w.how ?? w.kind}</b>
                 {explorer && w.mode === "live" ? (
                   <a className="tnum" data-cur="Open" href={explorerAddress(w.address!, explorer)} target="_blank" rel="noreferrer">
                     {shortAddress(w.address!)}
@@ -78,7 +71,7 @@ export function ConnectSheet() {
                   <span className="tnum">{shortAddress(w.address!)}</span>
                 )}
               </p>
-              <button type="button" className="wl-copy" data-done={copied || undefined} onClick={() => void copy()}>
+              <button type="button" className="wl-copy" data-done={copied || undefined} onClick={() => w.address && void clip.copy(w.address)}>
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>

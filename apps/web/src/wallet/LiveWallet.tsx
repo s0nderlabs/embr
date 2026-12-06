@@ -6,8 +6,10 @@
   the address, status and signer to store.ts. Same flows as apps/smoke/src/App.tsx, which passed
   on his iPhone Dec 6.
 */
+// first, before anything from Privy is evaluated (see the file)
+import "./polyfill";
 import { PrivyProvider, useLogin, usePrivy } from "@privy-io/react-auth";
-import { useCreateWallet, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
+import { useCreateWallet, useSignMessage, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { createSolanaRpc, createSolanaRpcSubscriptions, type TransactionSigner } from "@solana/kit";
 import { describeWalletError } from "@embr/client";
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
@@ -43,6 +45,8 @@ interface Conn {
   kind: WayKey;
   address: string;
   signer: TransactionSigner;
+  /** Sign plain bytes (pairing an agent). */
+  signMessage: (message: Uint8Array) => Promise<Uint8Array>;
   disconnect: () => Promise<void>;
   stop?: () => void;
 }
@@ -67,7 +71,9 @@ function Bridge() {
   useEffect(() => onWalletsChanged(() => bump((n) => n + 1)), []);
 
   /* ---- Privy email + embedded wallet ---- */
-  const { ready: privyReady, authenticated, logout } = usePrivy();
+  const { ready: privyReady, authenticated, logout, user } = usePrivy();
+  // a Privy login is named by how the person came in
+  const viaGoogle = Boolean(user?.google);
   // The email window closed without a login: stop showing "connecting" (Privy says so here).
   const { login } = useLogin({
     onError: (code) => {
@@ -79,6 +85,9 @@ function Bridge() {
   });
   const { wallets: privyWallets, ready: privyWalletsReady } = useWallets();
   const { signTransaction } = useSignTransaction();
+  const { signMessage } = useSignMessage();
+  const signMsgRef = useRef(signMessage);
+  signMsgRef.current = signMessage;
   const { createWallet } = useCreateWallet();
   const signRef = useRef(signTransaction);
   signRef.current = signTransaction;
@@ -117,7 +126,9 @@ function Bridge() {
         // signature until Close is pressed; by then the blockhash is stale and the transaction is
         // dropped (found in the Dec 7 devnet test: three prompts in a row, nothing on chain).
         (await signRef.current({ transaction: wire, wallet: w, chain: CHAIN, options: { uiOptions: { showWalletUIs: false } } })).signedTransaction);
-      setConn({ kind: "Email", address: w.address, signer, disconnect: async () => void (await logout()) });
+      // quiet, like signing a transaction: embr's own sheet is the confirmation
+      const signMessage = async (message: Uint8Array) => (await signMsgRef.current({ message, wallet: w, options: { uiOptions: { showWalletUIs: false } } })).signature;
+      setConn({ kind: "Email", address: w.address, signer, signMessage, disconnect: async () => void (await logout()) });
       return;
     }
     if (createdFor.current === privyAttempt) return;
@@ -143,7 +154,7 @@ function Bridge() {
         if (!next) setConn(null);
         else if (next.address !== c.account.address) void attachStandard(name, true).catch(() => setConn(null));
       });
-      setConn({ kind: name, address: c.account.address, signer: c.signer, disconnect: c.disconnect, stop });
+      setConn({ kind: name, address: c.account.address, signer: c.signer, signMessage: c.signMessage, disconnect: c.disconnect, stop });
       return true;
     },
     [setConn],
@@ -229,13 +240,15 @@ function Bridge() {
         status: conn ? "in" : busy ? "connecting" : "out",
         address: conn?.address ?? null,
         kind: conn?.kind ?? null,
+        how: conn ? (conn.kind === "Email" ? (viaGoogle ? "Google" : "Email") : conn.kind) : null,
         signer: conn?.signer ?? null,
+        signMessage: conn?.signMessage ?? null,
         error,
         ways,
       },
       { connect, disconnect, clearError },
     );
-  }, [conn, busy, error, ways, connect, disconnect, clearError]);
+  }, [conn, busy, error, ways, viaGoogle, connect, disconnect, clearError]);
 
   return null;
 }

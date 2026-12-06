@@ -8,8 +8,11 @@
   Either way the answer is { ok: true, signature, created? } or { ok: false, error, message },
   where `message` is one plain sentence a person can read. Never throws.
 */
+import { getBase58Decoder } from "@solana/kit";
 import {
   type ActionContext,
+  agentPairMessage,
+  type AgentPairResponse,
   type ActionResult,
   cancelIntent,
   cancelLimit,
@@ -128,6 +131,14 @@ function fail(e: unknown): ActErr {
 
 /* ---- the chain side (live only) ------------------------------------------ */
 
+/** The logged-in live wallet, checked to be the owner an action names: the signers, or the plain refusal. */
+function mine(owner?: string, notYours = "This belongs to another wallet. Log in with that one."): NonNullable<ReturnType<typeof liveSigner>> | ActErr {
+  const me = liveSigner();
+  if (!me) return { ok: false, error: "NotOwner", message: "Log in first." };
+  if (owner !== undefined && owner !== me.address) return { ok: false, error: "NotOwner", message: notYours };
+  return me;
+}
+
 let rpcP: Promise<EmbrRpc> | null = null;
 function rpc(): Promise<EmbrRpc> {
   rpcP ??= api.config().then((cfg) => createEmbrRpc(configFromApi(cfg)));
@@ -207,9 +218,8 @@ export async function act(a: MockAction, opts: { onStep?: (s: ActStep) => void }
       if (!r.ok) return { ok: false, error: r.error, message: sayError(r.error, r.message) };
       return { ok: true, signature: r.signature, ...(r.created ? { created: r.created } : {}) };
     }
-    const me = liveSigner();
-    if (!me) return { ok: false, error: "NotOwner", message: "Log in first." };
-    if ("owner" in a && a.owner !== me.address) return { ok: false, error: "NotOwner", message: "This belongs to another wallet. Log in with that one." };
+    const me = mine("owner" in a ? a.owner : undefined);
+    if ("ok" in me) return me;
     opts.onStep?.("preparing");
     const ctx: ActionContext = { rpc: await rpc(), signer: me.signer, send: { onStatus: (s) => opts.onStep?.(s) } };
     const r = await liveRun(a, ctx);
@@ -239,9 +249,8 @@ export async function actCollect(owner: string, positions: string[], opts: { onS
     return last;
   }
   try {
-    const me = liveSigner();
-    if (!me) return { ok: false, error: "NotOwner", message: "Log in first." };
-    if (owner !== me.address) return { ok: false, error: "NotOwner", message: "These belong to another wallet." };
+    const me = mine(owner, "These belong to another wallet.");
+    if ("ok" in me) return me;
     opts.onStep?.("preparing");
     const ctx: ActionContext = { rpc: await rpc(), signer: me.signer, send: { onStatus: (s) => opts.onStep?.(s) } };
     const r = await collect(ctx, { positions });
@@ -250,6 +259,46 @@ export async function actCollect(owner: string, positions: string[], opts: { onS
     return fail(e);
   } finally {
     refresh();
+  }
+}
+
+/** How long a wallet gets to answer a request to sign a message. */
+const SIGN_WAIT_MS = 60_000;
+class WalletSilent extends Error {}
+
+/**
+ * Pair an agent with this wallet (docs/CONTRACT.md section 8). The wallet signs one plain message
+ * (no transaction, nothing spent) that proves it is the owner; the API answers with a fresh agent
+ * key and the connector link. The link carries the agent's secret and is given once.
+ * Lab: the mock checks the shape and the clock only, so no wallet is asked.
+ */
+export async function pairAgent(owner: string): Promise<({ ok: true } & AgentPairResponse) | ActErr> {
+  try {
+    const ts = Math.floor(Date.now() / 1000);
+    let signature = "lab-wallet-signs-nothing";
+    if (!MOCK) {
+      const me = mine(owner);
+      if ("ok" in me) return me;
+      // a wallet that never answers (a closed popup it did not report, a broken extension) must not
+      // leave the sheet waiting for ever
+      let timer = 0;
+      const bytes = await Promise.race([
+        me.signMessage(new TextEncoder().encode(agentPairMessage(owner, ts))),
+        new Promise<never>((_, no) => {
+          timer = window.setTimeout(() => no(new WalletSilent()), SIGN_WAIT_MS);
+        }),
+      ]).finally(() => window.clearTimeout(timer));
+      signature = getBase58Decoder().decode(bytes);
+    }
+    const r = await api.agentPair({ owner, ts, signature });
+    return { ok: true, ...r };
+  } catch (e) {
+    if (e instanceof WalletSilent) return { ok: false, error: "WalletRejected", message: "Your wallet did not answer in time. Close its window, then try again." };
+    // the two refusals a retry can never fix say so in plain words
+    if (e instanceof EmbrApiError && /\bts\b|window|clock/i.test(e.message))
+      return { ok: false, error: e.code, message: "This device's clock is more than five minutes off, so the proof was refused. Set the clock and try again." };
+    if (e instanceof EmbrApiError && /not live/i.test(e.message)) return { ok: false, error: e.code, message: "Agents are not switched on here yet. Try again later." };
+    return fail(e);
   }
 }
 

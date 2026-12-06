@@ -5,18 +5,22 @@ import { type Lock, RANGES, type RangeKey, toNum } from "./model";
 import { Roll } from "./Roll";
 import { reveal, type ThemeChoice, useStage } from "../lib/stage";
 
-export function RangeTabs({ range, onRange }: { range: RangeKey; onRange: (r: RangeKey) => void }) {
-  const i = RANGES.findIndex((r) => r.key === range);
+/** A few choices side by side, one chosen: the sliding pill and its tab roles live here once. */
+export function Seg<T extends string | number>({ label, of, value, onValue, say = String }: { label: string; of: readonly T[]; value: T; onValue: (v: T) => void; say?: (v: T) => string }) {
   return (
-    <div className="seg seg-quiet" role="tablist" aria-label="Range" style={{ "--n": RANGES.length, "--i": i } as React.CSSProperties}>
+    <div className="seg seg-quiet" role="tablist" aria-label={label} style={{ "--n": of.length, "--i": Math.max(0, of.indexOf(value)) } as React.CSSProperties}>
       <i className="seg-thumb" aria-hidden="true" />
-      {RANGES.map((r) => (
-        <button key={r.key} type="button" role="tab" aria-selected={r.key === range} onClick={() => onRange(r.key)}>
-          {r.key}
+      {of.map((v) => (
+        <button key={v} type="button" role="tab" aria-selected={v === value} onClick={() => onValue(v)}>
+          {say(v)}
         </button>
       ))}
     </div>
   );
+}
+
+export function RangeTabs({ range, onRange }: { range: RangeKey; onRange: (r: RangeKey) => void }) {
+  return <Seg label="Range" of={RANGES.map((r) => r.key)} value={range} onValue={onRange} />;
 }
 
 const NEXT: Record<ThemeChoice, ThemeChoice> = { system: "light", light: "dark", dark: "glass", glass: "light" };

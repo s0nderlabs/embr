@@ -3622,3 +3622,147 @@ button.hm-beta:active {
   font-size: 12.5px;
   color: var(--ink-3);
 }
+
+/* ---------- connect an agent (src/home/AgentConnect.tsx) ---------- */
+.hm-agent-new {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.hm-mine-agent > .agent + .hm-agent-new,
+.hm-mine-agent > .agent ~ .hm-agent-new {
+  margin-top: 22px;
+  padding-top: 20px;
+  box-shadow: 0 -1px 0 color-mix(in oklch, var(--ink) 7%, transparent);
+}
+.hm-agent-new p {
+  display: grid;
+  gap: 3px;
+}
+.hm-agent-new b {
+  font-size: 17px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.hm-agent-new small {
+  font-size: 14px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.hm-agent-new .pill {
+  flex: none;
+  height: 46px;
+  padding: 0 20px;
+}
+.agx-points {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.agx-points li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.agx-points li::before {
+  content: "";
+  position: absolute;
+  top: 0.6em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+}
+.agx-go {
+  width: 100%;
+  height: 58px;
+  margin-top: 4px;
+}
+/* the link: one line, never wrapped, with its own Copy */
+.agx-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 18px;
+  background: var(--fill);
+  font-size: 20px;
+}
+.agx-link code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  font-size: 13.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  user-select: all;
+}
+.agx-link .mini[data-done] {
+  color: var(--ember);
+}
+.agx-how {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+.agx .sign-hero {
+  margin: 22px 0 14px;
+}
+.agx-rows {
+  display: grid;
+}
+.agx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.agx-row + .agx-row {
+  box-shadow: 0 -1px 0 color-mix(in oklch, var(--ink) 7%, transparent);
+}
+.agx-row .seg button {
+  min-width: 62px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14.5px;
+}
+@media (max-width: 759.98px) {
+  .hm-agent-new {
+    display: grid;
+  }
+  .hm-agent-new .pill {
+    width: 100%;
+  }
+}
+/* a grid child grows to its longest unbroken line unless told it may shrink (the link is one long word) */
+.agx > * {
+  min-width: 0;
+}
+.agx-again {
+  font: inherit;
+  font-weight: 620;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklch, var(--ink) 28%, transparent);
+}
+/* the shared .nav-ico rule draws it; only its tone differs here */
+.agx-link .nav-ico {
+  color: var(--ink-2);
+}
