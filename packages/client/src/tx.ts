@@ -224,11 +224,27 @@ export interface SendOptions {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Readable text for anything a wallet throws: Error, a plain object (Solflare throws
+ *  `{ code, message }` or `{ error: { message } }` shapes), or a string. Never "[object Object]". */
+export function describeWalletError(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  if (typeof e === "string") return e;
+  const any = e as { message?: unknown; error?: { message?: unknown } | unknown; reason?: unknown; code?: unknown } | null;
+  const nested = any && typeof any.error === "object" && any.error ? (any.error as { message?: unknown }).message : any?.error;
+  const text = [any?.message, nested, any?.reason].find((x) => typeof x === "string" && x.length > 0) as string | undefined;
+  if (text) return any?.code !== undefined ? `${text} (code ${String(any.code)})` : text;
+  try {
+    return JSON.stringify(e)?.slice(0, 200) ?? String(e);
+  } catch {
+    return String(e);
+  }
+}
+
 function looksRejected(e: unknown): boolean {
-  const any = e as { code?: unknown; message?: unknown; name?: unknown };
-  if (any?.code === 4001) return true;
-  const msg = `${String(any?.name ?? "")} ${String(any?.message ?? e)}`;
-  return /reject|denied|cancel|declin|dismiss/i.test(msg);
+  const any = e as { code?: unknown; name?: unknown; error?: { code?: unknown } } | null;
+  if (any?.code === 4001 || any?.error?.code === 4001) return true;
+  const msg = `${String(any?.name ?? "")} ${describeWalletError(e)}`;
+  return /reject|denied|cancel|declin|dismiss|closed/i.test(msg);
 }
 
 /**
@@ -283,7 +299,7 @@ export async function buildAndSend(ctx: TxContext, instructions: readonly Instru
     } catch (e) {
       if (e instanceof EmbrTxError) throw e;
       if (looksRejected(e)) throw new EmbrTxError("WalletRejected", "the wallet declined to sign", { cause: e });
-      throw new EmbrTxError("SimulationFailed", `signing failed: ${e instanceof Error ? e.message : String(e)}`, { cause: e });
+      throw new EmbrTxError("SimulationFailed", `signing failed: ${describeWalletError(e)}`, { cause: e });
     }
 
     const sendRaw = async () => {
