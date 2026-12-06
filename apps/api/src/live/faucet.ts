@@ -168,6 +168,10 @@ export class Faucet {
       const name = code !== null ? programErrorName(code) : null;
       if (name === "FaucetCooldown") return { status: 429, body: { error: "FaucetCooldown", retryAt: now + cfg.dripPeriodSecs } };
       if (name === "FaucetCapReached") return { status: 403, body: { error: "FaucetCapReached" } };
+      // Anchor account-constraint errors (2000-3999), e.g. 3011 AccountNotSystemOwned when the
+      // "wallet" is a program or token account: the caller sent an address that is not a plain wallet.
+      if (code !== null && code >= 2000 && code < 4000)
+        return { status: 400, body: { error: "BadRequest", message: "wallet must be a plain wallet address (owned by the System Program)" } };
       return { status: 500, body: { error: "Internal", message: name ? `program error ${name}` : `faucet transaction failed: ${(e as Error).message}` } };
     } finally {
       this.walletLocks.delete(wallet);
