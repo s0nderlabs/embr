@@ -57,7 +57,7 @@ export const RULES: Rule[] = [
   },
   { id: "real-money", re: /\breal\s+(?:money|dollars|funds|USD)\b/i, why: "devnet only, test dollars (tUSD)", negatable: true },
   { id: "profit", re: /\bprofit(?:s|able|ability)?\b/i, why: "no profit promises; describe what each side pays", negatable: true },
-  { id: "yield", re: /\byield[- ](?:farming|farm|product|bearing|vault|strategy)\b|\b(?:earn|earns|earning|generate|generates|real|passive|high|guaranteed|fixed|stable|steady)\s+(?:a\s+)?yields?\b|\byields?\s+(?:of|up\s+to)?\s*\d|\b(?:APY|APR)\b/i, why: "no yield promises; Short pays cap minus the average, it is not a yield product", negatable: true },
+  { id: "yield", re: /\byield[- ](?:farming|farm|product|bearing|vault|strategy)\b|\b(?:earn|earns|earning|generate|generates|real|passive|high|guaranteed|fixed|stable|steady)\s+(?:a\s+)?yields?\b|\byields?\s+(?:of|up\s+to)?\s*\d|\bAPY\b|\bAPR\b(?!\s+\d)/i, why: "no yield promises; Short pays cap minus the average, it is not a yield product", negatable: true },
   { id: "audited", re: /\baudited\b/i, why: "embr has not been audited", negatable: true },
   {
     id: "lab-moves-price",

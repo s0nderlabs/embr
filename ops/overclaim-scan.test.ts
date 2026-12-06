@@ -42,3 +42,12 @@ describe("mainnet exemption covers only the id right after the word", () => {
 test("the overclaim-ok marker clears a line", () => {
   expect(rules("guaranteed <!-- overclaim-ok -->")).toEqual([]);
 });
+
+describe("APR vs the month April", () => {
+  test("a rate is a hit, a month in a date is not", () => {
+    expect(rules("Earn 12% APR on your Short.")).toEqual(["yield"]);
+    expect(rules("Stake for the best APY")).toEqual(["yield"]);
+    expect(rules('{ "name": "Gemini 4", "out": "Apr 2026" }')).toEqual([]);
+    expect(rules("Released Apr 20, 2026.")).toEqual([]);
+  });
+});
