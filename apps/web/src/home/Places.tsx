@@ -3,8 +3,7 @@ import { type GpuId, type HistoryPoint, type IndexHistory, type IndexToday, type
 import { Coin, type LogoName, labLogo, makerLogo, namedLogo } from "../brand/Coin";
 import { Picker } from "../chip/Picker";
 import { api, useQuery } from "../lib/data";
-import { elsewhere, tradable, useLabs, useNews } from "../lib/learn";
-import { LAB_ABOUT, READ_ON } from "../lib/lab-about";
+import { elsewhere, tradable, useLabFacts, useLabs, useNews, useUpdated } from "../lib/learn";
 
 /*
   The two places beside the sentence: who runs on what, and the news.
@@ -28,6 +27,22 @@ interface PlaceProps {
 function shortDate(iso: string): string {
   const d = new Date(`${iso}T00:00:00Z`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+/** "Dec 7, 2026", from a plain date. */
+function longDate(iso: string): string {
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+/** When something was last checked, in the reader's own time: "today 01:22", "yesterday 21:07", else "Dec 5". */
+function sinceWord(isoTime: string): string {
+  const at = new Date(isoTime);
+  if (Number.isNaN(at.getTime())) return shortDate(isoTime);
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((day(new Date()) - day(at)) / 86_400_000);
+  const clock = at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  if (days === 0) return `today ${clock}`;
+  if (days === 1) return `yesterday ${clock}`;
+  return at.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 const Out = () => (
@@ -129,7 +144,8 @@ function PriceToday({ gpu }: { gpu: RealGpuId }) {
  */
 function LabSheet({ lab, gpus }: { lab: LearnLab; gpus: GpuId[] }) {
   const logo = labLogo(lab.lab);
-  const me = LAB_ABOUT[lab.lab];
+  const facts = useLabFacts();
+  const me = facts?.of(lab.lab);
   const makers = once(lab.chips.map((c) => chipMaker(c.chip)));
   const where = once(lab.chips.flatMap((c) => c.clouds.map(cloudMark)));
   // the chips you can lock here first, then the rest, each newest first
@@ -176,7 +192,7 @@ function LabSheet({ lab, gpus }: { lab: LearnLab; gpus: GpuId[] }) {
               ))}
             </ol>
             <p className="labx-foot">
-              Read {READ_ON} on{" "}
+              Read {longDate(facts!.asOf)} on{" "}
               {me.sources.map((x, i) => (
                 <span key={x.url}>
                   {i ? " and " : ""}
@@ -271,12 +287,14 @@ function LabFacts({ lab }: { lab: LearnLab }) {
 export function LabsPage({ gpu, gpus, onGpu }: PlaceProps) {
   const now = realGpuOf(gpu);
   const labs = useLabs();
+  useLabFacts();
   const [sheet, setSheet] = useState<LearnLab | null>(null);
   const [open, setOpen] = useState(false);
   const chipsOf = (l: LearnLab) => tradable(l).filter((c) => gpus.includes(c));
   const here = labs.filter((l) => chipsOf(l).length > 0);
   const away = labs.filter((l) => chipsOf(l).length === 0);
-  const checked = labs.flatMap((l) => l.chips.map((c) => c.asOf)).sort().at(-1);
+  const updated = useUpdated();
+  const checked = updated?.whoRunsOnWhat ?? labs.flatMap((l) => l.chips.map((c) => c.asOf)).sort().at(-1);
   // the labs that run on the chip chosen here: they stay lit, the rest step back
   const onIt = here.filter((l) => chipsOf(l).includes(now as RealGpuId));
   const show = (l: LearnLab) => {
@@ -546,6 +564,7 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
   const [more, setMore] = useState(false);
   // the day under the pointer, lit on the price line and in the lists at once
   const [hot, setHot] = useState<string | null>(null);
+  const updated = useUpdated();
   const sorted = [...all].sort((a, b) => b.date.localeCompare(a.date));
   const listed = (n: NewsItem) => n.gpus.filter((g) => gpus.includes(g));
   // what leads: the stories about the chips you can lock here, newest first
@@ -560,7 +579,7 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
     <div className="hm-page hm-place hm-newspage">
       <header className="hm-hero hm-hero-split">
         <div>
-          <p className="hm-label">{sorted[0] ? `Updated ${shortDate(sorted[0].date)}` : " "}</p>
+          <p className="hm-label">{updated ? `Checked ${sinceWord(updated.news)}` : sorted[0] ? `Updated ${shortDate(sorted[0].date)}` : " "}</p>
           <h1>In the news</h1>
         </div>
         {rest.length ? (
