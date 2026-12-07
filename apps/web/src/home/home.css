@@ -2897,7 +2897,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   --ring: inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 18px 40px -24px rgb(0 0 0 / 0.6);
 }
 /* the light: a pale core at the very foot, the flame's cyan above it, its blue filling the lower half, and a faint return at the top */
-:root[data-dir="mono"][data-lit][data-theme="dark"] .hm::before {
+:root[data-dir="mono"][data-lit][data-theme="dark"] :is(.hm, .dx)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2917,7 +2917,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   }
 }
 /* the grain: a real dither over the light, so the blue reads as a material and does not band */
-:root[data-dir="mono"][data-lit][data-theme="dark"] .hm::after {
+:root[data-dir="mono"][data-lit][data-theme="dark"] :is(.hm, .dx)::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2926,6 +2926,11 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.5 -.3'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 128px;
   opacity: var(--lit-grain);
   mix-blend-mode: overlay;
+}
+/* the docs are a page that scrolls: there the light and its grain stay with the window */
+:root[data-dir="mono"][data-lit][data-theme="dark"] .dx::before,
+:root[data-dir="mono"][data-lit][data-theme="dark"] .dx::after {
+  position: fixed;
 }
 /* glass: whatever floats blurs what is behind it */
 :root[data-dir="mono"][data-lit][data-theme="dark"] :is(.hm-tile, .hm-top > *, .hm .pro-ticket, .hm .pro-book, .hm-pill, .say-chip, .hm-chipgo, .hm-src, .hm-mine-tabs, .hm-nl-chips) {

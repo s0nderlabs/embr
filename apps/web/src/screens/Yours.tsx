@@ -135,7 +135,12 @@ export function SellBack({ what, month, wallet, onDone }: { what: PositionItem |
           ? "There are not enough buyers for this right now. Try again in a little while."
           : isView
             ? "This sells all of it at the best prices on offer."
-            : "This ends the lock. What it already paid you stays yours, and the daily payouts stop."}
+            : // The transaction pays back what the lock has paid out so far, then sells its hours; the
+              // figure above is what is left. (It used to say "what it already paid you stays yours",
+              // which the transaction does not do: the docs' claim check caught it, Dec 8.)
+              exit.data && BigInt(exit.data.repay) > 0n
+              ? `This ends the lock. Its hours sell for ${usd(exit.data.proceeds)}, and the ${usd(exit.data.repay)} it has paid you so far is paid back out of that. The daily payouts stop.`
+              : "This ends the lock and sells its hours. The daily payouts stop."}
       </p>
       <button
         type="button"

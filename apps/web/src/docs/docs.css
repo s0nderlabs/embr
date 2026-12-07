@@ -1,0 +1,1103 @@
+/*
+  The docs page. The app's own materials (ground, card, ring, pill, dock) and nothing new: one
+  column of reading on the bare ground, a few large tiles, the dock at the foot of the window.
+  It is NOT enlarged with the window the way the app is (the app's --z): a page of reading at
+  1.25 was "looking a bit too big" (his word, Dec 8). The sizes here are the sizes on screen.
+*/
+.dx {
+  --measure: 760px;
+  /* how wide everything in a row is, the top row included: the reading alone, or with its columns */
+  --frame: var(--measure);
+  /* the app's ring and its two quieter inks (the same values .hm[data-mono] gives its own tree) */
+  --ring: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.045)), 0 0 0 0.5px color-mix(in oklch, var(--ink) 8%, transparent), 0 1px 2px light-dark(rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.2));
+  --ink-2: light-dark(color-mix(in oklch, var(--ink) 72%, transparent), color-mix(in oklch, var(--ink) 66%, transparent));
+  --ink-3: light-dark(color-mix(in oklch, var(--ink) 66%, transparent), color-mix(in oklch, var(--ink) 60%, transparent));
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  padding-bottom: 150px;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+/* ---- the top row: the mark, and across from it the way to the app and the lamp ---- */
+/* as wide as what stands under it: the mark over the left edge of the pages (or of the reading),
+   the lamp over the right edge of the last column (his note, Dec 8: it was "not aligned with the sidebar") */
+.dx-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100% - 56px, var(--frame));
+  height: 84px;
+  margin: 0 auto;
+}
+.dx-brand {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 14px;
+}
+.dx-brand .top-mark {
+  --u: 30px;
+  translate: 0 -1.6px;
+}
+/* beside the name, the way "beta" sits beside it in the app */
+.dx-tag {
+  align-self: flex-start;
+  margin: 28.5px auto 0 0;
+  padding: 0.5px 4px 0 4.4px;
+  height: 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: light-dark(rgb(31 111 224 / 0.06), rgb(155 227 255 / 0.08));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--embr-word) 62%, transparent);
+  font-size: 7.8px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--embr-word);
+  text-decoration: none;
+}
+.dx-open {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+  text-decoration: none;
+}
+.dx-top .disc {
+  width: 44px;
+  height: 44px;
+  background: var(--card);
+  box-shadow: var(--ring);
+  color: var(--ink-2);
+}
+
+/* ---- the column ---- */
+.dx-col {
+  width: min(100% - 48px, var(--measure));
+  margin: 0 auto;
+}
+/* a page arrives: its words rise a little into place, the columns beside it stay where they are */
+@media (prefers-reduced-motion: no-preference) {
+  .dx-col {
+    animation: hm-rise var(--dur-stage) var(--ease-glide) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dx-side-list::before,
+  .dx-toc-list::before {
+    transition: none !important;
+  }
+}
+/* a section arrived at by a link is named for a moment: its heading takes the flame's blue, then lets go */
+.dx-body :is(h2, h3)[data-arrived] {
+  animation: dx-arrive 1400ms ease-out;
+}
+@keyframes dx-arrive {
+  0%,
+  35% {
+    color: var(--ember);
+  }
+}
+
+/*
+  ---- a wide window: the pages at the left, the page's sections at the right ----
+  Bare words on the ground, as the app's own rail was: no panel behind them and no rule between
+  them and the reading. The row you are on is the one thing with a surface (the app's selected tab).
+*/
+.dx-side,
+.dx-toc {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .dx {
+    --frame: 1048px;
+  }
+  .dx-frame {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 52px;
+    width: min(100% - 56px, var(--frame));
+    margin: 0 auto;
+  }
+  .dx-frame .dx-col {
+    width: auto;
+    margin: 0;
+  }
+  .dx-side {
+    display: block;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 16px);
+    margin-top: 14px;
+    padding: 8px 0 150px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  /* the column holds the pages, and the foot of each page its back and forward: no dock here */
+  .dx .dx-dock,
+  .dx .dx-dockfade {
+    display: none;
+  }
+  .dx {
+    padding-bottom: 96px;
+  }
+}
+@media (min-width: 1400px) {
+  .dx {
+    --frame: 1308px;
+  }
+  .dx-frame {
+    grid-template-columns: 236px minmax(0, 1fr) 208px;
+  }
+  .dx-toc {
+    display: block;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 16px);
+    margin-top: 14px;
+    padding: 18px 0 150px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+.dx-side-find {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 10px 0 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink-3);
+  cursor: text;
+  transition: background-color var(--dur-quick) ease-out, box-shadow var(--dur-quick) ease-out;
+}
+.dx-side-find .dx-ico {
+  width: 17px;
+  height: 17px;
+}
+.dx-side-find input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+  outline: none;
+  appearance: none;
+}
+.dx-side-find input::placeholder {
+  color: var(--ink-3);
+}
+.dx-side-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.dx-side-find kbd {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--hair);
+  font: 600 12px/1 var(--font);
+  color: var(--ink-3);
+}
+.dx-side-find:focus-within {
+  background: var(--fill-2);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ink) 14%, transparent);
+}
+.dx-side-find:focus-within kbd {
+  visibility: hidden;
+}
+.dx-side h2,
+.dx-toc h2 {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.dx-side h2 {
+  padding: 24px 12px 5px;
+}
+.dx-side ul,
+.dx-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-side a {
+  display: block;
+  padding: 7px 12px 8px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  line-height: 1.3;
+  font-weight: 560;
+  letter-spacing: -0.012em;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: background-color var(--dur-quick) ease-out, color var(--dur-quick) ease-out;
+}
+/* the row you are on: the app's selected-tab surface, one shape that travels to it (useMark) */
+.dx-side-list,
+.dx-toc-list {
+  position: relative;
+}
+.dx-side-list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--h, 0);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--ring);
+  translate: 0 var(--y, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+.dx-side-list[data-mark]::before,
+.dx-toc-list[data-mark]::before {
+  opacity: 1;
+}
+.dx-side-list[data-mark=""]::before,
+.dx-toc-list[data-mark=""]::before {
+  transition: translate var(--dur-arrive) var(--ease-glide), height var(--dur-arrive) var(--ease-glide), opacity var(--dur-quick) ease-out;
+}
+.dx-side a {
+  position: relative;
+}
+.dx-side a[aria-current="page"] {
+  font-weight: 620;
+  color: var(--ink);
+}
+.dx-side-none {
+  margin: 0;
+  padding: 22px 12px 0;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+.dx-toc h2 {
+  padding: 0 0 8px 14px;
+}
+/* the section in view: a short ink mark that travels down the list's left edge as you read */
+.dx-toc-list::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 2px;
+  height: calc(var(--h, 0px) - 10px);
+  border-radius: 2px;
+  background: var(--ink);
+  translate: 0 var(--y, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+.dx-toc a {
+  display: block;
+  padding: 5px 0 5px 14px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-decoration: none;
+  text-wrap: balance;
+  transition: color var(--dur-quick) ease-out;
+}
+.dx-toc a[aria-current="location"] {
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .dx-side a:not([aria-current="page"]):hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .dx-toc a:hover {
+    color: var(--ink);
+  }
+}
+
+/* "Copy page": a quiet pill at the right of the title's line */
+.dx-col {
+  position: relative;
+}
+.dx-pagecopy {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  right: 0;
+}
+.dx-col:has(.dx-pagecopy) .dx-title {
+  padding-right: 104px;
+}
+
+/* ---- a page's words ---- */
+.dx-body {
+  font-size: 17px;
+  line-height: 1.62;
+  color: light-dark(color-mix(in oklch, var(--ink) 90%, transparent), color-mix(in oklch, var(--ink) 86%, transparent));
+  overflow-wrap: break-word;
+}
+.dx-title {
+  margin: 22px 0 0;
+  font-size: 52px;
+  line-height: 1.04;
+  font-weight: 640;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.dx-body .dx-lead {
+  margin-top: 18px;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: -0.018em;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.dx-body h2 {
+  margin: 64px 0 0;
+  font-size: 27px;
+  line-height: 1.2;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  scroll-margin-top: 28px;
+  text-wrap: balance;
+}
+.dx-body h3 {
+  margin: 38px 0 0;
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  scroll-margin-top: 28px;
+}
+.dx-body :is(p, ul, ol) {
+  margin: 16px 0 0;
+}
+.dx-body :is(h2, h3) + :is(p, ul, ol) {
+  margin-top: 12px;
+}
+.dx-body :is(ul, ol) {
+  padding-left: 24px;
+}
+.dx-body li {
+  margin-top: 8px;
+  padding-left: 4px;
+}
+.dx-body li::marker {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.dx-body li > p {
+  margin-top: 8px;
+}
+.dx-body li > p:first-child {
+  margin-top: 0;
+}
+.dx-body strong {
+  font-weight: 640;
+  color: var(--ink);
+}
+/* a link is ink with a line under it: the blue is kept for values */
+.dx-body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--ink) 30%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-quick) ease-out;
+}
+@media (hover: hover) {
+  .dx-body a:hover {
+    text-decoration-color: var(--ink);
+  }
+}
+/* the link to a section: a quiet mark after its heading, there when the heading is pointed at */
+.dx-body .dx-anchor {
+  margin-left: 10px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--dur-quick) ease-out;
+}
+.dx-body :is(h2, h3):hover .dx-anchor,
+.dx-body .dx-anchor:focus-visible {
+  opacity: 1;
+}
+.dx-body hr {
+  margin: 48px 0 0;
+  border: 0;
+  border-top: 1px solid var(--hair);
+}
+.dx-body blockquote {
+  margin: 20px 0 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--hair);
+  color: var(--ink-2);
+}
+.dx-body blockquote > :first-child {
+  margin-top: 0;
+}
+/*
+  ---- a figure ----
+  A drawing (an SVG set into the page, docs-plugin.ts) stands on a card of its own and is painted
+  with the page's tokens, so it is right in Light, Dark and Glass. One ink in three strengths and
+  the flame's blue on the values, as everywhere. A photograph of the app keeps its own colours.
+*/
+.dx-fig {
+  margin: 26px 0 0;
+}
+.dx-fig[data-art] > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 26px 22px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--ring);
+  font-family: var(--font);
+  font-variation-settings: "ROND" var(--rond-text);
+}
+.dx-fig img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--hair);
+}
+.dx-fig figcaption {
+  margin-top: 10px;
+  padding: 0 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+.dx-fig .f-ink {
+  fill: var(--ink);
+}
+.dx-fig .f-ink2 {
+  fill: var(--ink-2);
+}
+.dx-fig .f-ink3 {
+  fill: var(--ink-3);
+}
+.dx-fig .f-blue {
+  fill: var(--ember);
+}
+.dx-fig .f-soft {
+  fill: color-mix(in oklch, var(--ember) 9%, transparent);
+}
+.dx-fig .f-tray {
+  fill: var(--fill-2);
+}
+.dx-fig .f-none {
+  fill: none;
+}
+.dx-fig .s-ink {
+  stroke: var(--ink);
+}
+.dx-fig .s-ink3 {
+  stroke: var(--ink-3);
+}
+.dx-fig .s-hair {
+  stroke: color-mix(in oklch, var(--ink) 14%, transparent);
+}
+.dx-fig .s-blue {
+  stroke: var(--ember);
+}
+
+/* a result line ("You should see"): the flame's blue down its side, since it is what the app says back */
+.dx-body .dx-see {
+  padding-left: 16px;
+  border-left: 2px solid var(--ember);
+}
+
+/* a note, a tip, a warning: a quiet tray with its word and a dot */
+.dx-body .dx-alert {
+  margin-top: 22px;
+  padding: 16px 20px 17px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--fill);
+  color: inherit;
+}
+.dx-body .dx-alert > p {
+  margin-top: 6px;
+}
+.dx-body .dx-alert-word {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0;
+  font-size: 13.5px;
+  line-height: 1.3;
+  font-weight: 640;
+  color: var(--ink);
+}
+.dx-body .dx-alert-word::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.dx-body .dx-alert:is([data-kind="tip"], [data-kind="important"]) .dx-alert-word::before {
+  background: var(--ember);
+}
+.dx-body .dx-alert:is([data-kind="warning"], [data-kind="caution"]) .dx-alert-word::before {
+  background: var(--down);
+}
+
+/* ---- code ---- */
+.dx-body :not(pre) > code {
+  padding: 2px 6px 2.5px;
+  border-radius: 7px;
+  background: var(--fill-2);
+  font: 500 0.86em/1.3 var(--mono);
+  letter-spacing: 0;
+  color: var(--ink);
+  /* a long path that breaks over two lines keeps its rounded ends on both */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.dx-code {
+  position: relative;
+  z-index: 1;
+  margin: 20px 0 0;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--ring);
+}
+.dx-code pre {
+  margin: 0;
+  padding: 17px 22px 18px;
+  overflow-x: auto;
+  font: 500 13.5px/1.62 var(--mono);
+  letter-spacing: 0;
+  color: var(--ink);
+  tab-size: 2;
+  scrollbar-width: thin;
+}
+/* what a command printed: a recessed tray tucked under the command's card (the two are one piece) */
+.dx-code.dx-out {
+  z-index: 0;
+  margin-top: -20px;
+  padding-top: 20px;
+  border-radius: 0 0 20px 20px;
+  background: var(--tray);
+  box-shadow: none;
+}
+.dx-code.dx-out pre {
+  color: var(--ink-2);
+}
+.dx-code .t-c {
+  font-style: normal;
+  color: var(--ink-3);
+}
+.dx-code :is(.t-s, .t-n) {
+  font-style: normal;
+  color: var(--ember);
+}
+.dx-code .t-k {
+  font-style: normal;
+  font-weight: 640;
+}
+.dx-code :is(.t-f, .t-v) {
+  font-style: normal;
+  color: var(--ink-2);
+}
+.dx-copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--float);
+  box-shadow: 0 0 0 1px var(--hair);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.dx-copy:active {
+  scale: 0.95;
+}
+.dx-code:hover .dx-copy,
+.dx-copy:focus-visible {
+  opacity: 1;
+}
+/* a finger cannot hover: the button is simply there */
+@media (hover: none), (pointer: coarse) {
+  .dx-copy {
+    opacity: 1;
+  }
+}
+
+/* ---- tables: one card, a hairline between rows ---- */
+.dx-table {
+  margin-top: 20px;
+  overflow-x: auto;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--ring);
+  scrollbar-width: thin;
+}
+.dx-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.dx-table th {
+  padding: 13px 20px 11px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.dx-table td {
+  padding: 12px 20px;
+  border-top: 1px solid var(--hair);
+  vertical-align: top;
+}
+/* A long path in a cell may break after a slash (the build marks the places, docs-plugin.ts), so
+   it cannot take the width and leave the words beside it one to a line (the claims page). The first
+   column, which says what the row is, never gets narrower than a short phrase. */
+.dx-table td:first-child:not(:only-child) {
+  min-width: 11em;
+}
+
+/* ---- the first page: every group as a large tile ---- */
+.dx-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 44px;
+}
+.dx-group {
+  padding: 22px 12px 10px;
+}
+/* five groups on two columns: the first one takes the whole line, so no row ends on a gap */
+.dx-group:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+.dx-group h2 {
+  margin: 0;
+  padding: 0 14px 8px;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 560;
+  letter-spacing: -0.012em;
+  color: var(--ink-3);
+}
+.dx-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-group:first-child:nth-last-child(odd) ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.dx-group a {
+  display: grid;
+  gap: 3px;
+  padding: 11px 14px 12px;
+  border-radius: 16px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--dur-quick) ease-out;
+}
+.dx-group b {
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 620;
+  letter-spacing: -0.018em;
+}
+.dx-group small {
+  font-size: 14px;
+  line-height: 1.42;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+@media (hover: hover) {
+  .dx-group a:hover {
+    background: var(--fill);
+  }
+}
+.dx-group a:active {
+  background: var(--fill-2);
+}
+
+/* ---- the foot of a page: back and forward as two tiles, then where the page comes from ---- */
+.dx-foot {
+  margin-top: 72px;
+}
+.dx-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.dx-step {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 20px 24px 21px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: scale var(--dur-press) ease-out;
+}
+.dx-step[data-next] {
+  grid-column: 2;
+  text-align: right;
+}
+.dx-step small {
+  font-size: 13.5px;
+  font-weight: 560;
+  color: var(--ink-3);
+}
+.dx-step b {
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 640;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.dx-step:active {
+  scale: 0.985;
+}
+.dx-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 20px;
+  padding: 0 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.dx-meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--ink) 22%, transparent);
+  text-underline-offset: 2.5px;
+}
+
+/* ---- the dock: the app's own capsule, holding the way around the docs ---- */
+.dx-dockfade {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 132px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--ground) 92%, transparent) 72%);
+}
+.dx-dock {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 32px);
+  padding: 8px;
+  border-radius: 999px;
+  background: light-dark(rgb(255 255 255 / 0.72), rgb(36 37 42 / 0.85));
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 24px 50px -20px light-dark(rgb(15 31 82 / 0.3), rgb(0 0 0 / 0.5)), inset 0 0 0 1px light-dark(rgb(15 31 82 / 0.06), rgb(255 255 255 / 0.06));
+  translate: -50% 0;
+}
+.dx-ico {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dx-dock-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 52px;
+  padding: 0 14px 0 18px;
+  border-radius: 999px;
+  background: light-dark(color-mix(in oklch, var(--ink) 6%, transparent), color-mix(in oklch, var(--ink) 9%, transparent));
+  font-size: 15.5px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  transition: background-color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.dx-dock-menu span {
+  min-width: 0;
+  max-width: 260px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dx-dock-menu .dx-caret {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-3);
+  transition: rotate var(--dur-base) var(--ease-glide);
+}
+.dx-dock-menu[aria-expanded="true"] .dx-caret {
+  rotate: 180deg;
+}
+.dx-dock-menu:active {
+  scale: 0.97;
+}
+.dx-dock-step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  transition: background-color var(--dur-quick) ease-out, color var(--dur-quick) ease-out, scale var(--dur-press) ease-out;
+}
+.dx-dock-step[data-back] .dx-ico {
+  scale: -1 1;
+}
+.dx-dock-step[aria-disabled="true"] {
+  color: color-mix(in oklch, var(--ink) 24%, transparent);
+}
+a.dx-dock-step:active {
+  scale: 0.92;
+}
+@media (hover: hover) {
+  .dx-dock-menu:hover {
+    background: color-mix(in oklch, var(--ink) 11%, transparent);
+  }
+  a.dx-dock-step:hover {
+    background: color-mix(in oklch, var(--ink) 7%, transparent);
+    color: var(--ink);
+  }
+}
+
+/* ---- every page, in the sheet the dock opens ---- */
+.dx-menu {
+  display: grid;
+  gap: 16px;
+  padding: 8px 6px 6px;
+}
+.dx-find {
+  width: 100%;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  /* 16 px: under it, an iPhone enlarges the whole page when the field is tapped */
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  outline: none;
+  appearance: none;
+  transition: background-color var(--dur-quick) ease-out, box-shadow var(--dur-quick) ease-out;
+}
+.dx-find::placeholder {
+  color: var(--ink-3);
+}
+.dx-find::-webkit-search-cancel-button {
+  display: none;
+}
+.dx-find:focus-visible {
+  background: var(--fill-2);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ink) 16%, transparent);
+}
+.dx-menu-cols {
+  columns: 2;
+  column-gap: 24px;
+}
+.dx-menu-cols section {
+  break-inside: avoid;
+  padding-bottom: 16px;
+}
+.dx-menu-cols h3 {
+  margin: 0;
+  padding: 0 12px 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.dx-menu-cols ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-menu-cols a {
+  display: block;
+  padding: 9px 12px 10px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--dur-quick) ease-out;
+}
+.dx-menu-cols a[aria-current="page"] {
+  background: var(--fill-2);
+}
+@media (hover: hover) {
+  .dx-menu-cols a:hover {
+    background: var(--fill);
+  }
+  .dx-menu-cols a[aria-current="page"]:hover {
+    background: var(--fill-2);
+  }
+}
+.dx-menu-said,
+.dx-menu-none {
+  margin: 0;
+  padding: 12px 12px 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.dx-menu-said {
+  min-height: calc(2lh + 16px);
+  box-shadow: 0 -1px 0 var(--hair);
+  text-wrap: pretty;
+}
+
+/* ---- glass: the same light the app stands on, held still behind the reading ---- */
+:root[data-dir="mono"][data-lit][data-theme="dark"] .dx {
+  --ring: inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 18px 40px -24px rgb(0 0 0 / 0.6);
+}
+:root[data-dir="mono"][data-lit][data-theme="dark"] .dx-dock {
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: 0 24px 50px -20px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+:root[data-dir="mono"][data-lit][data-theme="dark"] :is(.dx-code, .dx-table, .dx-top .disc, .dx-fig[data-art] > svg) {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+:root[data-dir="mono"][data-lit][data-theme="dark"] .dx-dockfade {
+  background: linear-gradient(to bottom, transparent, rgb(4 7 16 / 0.5) 72%);
+}
+
+/* ---- a phone ---- */
+@media (max-width: 899.98px) {
+  .dx {
+    padding-bottom: calc(var(--safe-bottom) + 132px);
+  }
+  .dx-top {
+    width: calc(100% - 32px);
+    height: auto;
+    padding-top: calc(var(--safe-top) + 4px);
+  }
+  .dx-tag {
+    margin-top: 8.5px;
+  }
+  .dx-col {
+    width: calc(100% - 40px);
+  }
+  .dx-title {
+    margin-top: 34px;
+    font-size: 38px;
+  }
+  .dx-pagecopy {
+    top: 40px;
+  }
+  .dx-fig[data-art] > svg {
+    padding: 18px 10px;
+    border-radius: 22px;
+  }
+  .dx-body .dx-lead {
+    margin-top: 14px;
+    font-size: 19px;
+  }
+  .dx-body h2 {
+    margin-top: 52px;
+    font-size: 24px;
+  }
+  .dx-code pre {
+    padding: 15px 18px 16px;
+    font-size: 13px;
+  }
+  .dx-table th,
+  .dx-table td {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .dx-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 34px;
+  }
+  .dx-group:first-child:nth-last-child(odd) ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dx-steps {
+    gap: 12px;
+  }
+  .dx-step {
+    padding: 16px 18px 17px;
+  }
+  .dx-step b {
+    font-size: 17px;
+  }
+  /* the dock is the width of the page; the page's name takes what the arrows leave */
+  .dx-dock {
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--safe-bottom) + 10px);
+    max-width: none;
+    padding: 6px;
+    translate: none;
+  }
+  .dx-dock-menu {
+    flex: 1 1 0;
+    height: 52px;
+  }
+  .dx-dock-menu span {
+    flex: 1 1 0;
+    max-width: none;
+    text-align: left;
+  }
+  .dx-dock-step {
+    width: 46px;
+  }
+  .dx-dockfade {
+    height: calc(var(--safe-bottom) + 124px);
+  }
+  .dx-menu-cols {
+    columns: 1;
+  }
+  /* no pointer to rest on a row: the line that says what a row is for has nothing to follow */
+  .dx-menu-said {
+    display: none;
+  }
+}

@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
+import { embrDocs } from "./docs-plugin.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FEEDBACK_DIR = resolve(here, ".feedback");
@@ -125,6 +126,6 @@ function codamaNodeEnv(mode: string): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [codamaNodeEnv(mode === "production" ? "production" : "development"), react(), feedbackInbox()],
+  plugins: [codamaNodeEnv(mode === "production" ? "production" : "development"), react(), embrDocs(), feedbackInbox()],
   server: { port: 5173, strictPort: false },
 }));

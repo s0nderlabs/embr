@@ -4,6 +4,11 @@
   restore what was on screen. Dev only: the route it posts to exists only while `vite dev` runs.
 
   A note is feedback about the UI and nothing else.
+
+  The phone view is a second page inside a frame (LabChrome's PhoneFrame). What happens in a frame
+  never reaches this window, so the tool also listens inside that frame and places what it finds
+  there in this window's own measure (`rectOf`). Without this it could not point at anything on
+  the phone (his word, Dec 7: "that commenter is not working in mobile view").
 */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getStage } from "../lib/stage";
@@ -37,10 +42,29 @@ function componentsOf(el: Element): string[] {
   return names;
 }
 
+/** The phone view's frame, when it is on screen. */
+function phoneFrame(): HTMLIFrameElement | null {
+  return document.querySelector<HTMLIFrameElement>(".lab-phone iframe");
+}
+
+/** Where an element is in THIS window, also when it lives inside the phone view's frame. */
+function rectOf(el: Element): DOMRect {
+  const r = el.getBoundingClientRect();
+  const frame = el.ownerDocument.defaultView?.frameElement;
+  if (!frame) return r;
+  const f = frame.getBoundingClientRect();
+  return new DOMRect(f.left + r.left, f.top + r.top, r.width, r.height);
+}
+
+/** The topmost thing at a point of a page that is neither the tool itself nor the bare page. */
+function under(doc: Document, x: number, y: number): Element | null {
+  return doc.elementsFromPoint(x, y).find((e) => !e.closest("#embr-fb, #embr-lab") && e !== doc.documentElement && e !== doc.body) ?? null;
+}
+
 function pathOf(el: Element): string {
   const parts: string[] = [];
   let node: Element | null = el;
-  while (node && parts.length < 6 && node !== document.body) {
+  while (node && parts.length < 6 && node !== node.ownerDocument.body) {
     const cls = typeof node.className === "string" ? node.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".") : "";
     parts.unshift(`${node.tagName.toLowerCase()}${cls ? `.${cls}` : ""}`);
     node = node.parentElement;
@@ -87,14 +111,19 @@ export function Feedback({ on, onOff }: { on: boolean; onOff: () => void }) {
       return;
     }
     document.documentElement.dataset.fbOn = "1";
-    const mine = (t: EventTarget | null) => t instanceof Element && Boolean(t.closest("#embr-fb, #embr-lab"));
-    const under = (x: number, y: number) =>
-      document.elementsFromPoint(x, y).find((e) => !e.closest("#embr-fb, #embr-lab") && e !== document.documentElement && e !== document.body) ?? null;
+    // (a node of the frame's page is not this page's `Element`: ask the node itself)
+    const mine = (t: EventTarget | null) => Boolean((t as Element | null)?.closest?.("#embr-fb, #embr-lab"));
+    // an event's point is in the measure of the page it happened in: look there
+    const at = (e: MouseEvent) => {
+      const doc = (e.view ?? window).document;
+      const el = under(doc, e.clientX, e.clientY);
+      // the frame itself is not a thing to comment on: what is inside it is
+      return el && !(el.tagName === "IFRAME") ? { el, rect: rectOf(el) } : null;
+    };
 
     const move = (e: PointerEvent) => {
       if (mine(e.target) || picked) return;
-      const el = under(e.clientX, e.clientY);
-      setHover(el ? { el, rect: el.getBoundingClientRect() } : null);
+      setHover(at(e));
     };
     const swallow = (e: Event) => {
       if (mine(e.target)) return;
@@ -105,22 +134,59 @@ export function Feedback({ on, onOff }: { on: boolean; onOff: () => void }) {
       if (mine(e.target)) return;
       e.preventDefault();
       e.stopPropagation();
-      const el = under(e.clientX, e.clientY);
-      if (el) {
-        setPicked({ el, rect: el.getBoundingClientRect() });
+      const hit = at(e);
+      if (hit) {
+        setPicked(hit);
         setHover(null);
         setFailed(false);
       }
     };
     const kinds = ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "dblclick", "contextmenu"] as const;
-    for (const k of kinds) window.addEventListener(k, swallow, true);
-    window.addEventListener("click", click, true);
-    window.addEventListener("pointermove", move, true);
+    const listen = (w: Window) => {
+      for (const k of kinds) w.addEventListener(k, swallow, true);
+      w.addEventListener("click", click, true);
+      w.addEventListener("pointermove", move, true);
+      return () => {
+        for (const k of kinds) w.removeEventListener(k, swallow, true);
+        w.removeEventListener("click", click, true);
+        w.removeEventListener("pointermove", move, true);
+      };
+    };
+    const offHere = listen(window);
+    // the phone view: the same ears inside its frame, put back whenever the frame loads a new page
+    // (the lab makes a new frame whenever the look, chip, place or mode changes, and the phone view
+    // can be opened after comment mode is on: the frame is looked for again whenever the page changes)
+    let frame: HTMLIFrameElement | null = null;
+    let offFrame = () => {};
+    const hook = () => {
+      offFrame();
+      const w = frame?.contentWindow;
+      if (!w) return;
+      const off = listen(w);
+      const root = w.document.documentElement;
+      root.style.cursor = "crosshair";
+      offFrame = () => {
+        off();
+        root.style.cursor = "";
+      };
+    };
+    const find = () => {
+      const now = phoneFrame();
+      if (now === frame) return;
+      frame?.removeEventListener("load", hook);
+      frame = now;
+      hook();
+      frame?.addEventListener("load", hook);
+    };
+    find();
+    const watch = new MutationObserver(find);
+    watch.observe(document.body, { childList: true, subtree: true });
     return () => {
       delete document.documentElement.dataset.fbOn;
-      for (const k of kinds) window.removeEventListener(k, swallow, true);
-      window.removeEventListener("click", click, true);
-      window.removeEventListener("pointermove", move, true);
+      watch.disconnect();
+      offHere();
+      offFrame();
+      frame?.removeEventListener("load", hook);
     };
   }, [on, picked, reset]);
 
@@ -162,6 +228,7 @@ export function Feedback({ on, onOff }: { on: boolean; onOff: () => void }) {
     if (!picked || !text.trim()) return;
     const el = picked.el;
     const r = picked.rect;
+    const view = el.ownerDocument.defaultView ?? window;
     const id = await post({
       type: "note",
       text: text.trim(),
@@ -172,6 +239,8 @@ export function Feedback({ on, onOff }: { on: boolean; onOff: () => void }) {
         rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
         html: el.outerHTML.slice(0, 600),
       },
+      // a note made in the phone view says so, with the page the phone was really on
+      ...(view !== window ? { frame: { url: view.location.href, w: view.innerWidth, h: view.innerHeight } } : {}),
       screen: { page: "chip", scrollY: Math.round(window.scrollY) },
       stage: getStage(),
       theme: resolvedTheme(),
@@ -256,7 +325,7 @@ export function Feedback({ on, onOff }: { on: boolean; onOff: () => void }) {
               type="button"
               onClick={() => {
                 const up = picked.el.parentElement;
-                if (up && up !== document.body) setPicked({ el: up, rect: up.getBoundingClientRect() });
+                if (up && up !== up.ownerDocument.body) setPicked({ el: up, rect: rectOf(up) });
               }}
             >
               Wider

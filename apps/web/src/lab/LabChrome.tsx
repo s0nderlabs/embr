@@ -32,6 +32,21 @@ const WALLETS: { key: WalletPersona; name: string }[] = [
  * layout rules fire exactly as they do on a phone: a narrow div in a wide window would not
  * trigger them. It follows the stage in the panel; what you tap inside it stays inside it.
  */
+/**
+ * A key pressed while the phone view has the focus happens inside its frame and never reaches the
+ * lab. Pass the lab's own keys on (C to comment, Esc, the backtick and the rest), unless something
+ * in the phone is being typed in. Called on every load: each page the frame loads is a new window.
+ */
+function hearKeys(frame: HTMLIFrameElement) {
+  frame.contentWindow?.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement | null;
+    const typed = Boolean(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable));
+    if (typed || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key !== "Escape" && !"`.cCnpPmM".includes(e.key)) return;
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: e.key }));
+  });
+}
+
 function PhoneFrame() {
   const stage = useStage();
   const src = useMemo(() => {
@@ -50,7 +65,7 @@ function PhoneFrame() {
   return (
     <div className="lab-device">
       <div className="lab-phone">
-        <iframe key={src} src={src} title="embr at phone size" />
+        <iframe key={src} src={src} title="embr at phone size" onLoad={(e) => hearKeys(e.currentTarget)} />
         {/* what an iPhone 15 draws over every app: the time, the island, the signal, the home bar */}
         <div className="lab-status" aria-hidden="true">
           <b>9:41</b>

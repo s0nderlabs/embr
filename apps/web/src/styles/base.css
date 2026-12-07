@@ -10,6 +10,17 @@ html {
   -webkit-tap-highlight-color: transparent;
   background: var(--ground);
 }
+/*
+  The page never pulls past its own edge. A trackpad or a finger that keeps going at the top or the
+  foot would drag the whole page off and show the browser's own ground behind ours for a moment (a
+  grey band above the dark page: his note, Dec 8). The edge of the page is the edge of the window,
+  in the app and in the docs alike. Up and down only: sideways the page has nowhere to go, and a
+  sideways swipe is the browser's back and forward, which stays.
+*/
+html,
+body {
+  overscroll-behavior-y: none;
+}
 
 body {
   margin: 0;
