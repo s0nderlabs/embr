@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" width="760" height="276" role="img" aria-label="A month of daily prices between the floor and the cap. Long is paid the month's average; Short is paid the cap minus that average.">
+<title>A month of daily prices between the floor and the cap. Long is paid the month's average; Short is paid the cap minus that average.</title>
+<style>
+.t{font-family:ui-rounded,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;letter-spacing:-.01em}
+.f-ink{fill:#151515}.f-ink2{fill:#5c5c5c}.f-ink3{fill:#7c7c7c}.f-blue{fill:#2a5fd8}.f-soft{fill:#2a5fd8;fill-opacity:.09}.f-tray{fill:#e6e6e6}.f-none{fill:none}
+.s-ink{stroke:#151515}.s-ink3{stroke:#8a8a8a}.s-hair{stroke:#d6d6d6}.s-blue{stroke:#2a5fd8}
+@media (prefers-color-scheme:dark){.f-ink{fill:#f0f0f0}.f-ink2{fill:#b0b0b0}.f-ink3{fill:#8c8c8c}.f-blue{fill:#52bcf3}.f-soft{fill:#52bcf3;fill-opacity:.13}.f-tray{fill:#2a2a2d}
+.s-ink{stroke:#f0f0f0}.s-ink3{stroke:#7d7d7d}.s-hair{stroke:#35353a}.s-blue{stroke:#52bcf3}}
+</style>
+<rect class="f-soft" x="56" y="56" width="464" height="180" rx="10"/>
+<path class="f-none s-ink3" d="M56 56H520M56 236H520" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/>
+<text class="t f-ink2" x="56" y="44" font-size="13" font-weight="600">Cap</text>
+<text class="t f-ink2" x="56" y="258" font-size="13" font-weight="600">Floor</text>
+<text class="t f-ink3" x="520" y="258" font-size="13" font-weight="500" text-anchor="end">each step is one day's price</text>
+<path class="f-none s-ink" d="M56 116H544" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/>
+<path class="f-none s-blue" d="M56 150V150H71.0V150H85.9V142H100.9V142H115.9V128H130.8V128H145.8V134H160.8V120H175.7V120H190.7V108H205.7V108H220.6V116H235.6V124H250.6V124H265.5V112H280.5V100H295.5V100H310.5V92H325.4V92H340.4V104H355.4V104H370.3V118H385.3V118H400.3V126H415.2V112H430.2V112H445.2V98H460.1V98H475.1V106H490.1V106H505.0V114H520.0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path class="f-none s-ink3" d="M544 56v60M539 56h10M539 116h10" stroke-width="1.2" stroke-linecap="round"/>
+<text class="t f-ink" x="560" y="84" font-size="14" font-weight="650">Short is paid</text>
+<text class="t f-ink3" x="560" y="102" font-size="13" font-weight="500">the cap minus the average</text>
+<text class="t f-ink" x="560" y="142" font-size="14" font-weight="650">Long is paid</text>
+<text class="t f-ink3" x="560" y="160" font-size="13" font-weight="500">the month's average</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 130" width="760" height="130" role="img" aria-label="The sentence: Lock my January H100 cost at $4.64 for 100 hours. The pills are the month, the chip, your price per hour and how many hours.">
+<title>The sentence: Lock my January H100 cost at $4.64 for 100 hours. The pills are the month, the chip, your price per hour and how many hours.</title>
+<style>
+.t{font-family:ui-rounded,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;letter-spacing:-.01em}
+.f-ink{fill:#151515}.f-ink2{fill:#5c5c5c}.f-ink3{fill:#7c7c7c}.f-blue{fill:#2a5fd8}.f-soft{fill:#2a5fd8;fill-opacity:.09}.f-tray{fill:#e6e6e6}.f-none{fill:none}
+.s-ink{stroke:#151515}.s-ink3{stroke:#8a8a8a}.s-hair{stroke:#d6d6d6}.s-blue{stroke:#2a5fd8}
+@media (prefers-color-scheme:dark){.f-ink{fill:#f0f0f0}.f-ink2{fill:#b0b0b0}.f-ink3{fill:#8c8c8c}.f-blue{fill:#52bcf3}.f-soft{fill:#52bcf3;fill-opacity:.13}.f-tray{fill:#2a2a2d}
+.s-ink{stroke:#f0f0f0}.s-ink3{stroke:#7d7d7d}.s-hair{stroke:#35353a}.s-blue{stroke:#52bcf3}}
+</style>
+<text class="t f-ink" x="53" y="53.5" font-size="24" font-weight="650" text-anchor="middle">Lock my</text>
+<rect class="f-tray" x="109" y="22" width="124" height="46" rx="23"/>
+<text class="t f-ink" x="171" y="53.5" font-size="24" font-weight="650" text-anchor="middle">January</text>
+<path class="f-none s-ink3" d="M171 76v18" stroke-width="1.2" stroke-linecap="round"/>
+<text class="t f-ink3" x="171" y="114" font-size="13" font-weight="500" text-anchor="middle">the month</text>
+<rect class="f-tray" x="243" y="22" width="88" height="46" rx="23"/>
+<text class="t f-ink" x="287" y="53.5" font-size="24" font-weight="650" text-anchor="middle">H100</text>
+<path class="f-none s-ink3" d="M287 76v18" stroke-width="1.2" stroke-linecap="round"/>
+<text class="t f-ink3" x="287" y="114" font-size="13" font-weight="500" text-anchor="middle">the chip</text>
+<text class="t f-ink" x="383" y="53.5" font-size="24" font-weight="650" text-anchor="middle">cost at</text>
+<rect class="f-tray" x="435" y="22" width="96" height="46" rx="23"/>
+<text class="t f-blue" x="483" y="53.5" font-size="24" font-weight="650" text-anchor="middle">$4.64</text>
+<path class="f-none s-ink3" d="M483 76v18" stroke-width="1.2" stroke-linecap="round"/>
+<text class="t f-ink3" x="483" y="114" font-size="13" font-weight="500" text-anchor="middle">your price, per hour</text>
+<text class="t f-ink" x="560" y="53.5" font-size="24" font-weight="650" text-anchor="middle">for</text>
+<rect class="f-tray" x="589" y="22" width="76" height="46" rx="23"/>
+<text class="t f-blue" x="627" y="53.5" font-size="24" font-weight="650" text-anchor="middle">100</text>
+<path class="f-none s-ink3" d="M627 76v18" stroke-width="1.2" stroke-linecap="round"/>
+<text class="t f-ink3" x="627" y="114" font-size="13" font-weight="500" text-anchor="middle">how many hours</text>
+<text class="t f-ink" x="714" y="53.5" font-size="24" font-weight="650" text-anchor="middle">hours.</text>
+</svg>

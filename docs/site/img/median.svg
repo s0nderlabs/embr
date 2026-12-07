@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 166" width="760" height="166" role="img" aria-label="Six clouds' posted H100 prices on 2026-12-06: $2.99, $3.84, $4.50, $4.59, $5.56 and $8.07. The middle two average to the day's price, $4.55; the $8.07 outlier does not pull it up.">
+<title>Six clouds' posted H100 prices on 2026-12-06: $2.99, $3.84, $4.50, $4.59, $5.56 and $8.07. The middle two average to the day's price, $4.55; the $8.07 outlier does not pull it up.</title>
+<style>
+.t{font-family:ui-rounded,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;letter-spacing:-.01em}
+.f-ink{fill:#151515}.f-ink2{fill:#5c5c5c}.f-ink3{fill:#7c7c7c}.f-blue{fill:#2a5fd8}.f-soft{fill:#2a5fd8;fill-opacity:.09}.f-tray{fill:#e6e6e6}.f-none{fill:none}
+.s-ink{stroke:#151515}.s-ink3{stroke:#8a8a8a}.s-hair{stroke:#d6d6d6}.s-blue{stroke:#2a5fd8}
+@media (prefers-color-scheme:dark){.f-ink{fill:#f0f0f0}.f-ink2{fill:#b0b0b0}.f-ink3{fill:#8c8c8c}.f-blue{fill:#52bcf3}.f-soft{fill:#52bcf3;fill-opacity:.13}.f-tray{fill:#2a2a2d}
+.s-ink{stroke:#f0f0f0}.s-ink3{stroke:#7d7d7d}.s-hair{stroke:#35353a}.s-blue{stroke:#52bcf3}}
+</style>
+<path class="f-none s-hair" d="M60 112H716" stroke-width="1.4" stroke-linecap="round"/>
+<path class="f-none s-hair" d="M156 106v12" stroke-width="1.2" stroke-linecap="round"/>
+<path class="f-none s-hair" d="M252 106v12" stroke-width="1.2" stroke-linecap="round"/>
+<path class="f-none s-hair" d="M348 106v12" stroke-width="1.2" stroke-linecap="round"/>
+<path class="f-none s-hair" d="M444 106v12" stroke-width="1.2" stroke-linecap="round"/>
+<path class="f-none s-hair" d="M540 106v12" stroke-width="1.2" stroke-linecap="round"/>
+<path class="f-none s-hair" d="M636 106v12" stroke-width="1.2" stroke-linecap="round"/>
+<path class="f-none s-blue" d="M304.8 62V104" stroke-width="2" stroke-linecap="round"/>
+<text class="t f-blue" x="304.8" y="46" font-size="15" font-weight="650" text-anchor="middle">The day's price: $4.55</text>
+<circle class="f-ink3" cx="155.0" cy="112" r="5.5"/>
+<text class="t f-ink2" x="155.0" y="146" font-size="13" font-weight="500" text-anchor="middle">$2.99</text>
+<circle class="f-ink3" cx="236.6" cy="112" r="5.5"/>
+<text class="t f-ink2" x="236.6" y="146" font-size="13" font-weight="500" text-anchor="middle">$3.84</text>
+<circle class="f-ink" cx="300.0" cy="112" r="6.5"/>
+<text class="t f-ink" x="298.0" y="146" font-size="13" font-weight="650" text-anchor="end">$4.50</text>
+<circle class="f-ink" cx="308.6" cy="112" r="6.5"/>
+<text class="t f-ink" x="310.6" y="146" font-size="13" font-weight="650" text-anchor="start">$4.59</text>
+<circle class="f-ink3" cx="401.8" cy="112" r="5.5"/>
+<text class="t f-ink2" x="401.8" y="146" font-size="13" font-weight="500" text-anchor="middle">$5.56</text>
+<circle class="f-ink3" cx="642.7" cy="112" r="5.5"/>
+<text class="t f-ink2" x="642.7" y="146" font-size="13" font-weight="500" text-anchor="middle">$8.07</text>
+<text class="t f-ink3" x="642.7" y="88" font-size="13" font-weight="500" text-anchor="middle">an outlier does not pull it up</text>
+</svg>
