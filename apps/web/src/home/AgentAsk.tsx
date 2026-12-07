@@ -76,6 +76,9 @@ function clock(ts: number): string {
   return `${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${time}`;
 }
 
+/** Said without "your": with no owner on record the sheet cannot know whose agent it was. */
+const DISCONNECTED = "The agent this came from was disconnected, so this request cannot go ahead.";
+
 /** The chain and the server count the expiry second itself as too late. */
 const over = (a: ApprovalItem, now: number) => a.state === "expired" || (a.state === "pending" && now >= a.expiresTs);
 
@@ -195,24 +198,27 @@ function Ask({ id, wallet, onClose }: { id: string; wallet: string | null; onClo
   }
 
   // every state that is not "a pending request this wallet can answer" is one plain line and Close
+  // What the request has become is said first, whoever is looking: a dead request opened from
+  // another wallet must not be told to "log in with that one". Only a live one asks whose it is.
   const plain = !wallet
     ? "Log in to see what your agent asks."
     : q.error && !a
       ? "This request cannot be found. It may have run out; your agent can ask again."
       : !a
         ? "…"
-        : !a.owner
-          ? // the engine no longer knows whose it is: its agent was disconnected while it waited
-            "The agent this came from has been disconnected, so it can no longer be approved."
-          : a.owner !== wallet
-            ? `This request is for another wallet (${shortAddress(a.owner)}). Log in with that one.`
+        : a.state === "rejected"
+          ? // what a request becomes when its agent is disconnected (there is no decline)
+            DISCONNECTED
           : a.state === "executed"
-            ? "This one is already approved. It sits in Yours."
-            : a.state === "rejected"
-              ? "This request was closed."
-              : ranOut
-                ? `This request ran out ${clock(a.expiresTs)}. Your agent can ask again.`
-                : null;
+            ? "This one is already approved."
+            : ranOut
+              ? `This request ran out ${clock(a.expiresTs)}. The agent can ask again.`
+              : !a.owner
+                ? // an engine that has lost the agent's budget sends no owner: it was disconnected
+                  DISCONNECTED
+                : a.owner !== wallet
+                  ? `This request is for another wallet (${shortAddress(a.owner)}). Log in with that one.`
+                  : null;
 
   if (phase === "done" && a)
     return (

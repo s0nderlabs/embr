@@ -21,6 +21,10 @@ const cache = new Map<string, Entry>();
 const fetchers = new Map<string, () => Promise<unknown>>();
 const subs = new Map<string, Set<() => void>>();
 const inflight = new Map<string, Promise<void>>();
+/** Keys asked to refresh while a read was already on its way: that read may be from before the change. */
+const again = new Set<string>();
+/** Keys dropped (nobody was listening) while a read was on its way: its answer is from before the change and must not come back. */
+const discard = new Set<string>();
 
 function emit(key: string): void {
   for (const fn of subs.get(key) ?? []) fn();
@@ -28,22 +32,31 @@ function emit(key: string): void {
 
 function run(key: string): Promise<void> {
   const running = inflight.get(key);
-  if (running) return running;
+  if (running) {
+    // The read in flight started before whatever asked for this refresh, so its answer may be
+    // stale (a cancelled order still listed). Read once more when it lands; never lose the request.
+    again.add(key);
+    return running;
+  }
   const fn = fetchers.get(key);
   if (!fn) return Promise.resolve();
   const prev = cache.get(key);
   if (!prev) cache.set(key, { loading: true, at: 0 });
   const p = fn()
     .then((data) => {
-      cache.set(key, { data, loading: false, at: Date.now() });
+      if (!discard.has(key)) cache.set(key, { data, loading: false, at: Date.now() });
     })
     .catch((error: unknown) => {
       // Keep the last good data on screen; a failed refetch must not blank the page.
-      cache.set(key, { data: cache.get(key)?.data, error, loading: false, at: Date.now() });
+      if (!discard.has(key)) cache.set(key, { data: cache.get(key)?.data, error, loading: false, at: Date.now() });
     })
     .finally(() => {
       inflight.delete(key);
+      const dropped = discard.delete(key);
       emit(key);
+      // one more read when a refresh arrived meanwhile, or when someone started listening to a key
+      // whose answer was thrown away; any number of refreshes during one read cost one read
+      if ((again.delete(key) || dropped) && (subs.get(key)?.size ?? 0) > 0) void run(key);
     });
   inflight.set(key, p);
   return p;
@@ -54,7 +67,11 @@ export function invalidate(...prefixes: string[]): void {
   for (const key of cache.keys()) {
     if (!prefixes.some((p) => key.startsWith(p))) continue;
     if ((subs.get(key)?.size ?? 0) > 0) void run(key);
-    else cache.delete(key);
+    else {
+      cache.delete(key);
+      // a read still on its way would write the old answer straight back
+      if (inflight.has(key)) discard.add(key);
+    }
   }
 }
 
@@ -105,14 +122,16 @@ function touched(e: SseEvent): string[] {
     case "demo_rollover":
       return ["series", "positions:"];
     case "quote_updated":
-    case "book_updated":
       // (a request's price is worked out from the book each time it is read)
       return ["series", "book:", "quotes:", "exit:", "sale:", "approval:"];
+    case "book_updated":
+      // the book itself changed: an order of yours may have filled, which no event of your own reports
+      return ["series", "book:", "quotes:", "exit:", "sale:", "approval:", "orders:"];
     case "resync":
       return [""];
     default:
       // Everything else belongs to a wallet: positions, rules, holdings, agent, activity.
-      return ["positions:", "intents:", "holdings:", "activity:", "agent:", "approval:", "book:", "series", "exit:", "sale:"];
+      return ["positions:", "intents:", "holdings:", "activity:", "agent:", "approval:", "orders:", "book:", "series", "exit:", "sale:"];
   }
 }
 

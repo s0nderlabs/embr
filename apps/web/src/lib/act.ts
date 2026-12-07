@@ -203,8 +203,16 @@ function liveRun(a: MockAction, ctx: ActionContext): Promise<ActionResult> {
 }
 
 /** What a finished action touches: refetch it so balances and lists are honest at once. */
+const TOUCHED = ["positions:", "intents:", "holdings:", "activity:", "agent:", "book:", "exit:", "sale:", "orders:", "approval:"];
+let later: number[] = [];
 function refresh(): void {
-  invalidate("positions:", "intents:", "holdings:", "activity:", "agent:", "book:", "exit:", "sale:", "orders:", "approval:");
+  invalidate(...TOUCHED);
+  // The API reads the chain a moment behind a transaction that has just landed, so the first read
+  // can still show the old state (a cancelled order still listed, found in the Dec 7 devnet test).
+  // Live events heal most lists; these two later looks cover the ones no event reports. Only the
+  // newest action's pair is kept, so quick actions never pile timers up.
+  for (const t of later) window.clearTimeout(t);
+  later = MOCK ? [] : [2_500, 8_000].map((ms) => window.setTimeout(() => invalidate(...TOUCHED), ms));
 }
 
 /**

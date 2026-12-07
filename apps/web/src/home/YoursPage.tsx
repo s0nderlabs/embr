@@ -94,6 +94,16 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   const [leaving, setLeaving] = useState<PositionItem | View | null>(null);
   const [tab, setTab] = useState<Tab>("holding");
   const [pairing, setPairing] = useState(false);
+  // Someone else filling your waiting order tells this wallet nothing, so while Waiting is open the
+  // list of orders is read again every half minute.
+  // (only for the wallet that is logged in, and not while the page is in a background tab)
+  useEffect(() => {
+    if (tab !== "waiting" || !wallet) return;
+    const t = window.setInterval(() => {
+      if (document.visibilityState === "visible") invalidate(`orders:${wallet}`);
+    }, 30_000);
+    return () => window.clearInterval(t);
+  }, [tab, wallet]);
   const tabsRef = useThumb<HTMLDivElement>(tab);
   // a change of tab arrives quicker and smaller than the page itself did
   const [swapped, setSwapped] = useState(false);
@@ -154,7 +164,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   const history = activity.data ?? [];
   const seriesOf = (address: string) => series.data?.find((s) => s.address === address);
   const monthOf = (address: string) => seriesOf(address)?.monthLabel.split(" ")[0] ?? "";
-  const refresh = () => invalidate("positions:", "intents:", "holdings:", "activity:", "agent:", "orders:");
+  // (every action here goes through src/lib/act.ts, which refreshes what it touched: no second list to keep in step)
   // the last thing done here: its plain error, or (live) its signature to link
   const oops = last !== null && !last.ok;
   // lab: the mock; live: a real transaction from the connected wallet (src/lib/act.ts)
@@ -163,7 +173,6 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
     setLast(res);
     // money arriving gets the same small pop a signed lock does
     if (res.ok && a.type === "collect") cue("done");
-    refresh();
   };
 
   const tabs = (
@@ -205,7 +214,6 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
                 setLast(res);
                 // money arriving gets the same small pop a signed lock does
                 if (res.ok) cue("done");
-                refresh();
               }}
             >
               Collect
@@ -433,7 +441,6 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
             onDone={(done) => {
               setLeaving(null);
               if (done) setLast(done);
-              refresh();
             }}
           />
         ) : null}
