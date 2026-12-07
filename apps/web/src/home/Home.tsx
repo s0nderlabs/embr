@@ -439,7 +439,7 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
             </section>
             <div className="hm-pro-side">
               <Ticket lock={lock} onReview={onReview} />
-              <BookSides asks={lock.book?.asks ?? []} bids={lock.book?.bids ?? []} spread={lock.book?.spread ?? null} what={`${gpuLabel(gpu)} ${monthWord(lock.series)}, ${lock.side === "long" ? "up" : "down"} side`} />
+              <BookSides asks={lock.book?.asks ?? []} bids={lock.book?.bids ?? []} spread={lock.book?.spread ?? null} what={`${gpuLabel(gpu)} ${monthWord(lock.series)}, ${lock.side === "long" ? "up" : "down"} side`} onPrice={lock.setCap} canWait={lock.book?.openBook === true} />
             </div>
           </div>
         ) : (

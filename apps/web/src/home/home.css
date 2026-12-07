@@ -24,7 +24,8 @@
   /* how much the app is enlarged on this window */
   --z: 1;
 }
-/* drawn once for a window about 1536 wide; a wider one enlarges it in small steps, so the sides never go bare */
+/* drawn once for a window about 1536 wide; a wider one enlarges it in small steps, so the sides never go bare
+   (each step here has a height rule of its own further down: change one, change the other) */
 @media (min-width: 1580px) {
   :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
     --z: 1.03;
@@ -68,6 +69,59 @@
 @media (min-width: 2300px) {
   :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
     --z: 1.5;
+  }
+}
+/*
+  ...and a short one holds it back. The app is drawn for a window at least 800 tall once enlarged
+  (Pro's ticket with the order book under it is what needs that much). A wide but short window, a
+  browser with all its bars showing on a 1080 screen, used to get the full enlargement by its width
+  alone, and Pro's side column then had to scroll with the book cut off (his catch in Chrome, Dec 7).
+  Each rule: "wide enough for this step, not tall enough for it: take the step below". They run
+  from the largest step down, so the last one that matches is the lowest step the height asks for.
+*/
+@media (min-width: 2300px) and (max-height: 1199.98px) {
+  :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
+    --z: 1.42;
+  }
+}
+@media (min-width: 2180px) and (max-height: 1135.98px) {
+  :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
+    --z: 1.33;
+  }
+}
+@media (min-width: 2040px) and (max-height: 1063.98px) {
+  :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
+    --z: 1.25;
+  }
+}
+@media (min-width: 1880px) and (max-height: 999.98px) {
+  :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
+    --z: 1.19;
+  }
+}
+@media (min-width: 1820px) and (max-height: 951.98px) {
+  :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
+    --z: 1.15;
+  }
+}
+@media (min-width: 1760px) and (max-height: 919.98px) {
+  :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
+    --z: 1.11;
+  }
+}
+@media (min-width: 1700px) and (max-height: 887.98px) {
+  :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
+    --z: 1.07;
+  }
+}
+@media (min-width: 1640px) and (max-height: 855.98px) {
+  :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
+    --z: 1.03;
+  }
+}
+@media (min-width: 1580px) and (max-height: 823.98px) {
+  :root:is([data-dir="tiles"], [data-dir="band"], [data-dir="words"], [data-dir="words0"], [data-dir="mono"]) {
+    --z: 1;
   }
 }
 /* whatever opens over the app is enlarged with it */
@@ -2557,26 +2611,26 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
 .hm-pro-side .pro-ticket {
   flex: none;
   gap: 4px;
-  padding: 14px;
+  padding: 12px;
 }
 .hm-pro-side .pro-way {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 .hm-pro-side .pro-way button {
-  height: 42px;
+  height: 40px;
 }
 .hm-pro-side .pro-field {
-  min-height: 46px;
+  min-height: 42px;
 }
 .hm-pro-side .pro-rows {
   margin-top: 4px;
-  padding: 8px 14px;
+  padding: 6px 14px;
 }
 .hm-pro-side .pro-rows div {
-  min-height: 27px;
+  min-height: 25px;
 }
 .hm-pro-side .pro-go {
-  height: 50px;
+  height: 48px;
   margin-top: 6px;
 }
 /* the book on its side: buyers left, sellers right, the two best prices facing each other */
@@ -2603,7 +2657,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   color: var(--ink-3);
 }
 .book-cols,
-.book-sides li {
+.book-sides li > :is(button, div) {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -2626,9 +2680,13 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   flex: 0 1 auto;
   min-height: 0;
 }
+/* A column that wraps: when the book is given less height than its rows need, the rows that do not
+   fit move to a second column, which is outside the box and so not drawn. A row is shown whole or
+   not at all, never cut through. */
 .book-sides ul {
-  display: grid;
-  grid-auto-rows: minmax(18px, 24px);
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
   min-height: 0;
   margin: 0;
   padding: 0;
@@ -2636,9 +2694,32 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   list-style: none;
 }
 .book-sides li {
-  position: relative;
+  flex: none;
+  width: 100%;
+  height: 21px;
   font-size: var(--t-small);
   font-weight: 560;
+}
+/* a row is a price to take: pressing it sets "Pay at most" (a plain row where it cannot be taken) */
+.book-sides li > :is(button, div) {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+/* the ring sits inside the row: outside it the list's own edge would cut it off */
+.book-sides li button:focus-visible {
+  outline-offset: -2px;
+}
+.book-sides li button:hover span {
+  color: var(--ink);
+}
+.book-sides li button:active {
+  scale: 0.985;
 }
 .book-sides li span {
   position: relative;
@@ -2665,7 +2746,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
 .book-sides [data-side="ask"] li span:first-child {
   color: var(--down);
 }
-.book-sides [data-side="ask"] li {
+.book-sides [data-side="ask"] li > :is(button, div) {
   grid-template-columns: auto 1fr;
 }
 .book-sides [data-side="ask"] li span:last-child {
@@ -2700,9 +2781,10 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   .hm-pro-side .pro-rows {
     margin-bottom: 6px;
   }
+  /* the book gives way first: down to its two best prices a side before the column would scroll */
   .hm-pro-side .pro-book {
     flex: 0 1 auto;
-    min-height: 172px;
+    min-height: 112px;
   }
 }
 @media (max-width: 1239.98px) {

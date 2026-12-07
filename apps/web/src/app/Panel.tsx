@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type BookLevel, floorTo, gpuHours, parseUsd, TICK, usd } from "@embr/client";
 import { HOURS_MAX, HOURS_MIN, type Lock, monthWord, rateOf, setAside, toNum } from "../chip/model";
 import { Roll } from "../chip/Roll";
@@ -155,8 +155,11 @@ function CapField({ lock }: { lock: Lock }) {
   const [text, setText] = useState(lock.cap ? dollars(lock.cap) : "");
   // the ceiling can be dropped from outside (another month, another chip): the field follows
   // (a half-typed figure such as "0" also means "no ceiling yet": that text is the person's, leave it)
+  // and it can be set from outside (a price pressed in the order book): the field shows that price
   useEffect(() => {
-    if (lock.cap === null) setText((t) => (micro(t) === null ? t : ""));
+    const cap = lock.cap;
+    if (cap === null) setText((t) => (micro(t) === null ? t : ""));
+    else setText((t) => (micro(t) === cap ? t : dollars(cap)));
   }, [lock.cap]);
   const set = (m: string | null) => {
     lock.setCap(m);
@@ -207,13 +210,69 @@ function CapField({ lock }: { lock: Lock }) {
   The same book laid on its side, for under the ticket: buyers on the left, sellers on the right, the best of each on top.
   Both bars grow out from the middle, so the two best prices face each other.
 */
-export function BookSides({ asks, bids, spread, what }: { asks: BookLevel[]; bids: BookLevel[]; spread: string | null; what: string }) {
+export function BookSides({
+  asks,
+  bids,
+  spread,
+  what,
+  onPrice,
+  canWait,
+}: {
+  asks: BookLevel[];
+  bids: BookLevel[];
+  spread: string | null;
+  what: string;
+  onPrice: (price: string) => void;
+  /** this market takes an order that waits: only then is a buyer's price one you can take */
+  canWait: boolean;
+}) {
   const top = asks.slice(0, 6);
   const low = bids.slice(0, 6);
   const most = Math.max(1, ...[...top, ...low].map((l) => toNum(l.size)));
   const hours = (l: BookLevel) => gpuHours(l.size).replace(/\s*GPU-hours?/, "");
+  // How many rows the box has room for. The rest are still laid out (in a column the box does not
+  // draw, see .book-sides ul), so they are switched off here: not reachable by Tab, not read out.
+  const box = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(6);
+  const measure = useCallback(() => {
+    const el = box.current;
+    const rowH = el?.querySelector("li")?.offsetHeight;
+    if (el && rowH) setFit(Math.floor((el.clientHeight + 1) / rowH));
+  }, []);
+  // on every draw (rows arrive, a note opens in the ticket above) and whenever the box is resized
+  useLayoutEffect(measure);
+  useEffect(() => {
+    if (!box.current) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(box.current);
+    return () => ro.disconnect();
+  }, [measure]);
   // a bar always backs its whole price, and the longest stops short of the hours beside it
   const bar = (l: BookLevel) => <i style={{ "--f": (toNum(l.size) / most).toFixed(3) } as React.CSSProperties} aria-hidden="true" />;
+  // A row is a price you can take (his ask, Dec 7): pressing it puts that price in "Pay at most".
+  // A seller's price always is; a buyer's is below every seller, so it is one only where the order can wait.
+  const row = (l: BookLevel, i: number, side: "bid" | "ask") => {
+    const price = <span className="tnum">{usd(l.price)}</span>;
+    const size = <span className="tnum">{hours(l)}</span>;
+    const cells = (
+      <>
+        {bar(l)}
+        {side === "bid" ? size : price}
+        {side === "bid" ? price : size}
+      </>
+    );
+    return (
+      <li key={i} inert={i >= fit}>
+        {side === "ask" || canWait ? (
+          <button type="button" data-cur="Use" aria-label={`Pay at most ${usd(l.price)}: ${hours(l)} hours there`} onClick={() => onPrice(l.price)}>
+            {cells}
+          </button>
+        ) : (
+          <div>{cells}</div>
+        )}
+      </li>
+    );
+  };
   return (
     <section className="pro-book pro-book-sides" aria-label={`Order book, ${what}`}>
       <header>
@@ -226,24 +285,12 @@ export function BookSides({ asks, bids, spread, what }: { asks: BookLevel[]; bid
         <span>Ask</span>
         <span>GPU-hours</span>
       </p>
-      <div className="book-sides">
+      <div className="book-sides" ref={box}>
         <ul data-side="bid" aria-label="Bids, best first">
-          {low.map((l, i) => (
-            <li key={i}>
-              {bar(l)}
-              <span className="tnum">{hours(l)}</span>
-              <span className="tnum">{usd(l.price)}</span>
-            </li>
-          ))}
+          {low.map((l, i) => row(l, i, "bid"))}
         </ul>
         <ul data-side="ask" aria-label="Asks, best first">
-          {top.map((l, i) => (
-            <li key={i}>
-              {bar(l)}
-              <span className="tnum">{usd(l.price)}</span>
-              <span className="tnum">{hours(l)}</span>
-            </li>
-          ))}
+          {top.map((l, i) => row(l, i, "ask"))}
         </ul>
       </div>
     </section>
