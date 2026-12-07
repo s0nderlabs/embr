@@ -58,7 +58,9 @@ if (!p0.pocket) {
 }
 
 const m = await call("get_markets", { gpu });
-const series = (m.markets as any[]).find((x) => x.tradable)?.series as string | undefined;
+// prefer a month already paying daily; an upcoming month is tradable too but pays from its first day
+const tradable = (m.markets as any[]).filter((x) => x.tradable);
+const series = (tradable.find((x) => x.status === "active") ?? tradable[0])?.series as string | undefined;
 if (!series) throw new Error(`no tradable ${gpu} series`);
 const daily = flag("daily");
 const small = await call("trade", { series, side: "long", q: opt("small", "0.1"), daily });

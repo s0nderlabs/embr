@@ -250,7 +250,9 @@ export async function getMarkets(ctx: ToolContext, gpu: GpuId) {
         cap_usd: dollars(s.cap),
         long_fair_value_usd: dollars(s.fair),
         long_value_bounds_usd: { low: dollars(s.cone.low), high: dollars(s.cone.high) },
-        tradable: hasBooks && s.status === "active",
+        // the program takes trades on any month that is not final, so an upcoming month (k = 0) trades too;
+        // its daily pay starts with the month's first posted day
+        tradable: hasBooks,
         book: hasBooks ? { long: top(bl as never), short: top(bs as never) } : null,
         buy_1_gpu_hour_daily: hasBooks ? { long: pv(pl as never), short: pv(ps as never) } : null,
         next_fix_at: iso(s.nextFixTs),
