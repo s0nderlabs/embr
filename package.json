@@ -9,5 +9,8 @@
   "scripts": {
     "build:program": "anchor build",
     "test": "anchor build && cargo test -p embr"
+  },
+  "devDependencies": {
+    "@noble/hashes": "2.2.0"
   }
 }
