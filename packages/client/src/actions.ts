@@ -886,7 +886,8 @@ export async function requestFaucet(p: { wallet: Address | string; baseUrl?: str
 // Limit orders on an open book (markets held by the Phoenix Seat Manager)
 // ---------------------------------------------------------------------------------------------
 // A market is "open" when its authority is the Seat Manager PDA: any wallet claims its own seat
-// (first order only; seat rent + a refundable deposit of two token-account rents, ~0.006 SOL) and
+// (first order only: seat rent ~0.00066 + a refundable deposit ~0.0015, about 0.0022 SOL in all,
+// measured on devnet Dec 7; GET /v1/orders `seats` says where a wallet already has one) and
 // posts resting orders. A buy order locks price x q of tUSD, a sell order locks q tokens, both in
 // the Phoenix market. Fills land as "free funds" in the market: withdrawFills (or cancelLimit,
 // which withdraws too) moves them to the wallet. Tokens from a filled buy can then be turned into
