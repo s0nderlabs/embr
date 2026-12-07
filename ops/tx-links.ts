@@ -397,8 +397,12 @@ const firstSentence = C.phoenixEmbr.rows[0];
 if (firstSentence) L.push(`- **Sentence trade (Phoenix buy + \`stream_out\` in one transaction):** ${link(firstSentence.t.sig)}`);
 const firstClaim = C.claims.rows[0];
 if (firstClaim) L.push(`- **Daily pay collected (\`${firstClaim.what}\`):** ${link(firstClaim.t.sig)}`);
-const exec = C.intents.rows.find((r) => r.t.embr.includes("ExecuteIntent"));
-L.push(exec ? `- **An "If..." trigger executed by a stranger (Phoenix CPI from a PDA):** ${link(exec.t.sig)}` : "- **An \"If...\" trigger executed on devnet:** not on devnet yet (the program binary on devnet predates the Phoenix CPI paths; they pass in LiteSVM against the real Phoenix binary).");
+// prefer one the keeper sent for someone else's trigger (execute_intent is open to any wallet;
+// the tokens always go to the trigger's owner)
+const execs = C.intents.rows.filter((r) => r.t.embr.includes("ExecuteIntent"));
+const exec = execs.filter((r) => r.t.payer === keeper).pop() ?? execs[0];
+const execBy = exec?.t.payer === keeper ? "sent by the keeper" : `sent by ${short(exec?.t.payer ?? "")}`;
+L.push(exec ? `- **An "If..." trigger executed on devnet (\`execute_intent\`, ${execBy}; any wallet may send it, the bought tokens go to the trigger's owner; Phoenix CPI from a PDA):** ${link(exec.t.sig)}` : "- **An \"If...\" trigger executed on devnet:** not on devnet yet (the program binary on devnet predates the Phoenix CPI paths; they pass in LiteSVM against the real Phoenix binary).");
 const lim = C.limits.rows.find((r) => r.t.phoenix.some((x) => x === 2 || x === 3));
 if (lim) L.push(`- **A Pro limit order on an open Phoenix book (${lim.what}):** ${link(lim.t.sig)}`);
 const at = C.agent.rows.find((r) => r.t.embr.includes("AgentTrade"));
