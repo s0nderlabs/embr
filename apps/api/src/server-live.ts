@@ -16,7 +16,7 @@ export async function startLiveServer() {
   const rpc = new Rpc({ url: env.rpcUrl, fallbackUrl: env.rpcFallbackUrl, commitment: "confirmed" });
   const st = new LiveState({ programId: env.programId, rpc, stateDir: env.stateDir, seeds: loadSeeds(env.seedDir) });
   const restored = st.load();
-  const relay = new Relay(st, { wsUrl: env.noWs ? null : env.rpcWsUrl, webBase: env.webBase, log });
+  const relay = new Relay(st, { wsUrl: env.noWs ? null : env.rpcWsUrl, webBase: env.webBase, ourAddresses: env.ourAddresses, log });
   const faucet = new Faucet(st, rpc, { keyPath: env.faucetKeyPath, perIpPerHour: env.faucetPerIpPerHour, globalPerHour: env.faucetGlobalPerHour, turnstileSecret: env.turnstileSecret });
   await faucet.init();
   log(`[live] rpc ${redactUrl(env.rpcUrl)} (fallback ${redactUrl(env.rpcFallbackUrl)}), program ${env.programId}, state ${restored ? "restored" : "fresh"}`);

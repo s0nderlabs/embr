@@ -437,6 +437,10 @@ describe("limit orders (mock)", () => {
       const c = await api.mock.action({ type: "cancelLimit", owner: w, series: demo.address, side: "long", orders: [o.orders[0]!.id] });
       expect(c.ok).toBe(true);
       expect(BigInt((await api.holdings(w)).tusd)).toBe(before - (size * price) / 1_000_000n);
+      // History, the same rows as the live relay writes
+      const rows = (await api.activity({ wallet: w, limit: 5 })).map((x) => x.summary);
+      expect(rows.some((t) => /^Placed a buy order for .* at \$[0-9.]+: .* bought at once, the rest waits in the order book$/.test(t))).toBe(true);
+      expect(rows.some((t) => /^Cancelled an order on .*: \$[0-9.,]+ back$/.test(t))).toBe(true);
     } finally {
       srv.stop();
     }

@@ -52,3 +52,33 @@ export function intentClosedSummary(
   if (kind === "cancelled") return `Cancelled ${ownPrice ? "a" : "an"} ${name} on ${label}, escrow refunded`;
   return `${ownPrice ? "A" : "An"} ${name} on ${label} expired, escrow refunded`;
 }
+
+/** A Pro limit order in plain words (live relay and mock). Hours and money are already formatted.
+ *  A buy names the hours it took at once (measured on the wallet). A sell names the money that
+ *  came in at once: the hours it sold cannot be told apart from the hours it set aside to rest. */
+export function orderPlacedSummary(
+  way: "buy" | "sell",
+  L: string,
+  q: string,
+  price: string,
+  label: string,
+  now: { filled: string; filledAtoms: bigint; qAtoms: bigint } | { usdIn: string | null },
+): string {
+  const head = `${way === "buy" ? "a buy" : "a sell"} order for ${q} ${L} of ${label} at ${price}`;
+  if ("usdIn" in now) {
+    return now.usdIn ? `Placed ${head}: ${now.usdIn} came in at once, any hours left wait in the order book` : `Placed ${head}, waiting in the order book`;
+  }
+  if (now.filledAtoms <= 0n) return `Placed ${head}, waiting in the order book`;
+  if (now.filledAtoms >= now.qAtoms) return `Bought ${q} ${L} of ${label} with a limit order at ${price}`;
+  return `Placed ${head}: ${now.filled} bought at once, the rest waits in the order book`;
+}
+
+/** A cancel or a withdraw, with what came back ("$83.00 back", "5 GPU-hours Long back"). */
+export function orderClosedSummary(kind: "order_cancelled" | "fills_withdrawn", label: string, usdBack: string | null, baseBack: string | null): string {
+  const parts = [usdBack, baseBack].filter(Boolean).map((x) => `${x} back`).join(" and ");
+  const head = kind === "order_cancelled" ? `Cancelled an order on ${label}` : `Moved what your order filled on ${label} to your wallet`;
+  return parts ? `${head}: ${parts}` : head;
+}
+
+/** |x| of a signed micro-dollar string. */
+export const absMicro = (x: string): string => (BigInt(x) < 0n ? -BigInt(x) : BigInt(x)).toString();

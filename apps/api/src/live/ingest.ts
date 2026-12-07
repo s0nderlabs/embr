@@ -5,10 +5,11 @@ import { dayLabel, gpuHours, monthLabel, usd } from "@embr/client/src/format";
 import type { ActivityItem, ActivityType, GpuId, IntentItem, Side, SseEvent } from "@embr/client/src/types";
 import { PUBLIC_EVENT_TYPES } from "@embr/client/src/types";
 import { gpuLabel } from "@embr/client/src/registry";
-import { intentClosedSummary, intentSummary, isOwnPrice, unstreamSummary } from "../activity-text";
+import { absMicro, intentClosedSummary, intentSummary, isOwnPrice, orderClosedSummary, orderPlacedSummary, unstreamSummary } from "../activity-text";
+import { EMBR_MARKET } from "@embr/phoenix";
 import { hex } from "./chain";
 import type { DecodedEvent } from "./events";
-import type { SwapFill } from "./fills";
+import type { OrderAction, SwapFill } from "./fills";
 import type { LiveState, StoredEvent } from "./state";
 
 const s = (v: bigint | number) => v.toString();
@@ -26,10 +27,14 @@ export interface TxInput {
   ts: number;
   events: DecodedEvent[];
   fills: SwapFill[];
+  /** A wallet's own Phoenix limit orders in this transaction (place / cancel / withdraw). */
+  orders?: OrderAction[];
 }
 
 export interface IngestOptions {
   webBase: string;
+  /** Our own signers (keeper, admin...): their order traffic is market making, not History. */
+  ourAddresses?: string[];
 }
 
 function gpuId(st: LiveState, addr: string): GpuId | null {
@@ -68,6 +73,33 @@ export function txPayloads(st: LiveState, tx: TxInput, o: IngestOptions): Payloa
     if (pos) p.position = pos.data.position;
     out.push(p);
     st.addWallet(f.trader);
+  }
+  // a wallet's own limit orders (Pro): what traded at once, what rests, what came back. Our own
+  // signers (keeper, admin, faucet, posters) are market making, not History.
+  const ours = new Set([
+    ...(o.ourAddresses ?? []),
+    ...(st.snap.config ? [st.snap.config.admin, ...st.snap.config.faucetOperators] : []),
+    ...st.snap.gpus.flatMap((g) => g.posters),
+  ]);
+  for (const a of tx.orders ?? []) {
+    const ref = st.marketIndex.get(a.market);
+    if (!ref || a.trader === st.execPda || ours.has(a.trader)) continue;
+    const base = { series: ref.series, side: ref.side, owner: a.trader };
+    if (a.placed) {
+      // the market's own sizes, else embr's market convention (every embr market uses it)
+      const h = st.books.get(a.market)?.decoded.header;
+      const tick = h?.tickSizeInQuoteAtomsPerBaseUnit ?? EMBR_MARKET.tickSizeInQuoteLotsPerBaseUnit;
+      const lot = h?.baseLotSize ?? 1_000_000n / EMBR_MARKET.numBaseLotsPerBaseUnit;
+      const price = a.placed.priceInTicks * tick;
+      // a buy's take is measured on the wallet; a sell's is not separable from its resting escrow
+      const filledNow = a.placed.way === "buy" && a.baseDelta > 0n ? a.baseDelta : 0n;
+      out.push({ type: "order_placed", ...base, way: a.placed.way, price: s(price), q: s(a.placed.numBaseLots * lot), filledNow: s(filledNow), usd: s(a.quoteDelta) });
+    } else if (a.cancelled) {
+      out.push({ type: "order_cancelled", ...base, base: s(a.baseDelta), usd: s(a.quoteDelta) });
+    } else if (a.withdrew && (a.baseDelta !== 0n || a.quoteDelta !== 0n)) {
+      out.push({ type: "fills_withdrawn", ...base, base: s(a.baseDelta), usd: s(a.quoteDelta) });
+    } else continue;
+    st.addWallet(a.trader);
   }
   for (const e of tx.events) {
     const d = e.data;
@@ -284,7 +316,7 @@ export function visible(ev: SseEvent, wallet?: string): boolean {
 
 const ACTIVITY_TYPES = new Set<string>([
   "fix_posted", "fix_carried", "series_listed", "series_settled", "bought", "sold", "position_opened", "claimed", "unstreamed", "pair_minted", "pair_redeemed",
-  "settled_tokens", "intent_created", "intent_executed", "intent_cancelled", "intent_expired", "faucet_dripped", "allowance_created", "allowance_revoked",
+  "settled_tokens", "order_placed", "order_cancelled", "fills_withdrawn", "intent_created", "intent_executed", "intent_cancelled", "intent_expired", "faucet_dripped", "allowance_created", "allowance_revoked",
   "agent_trade", "agent_refused", "agent_approval_needed", "approval_executed", "forecast_bet", "forecast_settled",
 ]);
 
@@ -350,6 +382,20 @@ export function activityOf(st: LiveState, entry: StoredEvent): { item: ActivityI
       summary = `Settled ${gpuHours(ev.q)} ${L(ev.side)} of ${label}`;
       amount = ev.amount;
       break;
+    case "order_placed": {
+      const now = ev.way === "buy"
+        ? { filled: gpuHours(ev.filledNow), filledAtoms: BigInt(ev.filledNow), qAtoms: BigInt(ev.q) }
+        : { usdIn: BigInt(ev.usd) > 0n ? usd(ev.usd) : null };
+      summary = orderPlacedSummary(ev.way as "buy" | "sell", L(ev.side), gpuHours(ev.q), usd(ev.price), label, now);
+      amount = absMicro(ev.usd);
+      break;
+    }
+    case "order_cancelled":
+    case "fills_withdrawn": {
+      summary = orderClosedSummary(ev.type, label, BigInt(ev.usd) > 0n ? usd(ev.usd) : null, BigInt(ev.base) > 0n ? `${gpuHours(ev.base)} ${L(ev.side)}` : null);
+      amount = BigInt(ev.usd) > 0n ? ev.usd : undefined;
+      break;
+    }
     case "intent_created": {
       const it = st.intentHistory.get(ev.intent);
       summary = it ? intentSummary(it, gpuHours(it.q), label, se?.cap, usd) : 'Set an "If..."';

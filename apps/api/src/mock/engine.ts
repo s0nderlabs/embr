@@ -75,7 +75,7 @@ import { isoDate, monthLabel, usd, gpuHours, dayLabel } from "@embr/client/src/f
 import { centRound as roundToTick, daysIn, firstDayOf, monthIndex } from "@embr/client/src/math";
 import { dailyPay, payoutBounds } from "@embr/client/src/previews";
 import { gpuLabel, tokenName, tokenSymbol } from "@embr/client/src/registry";
-import { intentClosedSummary, intentSummary, isOwnPrice, unstreamSummary } from "../activity-text";
+import { absMicro, intentClosedSummary, intentSummary, isOwnPrice, orderClosedSummary, orderPlacedSummary, unstreamSummary } from "../activity-text";
 import { CLOUDS, COMPUTE_CHAIN, LABS, METHOD_TEXT, NEWS, TWO_WAYS } from "./content";
 import {
   P_MAX,
@@ -980,6 +980,22 @@ export class MockEngine {
         summary = `Redeemed ${gpuHours(ev.q)} pairs of ${label}`;
         amount = ev.amount;
         break;
+      case "order_placed": {
+        const L = ev.side === "long" ? "Long" : "Short";
+        const now = ev.way === "buy"
+          ? { filled: gpuHours(ev.filledNow), filledAtoms: BigInt(ev.filledNow), qAtoms: BigInt(ev.q) }
+          : { usdIn: BigInt(ev.usd) > 0n ? usd(ev.usd) : null };
+        summary = orderPlacedSummary(ev.way, L, gpuHours(ev.q), usd(ev.price), label, now);
+        amount = absMicro(ev.usd);
+        break;
+      }
+      case "order_cancelled":
+      case "fills_withdrawn": {
+        const L = ev.side === "long" ? "Long" : "Short";
+        summary = orderClosedSummary(ev.type, label, BigInt(ev.usd) > 0n ? usd(ev.usd) : null, BigInt(ev.base) > 0n ? `${gpuHours(ev.base)} ${L}` : null);
+        amount = BigInt(ev.usd) > 0n ? ev.usd : undefined;
+        break;
+      }
       case "settled_tokens":
         summary = `Settled ${gpuHours(ev.q)} ${ev.side === "long" ? "Long" : "Short"} of ${label}`;
         amount = ev.amount;
@@ -1774,13 +1790,15 @@ export class MockEngine {
         const takeQ = inside - (inside % TRADE_LOT);
         const rest = q - takeQ;
         const restEscrow = a.way === "buy" ? ceilDiv(price * rest, U) : rest;
-        const evs: Ev[] = [];
+        // one History row per order, like the live relay (order_placed: what traded at once, what rests)
+        let takeUsd = 0n;
+        const placed = (usdMoved: bigint): Ev => ({ type: "order_placed", series: se.address, side: a.side, owner: a.owner, way: a.way, price: s(price), q: s(q), filledNow: s(a.way === "buy" ? takeQ : 0n), usd: s(usdMoved) });
         if (takeQ > 0n) {
           const pre = this.tradePreview(se, a.side, a.way, takeQ, false);
           const bal = this.bal(w, se.address);
           if (a.way === "buy" && w.tusd < BigInt(pre.cost) + restEscrow) fail("InsufficientFunds", `needs ${usd(s(BigInt(pre.cost) + restEscrow))}`);
           if (a.way === "sell" && bal[a.side] < q) fail("InsufficientFunds", "not enough tokens");
-          const { amount, avg } = this.fill(se, a.side, a.way, takeQ, price);
+          const { amount } = this.fill(se, a.side, a.way, takeQ, price);
           if (a.way === "buy") {
             w.tusd -= amount;
             bal[a.side] += takeQ;
@@ -1788,10 +1806,8 @@ export class MockEngine {
             bal[a.side] -= takeQ;
             w.tusd += amount;
           }
-          evs.push(a.way === "buy"
-            ? { type: "bought", series: se.address, side: a.side, owner: a.owner, q: s(takeQ), price: s(avg), cost: s(amount), daily: false, venue: "phoenix" }
-            : { type: "sold", series: se.address, side: a.side, owner: a.owner, q: s(takeQ), price: s(avg), proceeds: s(amount), daily: false, venue: "phoenix" });
-          if (rest === 0n) return { signature: this.emitTx([...evs, ...this.bookEvents(se, a.side)]) };
+          takeUsd = a.way === "buy" ? -amount : amount;
+          if (rest === 0n) return { signature: this.emitTx([placed(takeUsd), ...this.bookEvents(se, a.side)]) };
         }
         if (a.way === "buy") {
           if (w.tusd < restEscrow) fail("InsufficientFunds", `needs ${usd(s(restEscrow))}`);
@@ -1805,19 +1821,20 @@ export class MockEngine {
         const ticks = price / 10_000n;
         const id = a.way === "buy" ? `b-${ticks}-${(1n << 64n) - 1n - seq}` : `a-${ticks}-${seq}`;
         this.limitOrders.set(id, { id, owner: a.owner, series: se.address, side: a.side, way: a.way, price, q: rest, escrow: restEscrow });
-        if (evs.length) return { signature: this.emitTx([...evs, ...this.bookEvents(se, a.side)]) };
-        return { signature: this.emitTx([]) };
+        const usdOut = takeUsd - (a.way === "buy" ? restEscrow : 0n);
+        return { signature: this.emitTx(takeQ > 0n ? [placed(usdOut), ...this.bookEvents(se, a.side)] : [placed(usdOut)]) };
       }
       case "cancelLimit": {
         if (a.orders && a.orders.length === 0) fail("BadParams", "no orders to cancel");
         const mine = [...this.limitOrders.values()].filter((o) => o.owner === a.owner && o.series === a.series && o.side === a.side && (!a.orders || a.orders.includes(o.id)));
+        let usdBack = 0n, baseBack = 0n;
         for (const o of mine) {
           const w = this.wallet(o.owner);
-          if (o.way === "buy") w.tusd += o.escrow;
-          else this.bal(w, o.series)[o.side] += o.escrow;
+          if (o.way === "buy") (w.tusd += o.escrow), (usdBack += o.escrow);
+          else (this.bal(w, o.series)[o.side] += o.escrow), (baseBack += o.escrow);
           this.limitOrders.delete(o.id);
         }
-        return { signature: this.emitTx([]) };
+        return { signature: this.emitTx(mine.length ? [{ type: "order_cancelled", series: a.series, side: a.side, owner: a.owner, base: s(baseBack), usd: s(usdBack) }] : []) };
       }
       case "withdrawFills":
         this.mustSeries(a.series);

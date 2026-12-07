@@ -5,7 +5,7 @@
 import { SSE_RING } from "@embr/client/src/constants";
 import type { SseEvent } from "@embr/client/src/types";
 import { parseProgramEvents } from "./events";
-import { swapFills } from "./fills";
+import { orderActions, swapFills } from "./fills";
 import { activityOf, stamp, txPayloads, visible } from "./ingest";
 import type { RawTx } from "./rpc";
 import type { BookState, LiveState, StoredEvent } from "./state";
@@ -19,10 +19,15 @@ export interface Subscriber {
 export interface RelayOptions {
   wsUrl: string | null;
   webBase: string;
+  /** Our own signers: their limit order traffic stays out of History. */
+  ourAddresses?: string[];
   log?: (msg: string) => void;
 }
 
 const SWAP_LOG = "Program log: PhoenixInstruction::Swap";
+// a wallet's own limit order traffic (History); the keeper's requotes (CancelAllOrders +
+// PlaceMultiplePostOnlyOrders) never log these, so they are not fetched
+const ORDER_LOGS = new Set(["PlaceLimitOrder", "CancelMultipleOrdersById", "WithdrawFunds"].map((n) => `Program log: PhoenixInstruction::${n}`));
 
 export class Relay {
   readonly st: LiveState;
@@ -109,10 +114,11 @@ export class Relay {
     if (!tx.meta || tx.meta.err) return [];
     const events = parseProgramEvents(tx.meta.logMessages ?? [], this.st.programId);
     const fills = swapFills(tx);
-    if (!events.length && !fills.length) return [];
+    const orders = orderActions(tx);
+    if (!events.length && !fills.length && !orders.length) return [];
     if (opts.refresh !== false) await this.st.refresh();
     const ts = tx.blockTime ?? this.st.now();
-    const payloads = txPayloads(this.st, { signature, slot: tx.slot, ts, events, fills }, { webBase: this.opts.webBase });
+    const payloads = txPayloads(this.st, { signature, slot: tx.slot, ts, events, fills, orders }, { webBase: this.opts.webBase, ourAddresses: this.opts.ourAddresses });
     if (tx.slot > this.st.slot) this.st.slot = tx.slot;
     const entries = stamp({ signature, slot: tx.slot, ts }, payloads);
     this.push(entries);
@@ -123,7 +129,7 @@ export class Relay {
   /** True when ingesting this transaction would emit something (so the state must be fresh). */
   private hasNews(tx: RawTx): boolean {
     if (this.st.processed.has(tx.transaction.signatures[0]!) || !tx.meta || tx.meta.err) return false;
-    return parseProgramEvents(tx.meta.logMessages ?? [], this.st.programId).length > 0 || swapFills(tx).length > 0;
+    return parseProgramEvents(tx.meta.logMessages ?? [], this.st.programId).length > 0 || swapFills(tx).length > 0 || orderActions(tx).length > 0;
   }
 
   /** Ingest fetched transactions in slot order with ONE state refresh for the whole batch. */
@@ -377,7 +383,7 @@ export class Relay {
       if (addr === this.st.programId) {
         this.enqueue(v.signature, { slot, program: true });
       } else if (addr) {
-        if (v.logs.some((l) => l === SWAP_LOG)) this.enqueue(v.signature, { slot, program: false });
+        if (v.logs.some((l) => l === SWAP_LOG || ORDER_LOGS.has(l))) this.enqueue(v.signature, { slot, program: false });
         this.markBooksDirty();
       }
     };

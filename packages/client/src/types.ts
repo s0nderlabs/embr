@@ -68,6 +68,9 @@ export type ActivityType =
   | "pair_minted"
   | "pair_redeemed"
   | "settled_tokens"
+  | "order_placed"
+  | "order_cancelled"
+  | "fills_withdrawn"
   | "intent_created"
   | "intent_executed"
   | "intent_cancelled"
@@ -775,6 +778,11 @@ export type SseEvent =
   | Ev<"series_settled", { series: Address; s: Micro; longValue: Micro; shortValue: Micro }>
   | Ev<"bought", { series: Address; side: Side; owner: Address; q: Units; price: Micro; cost: Micro; daily: boolean; venue: Venue; position?: Address }>
   | Ev<"sold", { series: Address; side: Side; owner: Address; q: Units; price: Micro; proceeds: Micro; daily: boolean; venue: Venue; position?: Address }>
+  /** A wallet's own Phoenix limit order (Pro). `usd` is signed (+ = into the wallet). `filledNow`:
+   *  hours a buy took at once; 0 for a sell (its take is the money in `usd`). */
+  | Ev<"order_placed", { series: Address; side: Side; owner: Address; way: "buy" | "sell"; price: Micro; q: Units; filledNow: Units; usd: Micro }>
+  | Ev<"order_cancelled", { series: Address; side: Side; owner: Address; base: Units; usd: Micro }>
+  | Ev<"fills_withdrawn", { series: Address; side: Side; owner: Address; base: Units; usd: Micro }>
   | Ev<"position_opened", { series: Address; position: Address; owner: Address; side: Side; q: Units; paidNow: Micro; daily: boolean }>
   | Ev<"claimed", { series: Address; position: Address; payee: Address; amount: Micro; owedTotal: Micro }>
   | Ev<"unstreamed", { series: Address; position: Address; owner: Address; q: Units; repaid: Micro }>

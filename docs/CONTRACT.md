@@ -196,6 +196,8 @@ Never imply a lab winning moves a chip's price ("who runs on what" is context, n
 | fix_applied | series, k, day, x, forced |
 | series_settled | series, s, longValue, shortValue |
 | bought / sold | series, side, owner, q, price, cost or proceeds, daily, venue, position? |
+| order_placed | series, side, owner, way, price, q, filledNow (hours a buy took at once; 0 for a sell), usd (signed, + = into the wallet) |
+| order_cancelled / fills_withdrawn | series, side, owner, base (hours back), usd (money back) |
 | position_opened | series, position, owner, side, q, paidNow, daily |
 | claimed | series, position, payee, amount, owedTotal |
 | unstreamed | series, position, owner, q, repaid |
