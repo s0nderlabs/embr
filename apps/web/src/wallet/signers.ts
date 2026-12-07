@@ -97,11 +97,16 @@ export interface StandardConn {
   onChange: (cb: (accounts: readonly WalletAccount[]) => void) => () => void;
 }
 
+/** The account embr uses out of those a wallet offers: its first Solana one. */
+export function solanaAccount(accounts: readonly WalletAccount[]): WalletAccount | undefined {
+  return accounts.find((a) => a.chains.some((c) => c.startsWith("solana:"))) ?? accounts[0];
+}
+
 /** `silent`: reconnect only if the wallet already trusts this site (no prompt), for a reload. */
 export async function connectStandard(wallet: Wallet, silent = false): Promise<StandardConn> {
   const connect = wallet.features["standard:connect"] as ConnectFeature;
   const { accounts } = await connect.connect(silent ? { silent: true } : undefined);
-  const account = accounts.find((a) => a.chains.some((c) => c.startsWith("solana:"))) ?? accounts[0];
+  const account = solanaAccount(accounts);
   if (!account) throw new Error(`${wallet.name} returned no account`);
   const feature = wallet.features["solana:signTransaction"] as SignTxFeature;
   const signer = bytesSigner(account.address, async (wire) => {

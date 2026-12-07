@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GpuId } from "@embr/client";
 import { api, invalidate, useQuery } from "../lib/data";
 import { getStage, setStage, type ThemeChoice, useStage, type WalletPersona } from "../lib/stage";
+import { guideOnLoad, openGuide, openTour, setGuideOnLoad } from "../guide/Guide";
 import { Feedback } from "./Feedback";
 import "./lab.css";
 
@@ -112,6 +113,11 @@ export default function LabChrome() {
   const [tools, setTools] = useState(toolsOn);
   const [commenting, setCommenting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // Whether the welcome opens by itself on the next load. Read from where it is kept on every
+  // draw (closing the welcome turns it off, and blocked storage cannot turn it on); pressing the
+  // switch only asks for a redraw.
+  const [, redraw] = useState(0);
+  const onLoad = guideOnLoad();
 
   const say = useCallback((text: string) => {
     setToast(text);
@@ -238,6 +244,38 @@ export default function LabChrome() {
               </button>
               <button type="button" aria-pressed={stage.fx} onClick={() => setStage({ fx: !stage.fx })}>
                 Motion extras
+              </button>
+            </div>
+
+            <h4>The guide</h4>
+            <div className="lab-row">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openGuide();
+                }}
+              >
+                Welcome
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openTour();
+                }}
+              >
+                Tour
+              </button>
+              <button
+                type="button"
+                aria-pressed={onLoad}
+                onClick={() => {
+                  setGuideOnLoad(!onLoad);
+                  redraw((n) => n + 1);
+                }}
+              >
+                On next load
               </button>
             </div>
 

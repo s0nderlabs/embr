@@ -113,6 +113,16 @@ export const CLOSED = /reject|denied|cancel|declin|dismiss|closed|exited/i;
 /** A network failure can also say "closed" or "cancelled": that is not the person closing a wallet. */
 const NETWORK = /fetch|network|socket|connection|request|timeout|timed out/i;
 
+/**
+ * A wallet saying the person pressed Cancel: the code Phantom and Solflare give (4001), or their
+ * words. "User rejected the request." has "request" in it, which the network guard below reads as
+ * a network failure, so these are asked first.
+ */
+function refused(e: unknown, text: string): boolean {
+  const code = typeof e === "object" && e !== null ? (e as { code?: unknown }).code : undefined;
+  return code === 4001 || /user (rejected|denied|cancell?ed|declined)/i.test(text);
+}
+
 function fail(e: unknown): ActErr {
   // buildAndSend wraps any non-rejection wallet throw as SimulationFailed "signing failed: ..."
   if (e instanceof EmbrTxError && e.code === "SimulationFailed" && e.message.startsWith("signing failed") && wrongNetwork(e.message))
@@ -125,7 +135,7 @@ function fail(e: unknown): ActErr {
   // Wallets throw all kinds of shapes: say what they said, readably.
   const text = describeWalletError(e);
   if (wrongNetwork(text)) return { ok: false, error: "Internal", message: NETWORK_HINT };
-  if (CLOSED.test(text) && !NETWORK.test(text)) return { ok: false, error: "WalletRejected", message: sayError("WalletRejected") };
+  if (refused(e, text) || (CLOSED.test(text) && !NETWORK.test(text))) return { ok: false, error: "WalletRejected", message: sayError("WalletRejected") };
   return { ok: false, error: "Internal", message: `${GENERIC} (${text})` };
 }
 

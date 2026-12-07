@@ -355,7 +355,8 @@ export function LabsPage({ gpu, gpus, onGpu }: PlaceProps) {
       {away.length ? (
         <>
           <p className="hm-rowlabel">On chips you cannot lock here yet</p>
-          <ul className="hm-labgrid is-away" style={{ "--n": away.length } as React.CSSProperties}>
+          {/* never more than three in a row (two on a narrower window): six across left no room for a name beside its marks */}
+          <ul className="hm-labgrid is-away" style={{ "--n": Math.min(away.length, 3), "--n2": Math.min(away.length, 2) } as React.CSSProperties}>
             {away.map((l) => {
               const logo = labLogo(l.lab);
               return (

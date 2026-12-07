@@ -23,9 +23,28 @@ import "./guide.css";
 const SEEN = "embr.guide";
 const OPEN = "embr:guide";
 
+const TOUR = "embr:tour";
+
 /** Open the welcome sheet from anywhere (the beta tag does). */
 export function openGuide(): void {
   window.dispatchEvent(new Event(OPEN));
+}
+/** Start the tour itself, past the welcome sheet (the lab panel does). */
+export function openTour(): void {
+  window.dispatchEvent(new Event(TOUR));
+}
+/** Whether the welcome still opens by itself on the next load. */
+export function guideOnLoad(): boolean {
+  return !seen();
+}
+/** Make the next load a first visit again, or not. */
+export function setGuideOnLoad(on: boolean): void {
+  if (!on) return markSeen();
+  try {
+    localStorage.removeItem(SEEN);
+  } catch {
+    /* blocked storage: nothing to remember it in */
+  }
 }
 
 function seen(): boolean {
@@ -131,8 +150,18 @@ export function Guide() {
       setStep(null);
       setWelcome(true);
     };
+    // the tour is told on the first page, in Simple
+    const tour = () => {
+      setWelcome(false);
+      setStage({ panel: "chart", mode: "say" });
+      window.setTimeout(() => setStep(0), 360);
+    };
     window.addEventListener(OPEN, open);
-    return () => window.removeEventListener(OPEN, open);
+    window.addEventListener(TOUR, tour);
+    return () => {
+      window.removeEventListener(OPEN, open);
+      window.removeEventListener(TOUR, tour);
+    };
   }, []);
 
   const closeWelcome = () => {
@@ -140,10 +169,8 @@ export function Guide() {
     markSeen();
   };
   const start = () => {
-    closeWelcome();
-    // the tour is told on the first page, in Simple
-    setStage({ panel: "chart", mode: "say" });
-    window.setTimeout(() => setStep(0), 360);
+    markSeen();
+    openTour();
   };
 
   return (

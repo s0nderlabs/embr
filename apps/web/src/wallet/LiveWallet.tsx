@@ -14,7 +14,7 @@ import { createSolanaRpc, createSolanaRpcSubscriptions, type TransactionSigner }
 import { describeWalletError } from "@embr/client";
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { PRIVY_APP_ID } from "./mode";
-import { bytesSigner, CHAIN, connectStandard, deepLink, type ExtName, findStandardWallet, isMobile, onWalletsChanged } from "./signers";
+import { bytesSigner, CHAIN, connectStandard, deepLink, type ExtName, findStandardWallet, isMobile, onWalletsChanged, solanaAccount } from "./signers";
 import { CLOSED } from "../lib/act";
 import { publishLive, type Way, type WayKey } from "./store";
 
@@ -22,6 +22,8 @@ const DEVNET_HTTP = "https://api.devnet.solana.com";
 const DEVNET_WS = "wss://api.devnet.solana.com";
 /** How long to let Privy's own createOnLogin make the Solana wallet before making one here. */
 const PRIVY_CREATE_GRACE_MS = 4_000;
+/** How long a reload shows "connecting" while the saved wallet is asked, without a prompt, if it still trusts this site. */
+const SILENT_WAIT_MS = 2500;
 const SAVED = "embr.wallet.way";
 
 function saveWay(w: WayKey | null): void {
@@ -145,14 +147,27 @@ function Bridge() {
 
   /* ---- Phantom / Solflare ---- */
   const attachStandard = useCallback(
-    async (name: ExtName, silent: boolean) => {
+    // `still`: asked once the wallet has answered. A quiet attach that comes back after the person
+    // has logged in another way (or out) must not take the login over.
+    async (name: ExtName, silent: boolean, still?: () => boolean) => {
       const w = findStandardWallet(name);
       if (!w) return false;
       const c = await connectStandard(w, silent);
+      if (still && !still()) return false;
+      // this listener's connection is still the one in use
+      const current = () => connRef.current?.stop === stop;
       const stop = c.onChange((accounts) => {
-        const next = accounts[0];
+        const next = solanaAccount(accounts);
         if (!next) setConn(null);
-        else if (next.address !== c.account.address) void attachStandard(name, true).catch(() => setConn(null));
+        // another account now: attach to it, and if that cannot be done the old one must not stay signed in
+        else if (next.address !== c.account.address) {
+          const drop = () => {
+            if (current()) setConn(null);
+          };
+          void attachStandard(name, true, current).then((ok) => {
+            if (!ok) drop();
+          }, drop);
+        }
       });
       setConn({ kind: name, address: c.account.address, signer: c.signer, signMessage: c.signMessage, disconnect: c.disconnect, stop });
       return true;
@@ -162,18 +177,44 @@ function Bridge() {
 
   // A reload: reconnect quietly to the wallet used last time, if it still trusts this site.
   const triedSilent = useRef(false);
+  /** The "connecting" mark belongs to that quiet reconnect, not to a pressed one. */
+  const quiet = useRef(false);
+  /** A way to log in was pressed on this page: the quiet reconnect no longer has a say. */
+  const pressed = useRef(false);
   useEffect(() => {
     if (triedSilent.current || connRef.current) return;
     const way = savedWay();
     if (way !== "Phantom" && way !== "Solflare") return;
     if (!findStandardWallet(way)) return; // the extension may still be injecting: a later bump retries
     triedSilent.current = true;
-    attachStandard(way, true).catch(() => saveWay(null));
+    // Shown as "connecting" while the wallet answers. As "logged out" the page offered Log in for
+    // that moment, a press started a second connect beside this one, and an action answered
+    // "Log in first" with a login on its way back.
+    quiet.current = true;
+    setBusy(way);
+    const done = () => {
+      if (!quiet.current) return;
+      quiet.current = false;
+      setBusy(null);
+    };
+    // a locked wallet may not answer at all: stop saying "connecting" (which holds the other ways
+    // to log in) after a moment
+    const id = window.setTimeout(done, SILENT_WAIT_MS);
+    // A refusal keeps the saved way (it used to forget it): a wallet that is locked or still waking
+    // says no now and yes on the next load. Logging out is what forgets it.
+    void attachStandard(way, true, () => !pressed.current && !connRef.current)
+      .catch(() => false)
+      .finally(() => {
+        window.clearTimeout(id);
+        done();
+      });
   });
 
   const connect = useCallback(
     async (way: WayKey) => {
       setError(null);
+      quiet.current = false; // from here the "connecting" mark is this press's
+      pressed.current = true;
       if (way === "Email") {
         setBusy("Email");
         // pressed right after Log out: wait for that logout, or the session being torn down is attached again
@@ -198,6 +239,9 @@ function Bridge() {
       }
       setBusy(way);
       try {
+        // pressed right after Log out: let that disconnect land first, or its "no account" news
+        // arrives after this connect and logs it straight out again
+        if (leaving.current) await leaving.current;
         await attachStandard(way, false);
       } catch (e) {
         const text = describeWalletError(e);

@@ -1570,6 +1570,15 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   font-weight: 640;
   letter-spacing: -0.025em;
 }
+/* A long name ends in dots; it never runs under the marks beside it. The rule sits on the button,
+   since a button is one unbreakable box to the heading around it. */
+.hm-labrow .hm-labopen {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .hm-labrow p {
   margin-top: 2px;
   font-size: 13.5px;
@@ -2404,6 +2413,9 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
 @media (max-width: 1239.98px) {
   .hm-labgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hm-labgrid.is-away {
+    grid-template-columns: repeat(var(--n2, 2), minmax(0, 1fr));
   }
   .hm-stories {
     grid-template-columns: minmax(0, 1fr);
