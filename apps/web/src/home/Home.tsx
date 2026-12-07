@@ -82,6 +82,10 @@ function Brand() {
 type Place = "price" | "labs" | "news" | "yours";
 const PLACES: Place[] = ["price", "labs", "news", "yours"];
 const PLACE_TIP: Record<Exclude<Place, "price">, string> = { labs: "Who runs on what", news: "News", yours: "Yours" };
+/** One word under each place on a phone's dock, where there is no pointer to rest on it for its name. */
+/** The word under the dock's first mark on a phone: what the sentence does. */
+const KIND_WORD: Record<Kind, string> = { cost: "Lock", income: "Lock", if: "Rule", view: "Trade" };
+const PLACE_WORD: Record<Exclude<Place, "price">, string> = { labs: "Labs", news: "News", yours: "Yours" };
 
 /**
  * The places, as one small glass capsule at the foot of the window (after hunch's dock). The
@@ -125,7 +129,8 @@ function Dock({
     };
   }, []);
   // the first place is 66 wide, the rest 52, 6 apart
-  const at = { "--x": `${i === 0 ? 0 : 72 + (i - 1) * 58}px`, "--w": i === 0 ? "66px" : "52px" } as React.CSSProperties;
+  // (a phone lays the four out as equal quarters with a word under each: there the highlight goes by `--i`)
+  const at = { "--x": `${i === 0 ? 0 : 72 + (i - 1) * 58}px`, "--w": i === 0 ? "66px" : "52px", "--i": i } as React.CSSProperties;
   return (
     <nav className="hm-dock" aria-label="embr" data-on={page} style={at}>
       <i className="hm-dock-thumb" aria-hidden="true" />
@@ -140,12 +145,14 @@ function Dock({
       >
         <KindIcon kind={kind} />
         <Caret />
+        <span className="hm-dock-word">{KIND_WORD[kind]}</span>
       </button>
       {places.slice(1).map((pl) => {
         const name = pl as Exclude<Place, "price">;
         return (
           <button key={pl} type="button" className="hm-dock-item" data-tip={PLACE_TIP[name]} aria-label={PLACE_TIP[name]} aria-current={page === pl ? "page" : undefined} data-landed={(pl === "yours" && landed) || undefined} onClick={() => setStage({ panel: name as Panel })}>
             <NavIcon name={name} />
+            <span className="hm-dock-word">{PLACE_WORD[name]}</span>
             {pl === "yours" && ready ? <i className="hm-nav-dot" aria-label={`${ready} to collect`} /> : null}
           </button>
         );
@@ -185,8 +192,39 @@ function RunsPill({ gpu }: { gpu: GpuId }) {
   );
 }
 
+/** The fast demo: the same market on a fast clock, and how long its day is. */
+interface Demo {
+  on: boolean;
+  mins: number;
+  toggle: () => void;
+}
+/**
+ * The door to the fast demo. Beside the words it proves on a desktop; on a phone the sentence's
+ * card has no line to spare, so the same pill stands at the end of the price line's own row.
+ */
+function DemoPill({ demo }: { demo: Demo }) {
+  return (
+    <button
+      type="button"
+      className="hm-demo"
+      aria-pressed={demo.on}
+      data-cur={demo.on ? "Leave" : "Try"}
+      data-own-sound=""
+      onClick={(e) => {
+        cue(demo.on ? "slow" : "boost");
+        // the change opens from the pill (on) or closes back into it (off), its edge made of pixels
+        const r = e.currentTarget.getBoundingClientRect();
+        pixelReveal(demo.toggle, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, demo.on ? "in" : "out");
+      }}
+    >
+      <FastIcon />
+      Fast demo
+    </button>
+  );
+}
+
 /** What the sentence costs, as two small facts (the words are the outcome line's own). */
-function Facts({ lock, demo }: { lock: Lock; demo?: { on: boolean; mins: number; toggle: () => void } }) {
+function Facts({ lock, demo }: { lock: Lock; demo?: Demo }) {
   // "paid out", not "paid back" (see Outcome); a waiting rule says when its money comes home
   let facts: [string, string, boolean][] = [];
   // the sentence only: what a price of your own means right now
@@ -221,24 +259,7 @@ function Facts({ lock, demo }: { lock: Lock; demo?: { on: boolean; mins: number;
       ))}
       {/* the door to the fast demo hangs on the words it proves, "paid out daily" (his yes, Dec 7) */}
       {/* shown even before the real chip has a price: the demo already trades then */}
-      {demo ? (
-        <button
-          type="button"
-          className="hm-demo"
-          aria-pressed={demo.on}
-          data-cur={demo.on ? "Leave" : "Try"}
-          data-own-sound=""
-          onClick={(e) => {
-            cue(demo.on ? "slow" : "boost");
-            // the change opens from the pill (on) or closes back into it (off), its edge made of pixels
-            const r = e.currentTarget.getBoundingClientRect();
-            pixelReveal(demo.toggle, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, demo.on ? "in" : "out");
-          }}
-        >
-          <FastIcon />
-          Fast demo
-        </button>
-      ) : null}
+      {demo ? <DemoPill demo={demo} /> : null}
     </div>
   );
 }
@@ -297,6 +318,7 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
   // the demo chip: the same market on a fast clock (the API says which chip it is and how long its day is)
   const demo = data.config?.gpus.find((g) => g.demo);
   const onDemo = Boolean(demo && gpu === demo.id);
+  const fast: Demo | undefined = demo ? { on: onDemo, mins: Math.round(demo.daySecs / 60), toggle: () => onGpu(onDemo ? real(gpu) : demo.id) } : undefined;
   // (a price of your own used to be dropped on the way back from Pro, when the sentence had no way
   // to show it; it now reads in the sentence and its price list, so it stays)
   // what a price of your own means here: a lock that waits (the sentence), an order that rests, or too low
@@ -405,6 +427,8 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
       <Dock page={page} places={PLACES} ready={ready} kind={lock.kind} tip={kind.tab} open={menu === "kind"} onKind={openKind} go={{ on: !pro, ready: canReview(lock, pro), order: own?.is === "rests", onReview }} />
       {/* what scrolls under the dock dissolves before it gets there */}
       <i className="hm-dockfade" aria-hidden="true" />
+      {/* a phone only: what scrolls up under the top row dissolves before it reaches it */}
+      <i className="hm-topfade" aria-hidden="true" />
       <main className="hm-main" ref={mainRef}>
         {/* the flame and word leave with the page when it scrolls, like the rest of the top */}
         <Brand />
@@ -470,7 +494,7 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
               </div>
               <section className="hm-say" data-morph="" aria-label="Your sentence">
                 <Sentence lock={lock} gpu={gpu} gpus={gpus} onGpu={onGpu} />
-                <Facts lock={lock} demo={demo ? { on: onDemo, mins: Math.round(demo.daySecs / 60), toggle: () => onGpu(onDemo ? real(gpu) : demo.id) } : undefined} />
+                <Facts lock={lock} demo={fast} />
                 {onDemo && demo ? (
                   <p className="hm-demo-note">
                     A day passes every {Math.round(demo.daySecs / 60)} minutes here, so you can watch daily pay arrive. Prices replay real H100 history.
@@ -483,6 +507,8 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
               <div className="hm-tools">
                 {source}
                 <RangeTabs range={range} onRange={setRange} />
+                {/* a phone only (see DemoPill) */}
+                {fast ? <DemoPill demo={fast} /> : null}
               </div>
               {chart}
             </section>

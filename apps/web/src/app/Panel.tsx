@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type BookLevel, floorTo, gpuHours, parseUsd, TICK, usd } from "@embr/client";
-import { canReview, HOURS_MAX, HOURS_MIN, type Lock, monthWord, rateOf, setAside, toNum } from "../chip/model";
+import { canReview, HOURS_MAX, HOURS_MIN, type Lock, monthWord, rateOf, setAside, toNum, meetsBest } from "../chip/model";
 import { Roll } from "../chip/Roll";
 import "./panel.css";
 
@@ -88,7 +88,9 @@ export function Ticket({ lock, onReview }: { lock: Lock; onReview: () => void })
             </div>
           </dl>
           <p className="pro-note" data-calm="" role="status">
-            Nobody sells this low right now, so the order waits in the book. What fills lands in Yours as hours you can sell.
+            {meetsBest(lock)
+              ? "Sellers offer some of these hours at your price: those are bought at once, and the rest waits in the book. What fills lands in Yours as hours you can sell."
+              : "Nobody sells this low right now, so the order waits in the book. What fills lands in Yours as hours you can sell."}
           </p>
         </>
       ) : (
@@ -111,7 +113,7 @@ export function Ticket({ lock, onReview }: { lock: Lock; onReview: () => void })
             </div>
             <div>
               <dt>Most you can lose</dt>
-              <dd className="tnum">{p?.ok ? usd(p.maxLoss) : "…"}</dd>
+              <dd className="tnum">{p?.ok ? `\u2212${usd(p.maxLoss)}` : "…"}</dd>
             </div>
             <div>
               <dt>Best case</dt>
@@ -176,7 +178,7 @@ function CapField({ lock }: { lock: Lock }) {
     <div className="pro-field pro-cap" data-on={lock.cap !== null || undefined} data-blocks={(lock.capBlocks && !lock.rests) || undefined} data-rests={lock.rests || undefined}>
       <span>
         Pay at most
-        <small>{lock.cap === null ? "Any price on offer" : lock.rests ? "Waits in the order book" : lock.capBlocks ? "Too low for these hours" : "All of it, or nothing"}</small>
+        <small>{lock.cap === null ? "Any price on offer" : lock.rests ? (meetsBest(lock) ? "Some now, the rest waits" : "Waits in the order book") : lock.capBlocks ? "Too low for these hours" : "All of it, or nothing"}</small>
       </span>
       <div className="pro-hours pro-price">
         <button type="button" aria-label="A cent less" onClick={() => step(-1n)} disabled={!from}>

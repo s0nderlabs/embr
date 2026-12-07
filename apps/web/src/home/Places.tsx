@@ -317,7 +317,7 @@ export function LabsPage({ gpu, gpus, onGpu }: PlaceProps) {
         {/* the chips you can lock here, once, with what an hour costs today */}
         <div className="hm-today-chips">
           <p className="hm-label">
-            {onIt.length} of {here.length} run on {gpuLabel(gpu)}. An hour of it today:
+            {onIt.length} of {here.length} run on {gpuLabel(now)}. An hour of it today:
           </p>
           <div className="hm-chipgos">
             {gpus
@@ -402,17 +402,16 @@ function StoryPic({ story }: { story: NewsItem }) {
 }
 
 /**
- * The picture a story gets: the mark of the company its headline names first. Where no mark is on
- * hand, the first letter of that company or of where the story ran. Never a picture from the
- * article itself: a story here is a link, one line and a credit.
+ * The small mark beside where a story ran: the publisher's own mark where one is on hand, else the
+ * first letter of its name. (It used to be the mark of the company the headline names; standing
+ * beside the publisher's name, that read as the publisher's.)
  */
-function Mark({ title, source }: { title: string; source: string }) {
-  const logo = namedLogo(title);
+function Mark({ source }: { source: string }) {
+  const logo = namedLogo(source);
   if (logo) return <Coin name={logo} className="hm-mark" />;
-  const who = /^(CoreWeave|Oracle|Applied Digital)/.exec(title)?.[1] ?? source;
   return (
     <i className="hm-mark hm-mark-letter" aria-hidden="true">
-      {who.trim().charAt(0).toUpperCase()}
+      {source.trim().charAt(0).toUpperCase()}
     </i>
   );
 }
@@ -589,7 +588,7 @@ function StorySheet({ story, about, onGpu }: { story: NewsItem; about: RealGpuId
         </div>
       ) : null}
       <p className="stx-meta">
-        <Mark title={story.title} source={story.source} />
+        <Mark source={story.source} />
         <span>{story.source}</span>
         <time dateTime={story.date}>{longDate(story.date)}</time>
       </p>
@@ -655,10 +654,12 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
   const updated = useUpdated();
   const sorted = [...all].sort((a, b) => b.date.localeCompare(a.date));
   const listed = (n: NewsItem) => n.gpus.filter((g) => gpus.includes(g));
+  // a chip named in the switch narrows the stories too, not only the dots on the price line
+  const pool = now ? sorted.filter((n) => n.gpus.includes(now as RealGpuId)) : sorted;
   // what leads: the stories about the chips you can lock here, newest first
-  const about = sorted.filter((n) => listed(n).length > 0);
-  const lead = [...about, ...sorted.filter((n) => !about.includes(n))].slice(0, 3);
-  const rest = sorted.filter((n) => !lead.includes(n));
+  const about = pool.filter((n) => listed(n).length > 0);
+  const lead = [...about, ...pool.filter((n) => !about.includes(n))].slice(0, 3);
+  const rest = pool.filter((n) => !lead.includes(n));
   // the rest, a day at a time
   const byDay = new Map<string, NewsItem[]>();
   for (const n of rest) byDay.set(n.date, [...(byDay.get(n.date) ?? []), n]);
@@ -672,16 +673,17 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
         </div>
         {rest.length ? (
           <button type="button" className="hm-src" aria-expanded={more} onClick={() => setMore(!more)} data-cur={more ? undefined : "Open"}>
-            {more ? "Show fewer" : `Show all ${sorted.length}`}
+            {more ? "Show fewer" : `Show all ${pool.length}`}
           </button>
         ) : null}
       </header>
       <NewsLine lines={lines} view={view} onView={pick} stories={sorted} gpus={gpus} hot={hot} onHot={setHot} />
+      {now && pool.length === 0 ? <p className="hm-rowlabel">No story here names {gpuLabel(now as RealGpuId)} yet.</p> : null}
       <ul className="hm-stories">
         {lead.map((n) => (
           <li key={n.id} className="hm-tile hm-story" data-hot={n.date === hot || undefined} onMouseEnter={() => setHot(n.date)} onMouseLeave={() => setHot(null)}>
             <p className="hm-story-meta">
-              <Mark title={n.title} source={n.source} />
+              <Mark source={n.source} />
               <span>{n.source}</span>
               <time dateTime={n.date}>{shortDate(n.date)}</time>
             </p>
@@ -719,7 +721,7 @@ export function NewsPage({ gpu, gpus, onGpu, points }: PlaceProps & { points: Hi
                 {items.map((n) => (
                   <li key={n.id}>
                     <button type="button" data-cur="Open" aria-haspopup="dialog" onClick={() => show(n)}>
-                      <Mark title={n.title} source={n.source} />
+                      <Mark source={n.source} />
                       <span className="hm-dl-main">
                         <b>{n.title}</b>
                         <small>{n.summary}</small>

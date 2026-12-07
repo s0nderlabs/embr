@@ -5,6 +5,9 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./chip/chip.css";
 import { App } from "./App";
+import { watchKeyboard } from "./lib/keyboard";
+
+watchKeyboard();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

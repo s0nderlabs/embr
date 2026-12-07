@@ -13,14 +13,14 @@
   again each time the request is read, so "about" is today's price, not the price when it asked.
 */
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { type ApprovalItem, type ErrorCode, gpuHours, gpuLabel, type SeriesItem, shortAddress, usd } from "@embr/client";
+import { type ApprovalItem, type ConfigResponse, type ErrorCode, explorerTx, gpuHours, gpuLabel, type SeriesItem, shortAddress, usd } from "@embr/client";
 import { HoldButton } from "../chip/HoldButton";
-import { setAside } from "../chip/model";
+import { rateOf, setAside } from "../chip/model";
 import { Picker } from "../chip/Picker";
 import { Roll } from "../chip/Roll";
 import { Burst } from "../fx/Cursor";
 import { cue } from "../fx/sound";
-import { act, STEP_WORDS } from "../lib/act";
+import { act, LIVE, STEP_WORDS } from "../lib/act";
 import { api, invalidate, useQuery } from "../lib/data";
 import { setStage, useStage } from "../lib/stage";
 import { AgentIcon } from "../shell/NavIcon";
@@ -167,6 +167,8 @@ function Ask({ id, wallet, onClose }: { id: string; wallet: string | null; onClo
   const [phase, setPhase] = useState<"review" | "signing" | "done">("review");
   const [why, setWhy] = useState<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
+  const [sig, setSig] = useState<string | null>(null);
+  const config = useQuery<ConfigResponse>("config", () => api.config());
   // a request can run out while the sheet is open: look at the clock, not only at what was fetched
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
   useEffect(() => {
@@ -189,6 +191,7 @@ function Ask({ id, wallet, onClose }: { id: string; wallet: string | null; onClo
     signing = false;
     setStep(null);
     if (res.ok) {
+      setSig(res.signature);
       setPhase("done");
       cue("done");
     } else {
@@ -234,6 +237,11 @@ function Ask({ id, wallet, onClose }: { id: string; wallet: string | null; onClo
           <p>
             {gpuHours(a.q)} of {gpuLabel(a.gpu)}, paid from your agent's budget. It sits in Yours now.
           </p>
+          {LIVE && sig && config.data ? (
+            <a className="seen" data-cur="Open" href={explorerTx(sig, config.data.explorer)} target="_blank" rel="noreferrer">
+              See it
+            </a>
+          ) : null}
           <button type="button" className="pill" data-kind="prime" onClick={onClose}>
             Done
           </button>
@@ -278,8 +286,9 @@ function Ask({ id, wallet, onClose }: { id: string; wallet: string | null; onClo
           <dd className="tnum">{usd(most)}</dd>
         </div>
         <div>
-          <dt>{a.side === "long" ? "At most, per hour" : "Down-side price at most, per hour"}</dt>
-          <dd className="tnum">{usd(a.maxPrice)}</dd>
+          {/* the down side is said as what it locks, the cap minus its price (never the token's own price as "the income") */}
+          <dt>{a.side === "long" ? "At most, per hour" : month ? "An income of at least, per hour" : "Down-side price at most, per hour"}</dt>
+          <dd className="tnum">{usd(rateOf(a.side, a.maxPrice, month) ?? a.maxPrice)}</dd>
         </div>
         {a.daily && p.ok ? (
           <div>

@@ -45,6 +45,9 @@ export interface Stage {
 
 export const FIXTURE_WALLET = "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC";
 
+/** The page's two grounds, for the browser's bars (the same values as --ground in home.css). */
+const GROUND = { light: "#f5f5f5", dark: "#0b0b0c", glass: "#05070d" };
+
 const KEY = "embr.stage";
 const DEFAULTS: Stage = {
   theme: "light",
@@ -153,6 +156,14 @@ function paint(s: Stage): void {
   root.dataset.gpu = realGpuOf(s.gpu);
   if (s.fx) root.dataset.fx = "";
   else delete root.dataset.fx;
+  // A phone browser tints its own bars with the page's ground. A theme chosen by hand may not be
+  // the device's, so both tags are set to it; "follow the device" puts each back on its own.
+  const [light, dark] = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  if (light && dark) {
+    const chosen = s.theme === "system" ? null : GROUND[s.theme];
+    light.content = chosen ?? GROUND.light;
+    dark.content = chosen ?? GROUND.dark;
+  }
 }
 
 export function getStage(): Stage {

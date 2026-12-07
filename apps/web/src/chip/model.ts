@@ -190,6 +190,14 @@ export function ownPrice(lock: Lock, pro: boolean): OwnPrice {
   if (lock.capBlocks && lock.preview?.ok) return { is: "low", need: rateOf(lock.side, lock.preview.worstPrice, lock.series) ?? "0" };
   return null;
 }
+/**
+ * Your price already meets the best seller. An order at it does not only wait: it buys what is on
+ * offer at that price at once, and only the rest rests in the book (seen live on devnet, Dec 7).
+ */
+export function meetsBest(lock: Pick<Lock, "book" | "cap">): boolean {
+  const best = lock.book?.asks[0]?.price;
+  return Boolean(best && lock.cap && BigInt(best) <= BigInt(lock.cap));
+}
 /** Whether Review may open and the sheet may sign: never on figures that are a step behind. */
 export function canReview(lock: Lock, pro: boolean): boolean {
   const own = ownPrice(lock, pro);

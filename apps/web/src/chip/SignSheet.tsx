@@ -1,12 +1,12 @@
 import { useEffect, useState, useRef } from "react";
-import { type ConfigResponse, type ErrorCode, explorerTx, type GpuId, gpuLabel, OWN_PRICE_TRIGGER, sol, type TradePreview, usd } from "@embr/client";
+import { type ConfigResponse, type ErrorCode, explorerTx, type GpuId, gpuLabel, type OrdersResponse, OWN_PRICE_TRIGGER, sol, type TradePreview, usd } from "@embr/client";
 import { Burst } from "../fx/Cursor";
 import { cue } from "../fx/sound";
 import { useStage } from "../lib/stage";
 import { act, LIVE, STEP_WORDS } from "../lib/act";
 import { api, useQuery } from "../lib/data";
 import { openWalletSheet } from "../wallet/store";
-import { canReview, type Lock, monthWord, ownPrice, rateOf, sayParts, toNum } from "./model";
+import { canReview, type Lock, meetsBest, monthWord, ownPrice, rateOf, sayParts, toNum } from "./model";
 import { Picker } from "./Picker";
 import { HoldButton } from "./HoldButton";
 import { Roll } from "./Roll";
@@ -81,7 +81,14 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
   const best = lock.book?.asks[0]?.price;
   const offer = best ? usd(pro ? best : (rateOf(lock.side, best, lock.series) ?? best)) : "nothing";
   /** your price already meets the best seller: an order at it buys what is there at once */
-  const meets = Boolean(best && lock.cap && BigInt(best) <= BigInt(lock.cap));
+  const meets = meetsBest(lock);
+  // A wallet's first order on a market also takes its seat there. An order or a fill of this
+  // wallet's already on this market means the seat is taken, and the line about it is left out
+  // (the live test, Dec 7: it showed for a wallet that had its seat). Unknown stays as "a first order".
+  const placed = useQuery<OrdersResponse>(wallet && rests ? `orders:${wallet}` : null, () => api.orders(wallet!));
+  const seated = Boolean(
+    lock.series && placed.data && [...placed.data.orders, ...placed.data.unsettled].some((o) => o.series === lock.series!.address && o.side === lock.side),
+  );
   // Which of the four things this sheet would sign, as it stands on screen now. The offers can
   // move while the button is held and turn it into another one (a lock into an order that waits):
   // what was on screen when the press began is the only thing a finished hold may sign.
@@ -349,7 +356,7 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
                 : hold
                   ? "Nothing is bought until all of these hours can be had at your price. Then it locks and pays out every day. Cancel any time and get everything back."
                   : rests
-                  ? `${meets ? "What sells at your price now is bought at once, and the rest waits for a seller." : "Nothing is bought until someone sells at your price."} Your first order on a market also takes a seat there: about 0.0022 SOL, once.`
+                  ? `${meets ? "What sells at your price now is bought at once, and the rest waits for a seller." : "Nothing is bought until someone sells at your price."}${seated ? "" : " A wallet's first order on a market also takes a seat there: about 0.0022 SOL, once."}`
                   : waits
                   ? "Nothing is bought until the price gets there. You can cancel the rule any time and get everything back."
                   : p && !p.ok

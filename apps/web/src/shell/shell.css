@@ -190,11 +190,8 @@
 .bal[aria-pressed="true"] {
   background: var(--fill-2);
 }
-@media (max-width: 520px) {
-  .bal span {
-    display: none;
-  }
-}
+/* (a rule here once hid "every span in the pill" on a phone, for a label the pill no longer has:
+   it hid the rolling digits themselves, and the pill showed as an empty circle) */
 
 /* ======================================================================== */
 /* The ground: a layer of light and a layer of grain, dressed per look      */

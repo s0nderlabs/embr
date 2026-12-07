@@ -98,7 +98,8 @@ const STEPS: Step[] = [
     body: "The box on the right is the month you are locking. The most you can gain and the most you can lose are fixed before you sign.",
   },
   {
-    at: ".hm-dock .hm-go",
+    // on a phone the button stands in the sentence's card, not in the dock
+    at: ".hm-dock .hm-go, .hm-say .hm-go",
     title: "Review, then hold to sign",
     body: "Review shows the full cost first. Nothing is signed until you hold the button.",
   },
