@@ -401,6 +401,9 @@ export interface OrdersResponse {
   orders: OpenOrderItem[];
   /** Proceeds of filled orders still inside a market (withdrawFills / cancelLimit moves them). */
   unsettled: UnsettledFunds[];
+  /** Markets (series + side) where the wallet already holds a Phoenix seat: its next limit order
+   *  there claims no seat and pays no seat deposit. */
+  seats: { series: Address; side: Side }[];
 }
 export interface OpenOrderItem {
   /** "b-<ticks>-<seq>" / "a-<ticks>-<seq>": pass to cancelLimit({ orders: [id] }). */

@@ -379,6 +379,7 @@ export class MockEngine {
 
   reset(): void {
     this.limitOrders.clear();
+    this.seats.clear();
     this.limitSeq = 1n;
     this.gpus.clear();
     this.series.clear();
@@ -1349,6 +1350,9 @@ export class MockEngine {
   limitOrders = new Map<string, { id: string; owner: string; series: string; side: Side; way: "buy" | "sell"; price: bigint; q: bigint; escrow: bigint }>();
   private limitSeq = 1n;
 
+  /** "owner|series|side" of every market where the wallet claimed a seat (its first limit order). */
+  seats = new Set<string>();
+
   ordersOf(owner: string): OrdersResponse {
     const orders: OpenOrderItem[] = [];
     for (const o of this.limitOrders.values()) {
@@ -1357,7 +1361,11 @@ export class MockEngine {
       if (!se) continue;
       orders.push({ id: o.id, series: o.series, gpu: se.gpu, month: se.month, side: o.side, way: o.way, price: s(o.price), q: s(o.q) });
     }
-    return { orders, unsettled: [] };
+    const seats = [...this.seats].filter((k) => k.startsWith(`${owner}|`)).map((k) => {
+      const [, series, side] = k.split("|");
+      return { series: series!, side: side as Side };
+    });
+    return { orders, unsettled: [], seats };
   }
 
   trades(address: string, side: Side | undefined, limit: number): TradeItem[] | undefined {
@@ -1807,7 +1815,10 @@ export class MockEngine {
             w.tusd += amount;
           }
           takeUsd = a.way === "buy" ? -amount : amount;
-          if (rest === 0n) return { signature: this.emitTx([placed(takeUsd), ...this.bookEvents(se, a.side)]) };
+          if (rest === 0n) {
+            this.seats.add(`${a.owner}|${se.address}|${a.side}`); // the first order claims the seat
+            return { signature: this.emitTx([placed(takeUsd), ...this.bookEvents(se, a.side)]) };
+          }
         }
         if (a.way === "buy") {
           if (w.tusd < restEscrow) fail("InsufficientFunds", `needs ${usd(s(restEscrow))}`);
@@ -1821,6 +1832,7 @@ export class MockEngine {
         const ticks = price / 10_000n;
         const id = a.way === "buy" ? `b-${ticks}-${(1n << 64n) - 1n - seq}` : `a-${ticks}-${seq}`;
         this.limitOrders.set(id, { id, owner: a.owner, series: se.address, side: a.side, way: a.way, price, q: rest, escrow: restEscrow });
+        this.seats.add(`${a.owner}|${se.address}|${a.side}`); // the first order claims the seat (only once it succeeded)
         const usdOut = takeUsd - (a.way === "buy" ? restEscrow : 0n);
         return { signature: this.emitTx(takeQ > 0n ? [placed(usdOut), ...this.bookEvents(se, a.side)] : [placed(usdOut)]) };
       }

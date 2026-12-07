@@ -432,6 +432,7 @@ describe("limit orders (mock)", () => {
       const o = await api.orders(w);
       expect(o.orders.length).toBe(1);
       expect(o.orders[0]!).toMatchObject({ way: "buy", price: price.toString(), q: "10000000" });
+      expect(o.seats).toEqual([{ series: demo.address, side: "long" }]); // its next order claims no seat
       const h = await api.holdings(w);
       expect(BigInt(h.tusd)).toBe(before - (size * price) / 1_000_000n - (10_000_000n * price) / 1_000_000n);
       const c = await api.mock.action({ type: "cancelLimit", owner: w, series: demo.address, side: "long", orders: [o.orders[0]!.id] });
