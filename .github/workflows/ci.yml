@@ -1,0 +1,132 @@
+# CI/CD for embr.
+#   every push and pull request: TypeScript tests + type-checks, the CRE workflow and method model
+#                                tests, the math crate's tests, a web build
+#   push to main (tests green):   deploy the web app to https://embr.s0nderlabs.com (Cloudflare Worker "embr")
+#   pull request (tests green):   upload a preview version and comment its URL on the PR
+# Secrets: CLOUDFLARE_API_TOKEN (Workers Scripts edit on the s0nderlabs account). The program's
+# LiteSVM suite needs the Solana/Anchor toolchain and the Phoenix binary, so it runs locally
+# (cargo test -p embr), not here.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: 1.4.5
+  WRANGLER: wrangler@4.171.0
+  VITE_EMBR_API_URL: https://api.embr.s0nderlabs.com
+
+jobs:
+  test:
+    name: tests and type-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - name: TypeScript tests
+        run: |
+          set -e
+          for d in packages/phoenix packages/client packages/learn packages/sources apps/api apps/keeper apps/reader apps/agent; do
+            echo "::group::$d"; (cd "$d" && bun test); echo "::endgroup::"
+          done
+      - name: type-checks
+        run: |
+          set -e
+          for d in apps/api apps/keeper apps/reader apps/agent apps/web; do
+            echo "::group::$d"; (cd "$d" && bun run typecheck); echo "::endgroup::"
+          done
+      - name: CRE workflow (its own lockfile)
+        working-directory: apps/cre/embr-fix
+        run: |
+          bun install --frozen-lockfile
+          bun test
+          bun run typecheck
+      - name: method model (python)
+        run: python3 -m unittest discover -s tools/model
+      - name: learn data check
+        run: bun ops/learn/check.ts data/learn
+      - name: overclaim scan
+        run: bun ops/overclaim-scan.ts
+      - uses: dtolnay/rust-toolchain@d92bbbb03544f480ed5c7ba4b54020e4ed2c4f65 # 1.89.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: math crate tests (golden vectors)
+        run: cargo test -q --manifest-path crates/embr-math/Cargo.toml
+
+  web:
+    name: web build and deploy
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    environment:
+      name: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      url: ${{ steps.deploy.outputs.url || steps.preview.outputs.url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - name: build
+        working-directory: apps/web
+        run: bun run build
+
+      - name: deploy to embr.s0nderlabs.com
+        id: deploy
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          bunx ${{ env.WRANGLER }} deploy --message "${GITHUB_SHA::7} $(git log -1 --pretty=%s | cut -c1-80)"
+          echo "url=https://embr.s0nderlabs.com" >> "$GITHUB_OUTPUT"
+      - name: check the live site
+        if: steps.deploy.outcome == 'success'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://embr.s0nderlabs.com/approve/ci-check)
+            title=$(curl -s https://embr.s0nderlabs.com/ | grep -o '<title>[^<]*</title>')
+            echo "status $code $title"
+            [ "$code" = 200 ] && [ "$title" = "<title>embr</title>" ] && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: upload a preview version
+        id: preview
+        # same-repo PRs only: a fork's PR gets no secrets, so it would always fail here
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          out=$(bunx ${{ env.WRANGLER }} versions upload --preview-alias "pr-${{ github.event.pull_request.number }}" --message "PR #${{ github.event.pull_request.number }} ${GITHUB_SHA::7}" 2>&1)
+          echo "$out"
+          url=$(echo "$out" | grep -o 'https://pr-[^ ]*workers.dev' | head -1)
+          [ -n "$url" ] || url=$(echo "$out" | grep -o 'https://[^ ]*workers.dev' | head -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: comment the preview URL
+        if: github.event_name == 'pull_request' && steps.preview.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.preview.outputs.url }}
+        run: |
+          body="Preview of this PR: $URL (commit ${GITHUB_SHA::7}, live devnet API). Wallets work there; Google and email login only work on embr.s0nderlabs.com (Privy allows that origin)."
+          gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --edit-last --body "$body" 2>/dev/null \
+            || gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --body "$body"

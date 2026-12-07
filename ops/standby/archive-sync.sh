@@ -18,6 +18,18 @@ export EMBR_HOST="$HOST" EMBR_SSH_KEY="$SSH_KEY"
 SSH=("$(dirname "$0")/box-ssh.sh")  # ssh to $HOST; refreshes the security group once if the Mac IP rotated
 BUN=/home/embr/.bun/bin/bun
 
+# An hourly snapshot of the box keeper's address book (demo months it listed), so a Mac takeover
+# (ops/standby/takeover.sh) starts its keeper from recent state even if the box is already gone.
+# Its own directory: never the live book of a running Mac keeper (~/.config/embr/standby/keeper).
+mkdir -p "$HOME/.config/embr/standby"; chmod 700 "$HOME/.config/embr/standby"
+KC="$HOME/.config/embr/standby/keeper-sync"; mkdir -p "$KC"
+if "${SSH[@]}" "sudo cat /var/lib/embr/keeper/addresses.devnet.json" >"$KC/addresses.devnet.json.tmp" 2>/dev/null \
+  && python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$KC/addresses.devnet.json.tmp" 2>/dev/null; then
+  mv "$KC/addresses.devnet.json.tmp" "$KC/addresses.devnet.json"
+else
+  rm -f "$KC/addresses.devnet.json.tmp"
+fi
+
 today="$(date -u +%F)"
 from="${1:-$(date -u -v-1d +%F)}"
 now_hour="$(date -u +%FT%H)"

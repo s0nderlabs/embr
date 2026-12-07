@@ -62,6 +62,7 @@ if [[ -f "$SB/api.pid" ]] && kill -0 "$(cat "$SB/api.pid")" 2>/dev/null; then sa
 fi
 for i in $(seq 1 30); do curl -sf -m 3 "http://127.0.0.1:$PORT/health" >/dev/null && break; sleep 2; done
 curl -sf -m 3 "http://127.0.0.1:$PORT/health" >/dev/null || { echo "local api did not come up, see $SB/logs/api.log" >&2; exit 1; }
+
 say "local api healthy"
 
 # 4. tunnel
@@ -86,6 +87,37 @@ say "tunnel up (pid $(cat "$SB/tunnel.pid"))"
 # 5. DNS
 bun "$REPO/ops/standby/dns.ts" to-tunnel "$HOST"
 echo "$HOST" >"$SB/host"
+
+# 5b. keeper (quotes, daily pay, rules, demo clock). It runs on the box (embr-keeper) since Dec 7
+# and two keepers must never run at once. Runs after the API failover, so a keeper problem never
+# blocks the site. A box that still answers (box-ssh.sh refreshes the security group if the Mac IP
+# rotated) gets its keeper stopped AND disabled, so a reboot cannot bring a second one back.
+# Address book, only on a first start (a running Mac keeper's live book is never touched): the
+# box's live copy, else the hourly snapshot archive-sync.sh keeps, else the keeper's committed seed.
+if [[ -z "$TEST" ]]; then
+  KS="$SB/keeper"; mkdir -p "$KS"
+  BSSH=(env EMBR_HOST="$BOX" EMBR_SSH_KEY="$SSH_KEY" "$REPO/ops/standby/box-ssh.sh")
+  if [[ -f "$SB/keeper.pid" ]] && kill -0 "$(cat "$SB/keeper.pid")" 2>/dev/null; then say "keeper already running"; else
+    if "${BSSH[@]}" "sudo systemctl disable --now embr-keeper" 2>/dev/null; then
+      say "box keeper stopped and disabled"
+      "${BSSH[@]}" "sudo cat /var/lib/embr/keeper/addresses.devnet.json" >"$KS/book.tmp" 2>/dev/null || true
+    else
+      say "WARNING: box unreachable, its keeper could not be disabled; if the box comes back, run handback.sh (or sudo systemctl disable --now embr-keeper there) before anything else"
+    fi
+    if python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$KS/book.tmp" 2>/dev/null; then
+      mv "$KS/book.tmp" "$KS/addresses.devnet.json"
+    elif [[ -f "$SB/keeper-sync/addresses.devnet.json" ]]; then
+      cp "$SB/keeper-sync/addresses.devnet.json" "$KS/addresses.devnet.json"; say "keeper book from the hourly snapshot"
+    else
+      say "no keeper book copy: the keeper starts from the committed seed"
+    fi
+    rm -f "$KS/book.tmp"
+    cd "$REPO/apps/keeper"
+    nohup env EMBR_STATE_DIR="$KS" bun src/main.ts >>"$SB/logs/keeper.log" 2>&1 </dev/null &
+    echo $! >"$SB/keeper.pid"; cd "$REPO"
+    say "keeper pid $(cat "$SB/keeper.pid") (log $SB/logs/keeper.log)"
+  fi
+fi
 
 # 6. verify through Cloudflare (DoH so a cached A record on this Mac does not fool the check)
 for i in $(seq 1 30); do

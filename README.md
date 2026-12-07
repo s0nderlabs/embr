@@ -10,7 +10,7 @@ $4.60 for 100 hours", and the program pays you every day. Devnet only, with test
 
 | | |
 |---|---|
-| Try it | https://embr.s0nderlabs.com (the app UI is built in a separate session and may still show a placeholder page while it lands) |
+| Try it | https://embr.s0nderlabs.com (log in with Google or email, or connect Phantom / Solflare; devnet test dollars from the in-app faucet) |
 | Live API | https://api.embr.s0nderlabs.com/v1/config (also `/v1/series`, `/v1/index/dH100/today`, `/v1/stats`, `/health`) |
 | Sign check | https://smoke.embr.s0nderlabs.com (connect Phantom, Solflare or email (Privy), get test dollars, lock 1 GPU-hour on the demo month, collect daily pay; every step shows its explorer link) |
 | Program | [`embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj`](https://explorer.solana.com/address/embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj?cluster=devnet) on Solana devnet |
@@ -130,6 +130,12 @@ bun ops/tx-links.ts                # regenerate docs/TX-LINKS.md from devnet
 ```
 
 Counts from the latest run are in [docs/JUDGES.md](docs/JUDGES.md#tests).
+
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs all of the above on every push and
+pull request except the LiteSVM program suite (it needs the Solana toolchain and the Phoenix
+binary, so it runs locally). When CI is green, a push to `main` deploys `apps/web` to
+https://embr.s0nderlabs.com (Cloudflare Worker `embr`), and a pull request gets its own preview
+URL as a comment.
 
 ## Honest limits
 

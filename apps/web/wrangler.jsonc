@@ -1,0 +1,17 @@
+{
+  // The web app on embr.s0nderlabs.com: a static-assets-only Worker (no script), deployed by
+  // .github/workflows/ci.yml on every push to main. Pull requests upload a preview version
+  // (wrangler versions upload) and get their own URL.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "embr",
+  "account_id": "81063c5a2fe850ff469344c1c4bb294b",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // unknown paths (e.g. /approve/<id> from an agent's link) answer with the app
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": false,
+  "preview_urls": true,
+  "routes": [{ "pattern": "embr.s0nderlabs.com", "custom_domain": true }]
+}

@@ -42,9 +42,9 @@ transaction: [TX-LINKS.md](TX-LINKS.md). How the parts connect: [ARCHITECTURE.md
    - Daily pay to several positions in one transaction (`claim_many`):
      [jGvY2c...odSb](https://explorer.solana.com/tx/jGvY2cBmgjvmp39YoieZ4cgkVwTPMMyBffZFabPYJbZHN8csj2ZCD1DH7EE3fqptKRMXHS3PU5EKm3iGkVModSb?cluster=devnet)
 
-The full app is at https://embr.s0nderlabs.com; it is built in a separate session and may show a
-placeholder page until it lands. The sign check page above uses the same client library and the
-same live API.
+The full app is at https://embr.s0nderlabs.com (deployed from `main` on every push by
+`.github/workflows/ci.yml`). The sign check page above uses the same client library and the same
+live API.
 
 ## What is real and what is demo
 

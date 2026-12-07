@@ -89,7 +89,17 @@ ops/standby/handback.sh      # DNS back to the box (A 13.229.2.221), stop the Ma
 6. checks `https://<host>/health` through Cloudflare (DNS over HTTPS, so a cached A record on the
    Mac cannot fake the check).
 
-The keeper already runs on the Mac. The CRE job is on the Mac and does not depend on the box (it
+The keeper runs on the box (`embr-keeper`, since Dec 7). Never run two keepers at once. After the
+DNS swap, `takeover.sh` stops AND disables it on the box if the box still answers, then starts a Mac
+keeper from the box's address book (else the hourly snapshot `archive-sync.sh` keeps in
+`~/.config/embr/standby/keeper-sync`, else the committed seed). If the box was unreachable and
+comes back, run `handback.sh` before anything else: it keeps the Mac keeper on until the box answers,
+stops it, copies its address book to the box and runs `systemctl enable --now embr-keeper`.
+`deploy.sh` refuses to start the box keeper while a Mac standby keeper runs. The
+box holds the Config admin key (`embr-admin-devnet`), which can list months and roll the demo but
+can no longer upgrade the programs: both upgrade authorities moved to `embr-upgrade-devnet`
+(`2i9qLGHkQ1Bgvf4iNLwp5WkcbUmRqEo3o6TFr4Jex4Ek`, Mac only, Keychain backup
+`embr.upgrade-devnet-key`). The CRE job is on the Mac and does not depend on the box (it
 reads the evidence from files.embr.s0nderlabs.com, a Cloudflare Worker). If the box comes back,
 `handback.sh` checks it answers, points DNS back and stops the Mac copies; readings the Mac took are
 also in the Mac logger archive, which `archive-sync.sh` keeps shipping to the box.

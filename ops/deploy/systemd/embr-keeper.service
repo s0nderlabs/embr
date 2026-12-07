@@ -1,6 +1,6 @@
 # embr keeper (apps/keeper: maker quotes on Phoenix, daily claims, demo clock, crank).
-# PLACEHOLDER owned by the keeper lane: the unit shape is final, the env file is theirs to fill.
-# Installed (not started) by ops/deploy/deploy.sh; start with SERVICES=api,keeper.
+# Runs on the box since Dec 7 (it ran by hand on the Mac before); the Mac keeps a cold standby.
+# Deploy: SERVICES=api,agent,keeper ops/deploy/deploy.sh
 [Unit]
 Description=embr keeper (maker, claims, demo clock)
 After=network-online.target

@@ -2,7 +2,7 @@
 # Deploy embr to the AWS box (embr-box, ubuntu@13.229.2.221). Run from the Mac, repo root or anywhere:
 #
 #   ops/deploy/deploy.sh                    # sync + install + (re)start embr-api
-#   SERVICES=api,keeper ops/deploy/deploy.sh  # also start embr-keeper (env file must be filled)
+#   SERVICES=api,agent,keeper ops/deploy/deploy.sh  # also (re)start embr-keeper (the keeper runs on the box)
 #   SERVICES=api,agent ops/deploy/deploy.sh   # also start embr-agent (MCP door, 127.0.0.1:8790)
 #   SKIP_SYNC=1 ops/deploy/deploy.sh        # only rewrite env files / keys and restart
 #
@@ -31,6 +31,10 @@ say() { printf '[deploy] %s\n' "$*"; }
 has() { [[ ",$SERVICES," == *",$1,"* ]]; }
 
 [[ -f "$SSH_KEY" ]] || { echo "missing ssh key $SSH_KEY" >&2; exit 1; }
+# never two keepers: refuse to start the box keeper while a Mac standby keeper (takeover.sh) runs
+if has keeper && [[ -f "$HOME/.config/embr/standby/keeper.pid" ]] && kill -0 "$(cat "$HOME/.config/embr/standby/keeper.pid")" 2>/dev/null; then
+  echo "a Mac standby keeper is running (ops/standby/takeover.sh); run ops/standby/handback.sh instead" >&2; exit 1
+fi
 
 # Helius URL from the keychain (macOS); never printed
 HELIUS_KEY="$(security find-generic-password -s embr.helius-api-key -a api-key -w 2>/dev/null || true)"
@@ -74,7 +78,9 @@ fi
 # ---- 3. keys (only the ones the selected services need)
 KEYS=()
 has api && KEYS+=(faucet-op.json)
-has keeper && KEYS+=(keeper.json)
+# the keeper also signs as Config admin (demo listing, set_markets, roll); that key can no longer
+# upgrade the programs: upgrades need embr-upgrade-devnet, which never leaves the Mac (Dec 7)
+has keeper && KEYS+=(keeper.json embr-admin-devnet.json)
 has reader && KEYS+=(poster-standby.json)
 has agent && KEYS+=(agent-gas.json)
 if ((${#KEYS[@]})); then
