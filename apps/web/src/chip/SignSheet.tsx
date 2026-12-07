@@ -82,13 +82,14 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
   const offer = best ? usd(pro ? best : (rateOf(lock.side, best, lock.series) ?? best)) : "nothing";
   /** your price already meets the best seller: an order at it buys what is there at once */
   const meets = meetsBest(lock);
-  // A wallet's first order on a market also takes its seat there. An order or a fill of this
-  // wallet's already on this market means the seat is taken, and the line about it is left out
-  // (the live test, Dec 7: it showed for a wallet that had its seat). Unknown stays as "a first order".
+  // A wallet's first order on a market also takes its seat there, once. The API lists the markets
+  // where this wallet holds a seat (it stays true after every order has filled and been withdrawn);
+  // that list can trail a first order by about a minute, so an order or a fill of this wallet's on
+  // this market counts too. Not known yet reads as "a first order", and the line stays.
   const placed = useQuery<OrdersResponse>(wallet && rests ? `orders:${wallet}` : null, () => api.orders(wallet!));
-  const seated = Boolean(
-    lock.series && placed.data && [...placed.data.orders, ...placed.data.unsettled].some((o) => o.series === lock.series!.address && o.side === lock.side),
-  );
+  const here = (o: { series: string; side: string }) => o.series === lock.series?.address && o.side === lock.side;
+  // (`?? []`: an engine started before the seat list existed sends none; the lab's long-running mock is one)
+  const seated = Boolean(placed.data && [...(placed.data.seats ?? []), ...placed.data.orders, ...placed.data.unsettled].some(here));
   // Which of the four things this sheet would sign, as it stands on screen now. The offers can
   // move while the button is held and turn it into another one (a lock into an order that waits):
   // what was on screen when the press began is the only thing a finished hold may sign.

@@ -943,8 +943,11 @@
   position: relative;
 }
 .theme-disc svg {
+  /* in the middle of the disc whatever the disc measures: an inset given per size went off centre
+     each time a disc of a new size was made (44 px in the top row, then 44 px in Yours) */
   position: absolute;
-  inset: 13px;
+  inset: 0;
+  margin: auto;
   width: 22px;
   height: 22px;
   fill: none;

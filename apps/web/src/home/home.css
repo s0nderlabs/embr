@@ -362,10 +362,6 @@
   align-items: center;
   gap: 8px;
 }
-/* the sun or moon is 22 px and placed by hand for a 48 px disc: on this 44 px one it needs 11 */
-.hm-top .theme-disc svg {
-  inset: 11px;
-}
 .hm-top .disc {
   width: 44px;
   height: 44px;
@@ -822,42 +818,19 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     left: 16px;
   }
   /*
-    Not four pills in a row (his word on the first try, Dec 7: "ugly"): the mark in the left
-    corner, the switch in the middle, what you have in the right corner (lsa's top row: a thing in
-    each corner). The lamp stays in the row, where he looked for it, but bare: a mark with no pill
-    of its own, tucked against the balance, so the row still reads as three things.
+    The phone's top row holds two things: the mark in the left corner and Simple / Pro in the
+    right one (his word, Dec 7, after two tries with more in it: "the right top only simple and
+    pro"). What you have and the lamp live in Yours (.hm-sumcard, .hm-mine-lamp); logging in is
+    in Yours and in the review sheet.
   */
   .hm-top {
     position: fixed;
     z-index: 7;
     top: calc(var(--safe-top) + 4px);
     right: 16px;
-    left: 70px;
-    gap: 2px;
-    justify-content: flex-end;
   }
-  /* !important: the lit ground gives every piece of this row a pane of glass, by a longer selector */
-  .hm-top .disc {
-    order: 1;
-    width: 40px;
-    background: none !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    color: var(--ink-2);
-  }
-  .hm-top .disc::before,
-  .hm-top .disc::after {
-    content: none !important;
-  }
-  .hm-top .bal {
-    order: 2;
-  }
-  /* in the middle of the room the two corners leave (a wide figure on the right must not push
-     against it, and the lit ground gives every piece of this row its own place in the flow) */
-  .hm-top .hm-mode {
-    margin: 0 auto;
+  .hm-top :is(.disc, .bal) {
+    display: none;
   }
   .hm-top .hm-mode button {
     min-width: 0;
@@ -2070,57 +2043,9 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   padding-bottom: 120px;
 }
 @media (max-width: 899.98px) {
-  /*
-    On a phone the three sums are three short rows, not three tall tiles (after lsa: a figure
-    stands at the right of its own line). What there is to collect comes first, with its button.
-  */
+  /* on a phone the sums are one card of rows (.hm-sumcard, below), not three tiles */
   .hm-sums {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    margin-top: 18px;
-  }
-  .hm-sum {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 14px;
-    row-gap: 2px;
-    min-height: 0;
-    padding: 14px 18px 14px 20px;
-  }
-  .hm-sum:nth-child(2) {
-    order: -1;
-  }
-  .hm-sum-label {
-    grid-column: 1;
-    align-self: end;
-  }
-  .hm-sum-note {
-    grid-column: 1;
-    grid-row: 2;
-    margin-top: 0;
-    align-self: start;
-  }
-  .hm-sum-num {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    font-size: 25px;
-    letter-spacing: -0.035em;
-    text-align: right;
-  }
-  /* something to collect: the figure leads its row and the button stands where the figure would */
-  .hm-sum:has(.hm-sum-go) .hm-sum-num {
-    grid-column: 1;
-    grid-row: 2;
-    font-size: 32px;
-    text-align: left;
-  }
-  .hm-sum-go {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    height: 48px;
-    margin-top: 0;
-    padding: 0 24px;
-    font-size: 15.5px;
+    display: none;
   }
   .hm-held {
     padding: 4px 16px;
@@ -2554,6 +2479,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   .hm-newsline,
   .hm-day,
   .hm-sums > *,
+  .hm-sumcard,
   .hm-mine-tabs,
   .hm-held,
   .hm-rowlabel {
@@ -3674,6 +3600,86 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   }
   .hm[data-look="words"]:not([data-before]) .hm-say .hm-go {
     height: 50px;
+  }
+}
+/* what you have and the lamp, in Yours: a phone only (a desktop has both in its top corner) */
+.hm-sumcard,
+.hm-mine-lamp {
+  display: none;
+}
+@media (max-width: 899.98px) {
+  /* the lamp stands at the right end of the title's own line; who is logged in keeps the line under it */
+  /* (the long selector: the phone's own one-column rule for every hero is `.hm[data-look="words"] .hm-hero`) */
+  .hm[data-look="words"] .hm-mine .hm-hero-split {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .hm-mine .hm-hero-split > .hm-src {
+    grid-column: 1 / -1;
+  }
+  .hm-mine-lamp {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin-bottom: 2px;
+  }
+  .hm-mine-lamp .disc {
+    width: 44px;
+    height: 44px;
+  }
+  /*
+    The sums, as one card: every row the same height, a label and its small line at the left, the
+    figure at the right, a hairline between rows. Only the row with something to do carries colour
+    and a button.
+  */
+  .hm-sumcard {
+    display: block;
+    margin-top: 18px;
+    padding: 4px 20px;
+  }
+  .hm-sumrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    width: 100%;
+    min-height: 68px;
+    padding: 12px 0;
+    text-align: left;
+  }
+  .hm-sumrow + .hm-sumrow {
+    box-shadow: 0 -1px 0 var(--hair);
+  }
+  .hm-sumrow b,
+  .hm-sumrow small {
+    display: block;
+  }
+  .hm-sumrow b {
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+  .hm-sumrow small {
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .hm-sumrow-num {
+    font-size: 20px;
+    font-weight: 640;
+    letter-spacing: -0.025em;
+  }
+  .hm-sumrow[data-live] .hm-sumrow-num {
+    color: var(--ember);
+  }
+  .hm-sumrow .pill {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14.5px;
+  }
+  /* a third place only where there is a button: an empty one would hold the figure a gap short of the card's edge */
+  .hm-sumrow:has(.pill) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
 }
 /* the top strip and the words under the dock's marks are a phone's alone */

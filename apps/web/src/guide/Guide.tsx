@@ -69,6 +69,8 @@ interface Step {
   at: string;
   title: string;
   body: string;
+  /** said instead on a phone, where the same control holds less */
+  phone?: { title: string; body: string };
 }
 
 const STEPS: Step[] = [
@@ -122,6 +124,7 @@ const STEPS: Step[] = [
     at: ".hm-top",
     title: "Simple, Pro and your wallet",
     body: "Simple is the sentence. Pro is a ticket with the chart and the order book. Log in here; on devnet your wallet sheet hands out test dollars.",
+    phone: { title: "Simple and Pro", body: "Simple is the sentence. Pro is a ticket with the chart and the order book. Your wallet, its test dollars and the look are in Yours." },
   },
 ];
 
@@ -441,8 +444,9 @@ function Tour({ step, onStep, onEnd }: { step: number; onStep: (n: number) => vo
   }, [step, measure, go, onEnd]);
 
   if (!box) return null;
-  const s = STEPS[step];
-  if (!s) return null;
+  const at = STEPS[step];
+  if (!at) return null;
+  const s = (window.matchMedia("(max-width: 899.98px)").matches && at.phone) || at;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const zoom = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1;
@@ -454,7 +458,7 @@ function Tour({ step, onStep, onEnd }: { step: number; onStep: (n: number) => vo
   const place: CSSProperties = below ? { top: (box.top + box.height + 14) / zoom, left: left / zoom } : { bottom: (vh - box.top + 14) / zoom, left: left / zoom };
   // which steps have their control on screen: read once, used for the count and for "is this the last"
   const shown = STEPS.filter((x) => target(x.at));
-  const n = shown.indexOf(s) + 1;
+  const n = shown.indexOf(at) + 1;
   const last = n === shown.length;
 
   return createPortal(

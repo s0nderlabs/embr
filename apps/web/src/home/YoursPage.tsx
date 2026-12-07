@@ -18,6 +18,7 @@ import {
 } from "@embr/client";
 import { Coin } from "../brand/Coin";
 import { KindIcon } from "../chip/KindMenu";
+import { ThemeDisc } from "../chip/parts";
 import { Roll } from "../chip/Roll";
 import { Picker } from "../chip/Picker";
 import { api, invalidate, useQuery } from "../lib/data";
@@ -125,6 +126,10 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
           {shortAddress(wallet)}
         </button>
       ) : null}
+      {/* a phone only: its top row holds just the mark and Simple / Pro (his word, Dec 7), so the lamp lives here */}
+      <span className="hm-mine-lamp">
+        <ThemeDisc />
+      </span>
     </header>
   );
 
@@ -174,12 +179,12 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   // the last thing done here: its plain error, or (live) its signature to link
   const oops = last !== null && !last.ok;
   // lab: the mock; live: a real transaction from the connected wallet (src/lib/act.ts)
-  const act = async (a: Parameters<typeof doAct>[0]) => {
-    const res = await doAct(a);
+  const after = (res: ActResult, collected: boolean) => {
     setLast(res);
     // money arriving gets the same small pop a signed lock does
-    if (res.ok && a.type === "collect") cue("done");
+    if (res.ok && collected) cue("done");
   };
+  const act = async (a: Parameters<typeof doAct>[0]) => after(await doAct(a), a.type === "collect");
 
   const tabs = (
     [
@@ -192,49 +197,62 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   ).filter((t) => t.show);
   const at = tabs.find((t) => t.key === tab) ? tab : "holding";
 
+  /** Everything ready, in one transaction (one wallet prompt) when live. */
+  const collect = async () => after(await actCollect(wallet, toCollect.map((p) => p.address)), true);
+  // The three sums, said once: three tiles on a desktop, rows of one card on a phone.
+  const sums = {
+    paid: { label: "Paid by your open locks", note: `${many(open.length, "lock", "locks")}, paid out daily`, num: usd(paid), go: false },
+    collect: { label: "To collect", note: toCollect.length ? "Ready now" : "Nothing waiting", num: usd(ready), go: toCollect.length > 0 },
+    views: { label: "Your views, if sold now", note: views.length ? many(views.length, "view", "views") : "No views held", num: usd(worth), go: false },
+  };
+  const collectGo = (cls: string) => (
+    <button type="button" className={cls} data-kind="prime" onClick={collect}>
+      Collect
+    </button>
+  );
+
   return (
     <div className="hm-page hm-place hm-mine">
       {head}
 
+      {/*
+        A phone only. The same sums as ONE card of rows (after lsa: a label at the left of its line,
+        its figure at the right), led by what there is to spend: on a phone the top row holds only
+        the mark and Simple / Pro, so the balance and the way to the wallet sheet are here.
+      */}
+      <section className="hm-tile hm-sumcard" aria-label="Your money">
+        <button type="button" className="hm-sumrow" data-cur="Open" onClick={openWalletSheet}>
+          <span>
+            <b>In your wallet</b>
+            <small>Test dollars</small>
+          </span>
+          <span className="hm-sumrow-num tnum">{holdings.data ? <Roll text={usd(holdings.data.tusd)} /> : "…"}</span>
+        </button>
+        {[sums.collect, sums.paid, sums.views].map((x) => (
+          <div key={x.label} className="hm-sumrow" data-live={x.go ? "" : undefined}>
+            <span>
+              <b>{x.label}</b>
+              <small>{x.note}</small>
+            </span>
+            <span className="hm-sumrow-num tnum">
+              <Roll text={x.num} />
+            </span>
+            {x.go ? collectGo("pill") : null}
+          </div>
+        ))}
+      </section>
+
       <div className="hm-sums">
-        <section className="hm-tile hm-sum">
-          <p className="hm-sum-label">Paid by your open locks</p>
-          <p className="hm-sum-num tnum">
-            <Roll text={usd(paid)} />
-          </p>
-          <p className="hm-sum-note">{many(open.length, "lock", "locks")}, paid out daily</p>
-        </section>
-        <section className="hm-tile hm-sum" data-live={toCollect.length ? "" : undefined}>
-          <p className="hm-sum-label">To collect</p>
-          <p className="hm-sum-num tnum">
-            <Roll text={usd(ready)} />
-          </p>
-          {toCollect.length ? (
-            <button
-              type="button"
-              className="pill hm-sum-go"
-              data-kind="prime"
-              onClick={async () => {
-                // one transaction (one wallet prompt) for all of them when live
-                const res = await actCollect(wallet, toCollect.map((p) => p.address));
-                setLast(res);
-                // money arriving gets the same small pop a signed lock does
-                if (res.ok) cue("done");
-              }}
-            >
-              Collect
-            </button>
-          ) : (
-            <p className="hm-sum-note">Nothing waiting</p>
-          )}
-        </section>
-        <section className="hm-tile hm-sum">
-          <p className="hm-sum-label">Your views, if sold now</p>
-          <p className="hm-sum-num tnum">
-            <Roll text={usd(worth)} />
-          </p>
-          <p className="hm-sum-note">{views.length ? many(views.length, "view", "views") : "No views held"}</p>
-        </section>
+        {[sums.paid, sums.collect, sums.views].map((x) => (
+          <section key={x.label} className="hm-tile hm-sum" data-live={x.go ? "" : undefined}>
+            <p className="hm-sum-label">{x.label}</p>
+            <p className="hm-sum-num tnum">
+              <Roll text={x.num} />
+            </p>
+            {/* a button takes the note's place (the tile's own note for it would only say "ready") */}
+            {x.go ? collectGo("pill hm-sum-go") : <p className="hm-sum-note">{x.note}</p>}
+          </section>
+        ))}
       </div>
 
       {oops ? (
