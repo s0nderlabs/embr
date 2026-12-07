@@ -5,7 +5,7 @@ import { dayLabel, gpuHours, monthLabel, usd } from "@embr/client/src/format";
 import type { ActivityItem, ActivityType, GpuId, IntentItem, Side, SseEvent } from "@embr/client/src/types";
 import { PUBLIC_EVENT_TYPES } from "@embr/client/src/types";
 import { gpuLabel } from "@embr/client/src/registry";
-import { unstreamSummary } from "../activity-text";
+import { intentClosedSummary, intentSummary, isOwnPrice, unstreamSummary } from "../activity-text";
 import { hex } from "./chain";
 import type { DecodedEvent } from "./events";
 import type { SwapFill } from "./fills";
@@ -352,20 +352,23 @@ export function activityOf(st: LiveState, entry: StoredEvent): { item: ActivityI
       break;
     case "intent_created": {
       const it = st.intentHistory.get(ev.intent);
-      summary = it ? `If ${it.gpu} goes ${it.triggerKind} ${usd(it.triggerValue)}, ${it.side === "long" ? "lock" : "earn on"} ${gpuHours(it.q)} at up to ${usd(it.maxPrice)}` : 'Set an "If..."';
+      summary = it ? intentSummary(it, gpuHours(it.q), label, se?.cap, usd) : 'Set an "If..."';
       amount = it?.escrow;
       break;
     }
-    case "intent_executed":
-      summary = `"If..." filled: ${gpuHours(ev.q)} of ${label} at ${usd(ev.price)}`;
+    case "intent_executed": {
+      const it = st.intentHistory.get(ev.intent);
+      summary = intentClosedSummary("executed", it ? isOwnPrice(it) : false, label, usd,
+        { hours: gpuHours(ev.q), side: it?.side ?? "long", price: it ? ev.price : undefined, daily: it?.daily ?? false, cap: se?.cap });
       amount = ev.spent;
       break;
+    }
     case "intent_cancelled":
-      summary = `Cancelled an "If..." on ${label}`;
+    case "intent_expired": {
+      const it = st.intentHistory.get(ev.intent);
+      summary = intentClosedSummary(ev.type === "intent_cancelled" ? "cancelled" : "expired", it ? isOwnPrice(it) : false, label, usd);
       break;
-    case "intent_expired":
-      summary = `An "If..." on ${label} expired, escrow refunded`;
-      break;
+    }
     case "faucet_dripped":
       summary = `Got ${usd(ev.tusd)} test dollars and ${Number(BigInt(ev.sol) / 10_000_000n) / 100} SOL`;
       amount = ev.tusd;

@@ -75,9 +75,10 @@ import { isoDate, monthLabel, usd, gpuHours, dayLabel } from "@embr/client/src/f
 import { centRound as roundToTick, daysIn, firstDayOf, monthIndex } from "@embr/client/src/math";
 import { dailyPay, payoutBounds } from "@embr/client/src/previews";
 import { gpuLabel, tokenName, tokenSymbol } from "@embr/client/src/registry";
-import { unstreamSummary } from "../activity-text";
+import { intentClosedSummary, intentSummary, isOwnPrice, unstreamSummary } from "../activity-text";
 import { CLOUDS, COMPUTE_CHAIN, LABS, METHOD_TEXT, NEWS, TWO_WAYS } from "./content";
 import {
+  P_MAX,
   TICK,
   TRADE_LOT,
   U,
@@ -802,8 +803,8 @@ export class MockEngine {
       if (state === "executed") it.executedSignature = sig(`intent-exec:${address}`);
       this.intents.set(address, it);
       this.log({ owner, type: "intent_created", ts: now - 7200 - this.intents.size * 600, sigLabel: `intent:${address}`, actor: owner, summary: this.intentSentence(it), amount: s(ceilDiv(maxPrice * q, U)), gpu: se.gpu, series: se.address });
-      if (state === "executed") this.log({ owner, type: "intent_executed", ts: now - 3000, sigLabel: `intent-exec:${address}`, actor: KEEPER, actorLabel: "embr keeper", summary: `"If..." filled: ${gpuHours(s(q))} of ${this.seriesLabel(se)}`, gpu: se.gpu, series: se.address });
-      if (state === "cancelled") this.log({ owner, type: "intent_cancelled", ts: now - 2400, sigLabel: `intent-cancel:${address}`, actor: owner, summary: `Cancelled: ${this.intentSentence(it)}`, gpu: se.gpu, series: se.address });
+      if (state === "executed") this.log({ owner, type: "intent_executed", ts: now - 3000, sigLabel: `intent-exec:${address}`, actor: KEEPER, actorLabel: "embr keeper", summary: intentClosedSummary("executed", isOwnPrice(it), this.seriesLabel(se), usd, { hours: gpuHours(s(q)), side: it.side, daily: it.daily, cap: se.cap }), gpu: se.gpu, series: se.address });
+      if (state === "cancelled") this.log({ owner, type: "intent_cancelled", ts: now - 2400, sigLabel: `intent-cancel:${address}`, actor: owner, summary: intentClosedSummary("cancelled", isOwnPrice(it), this.seriesLabel(se), usd), gpu: se.gpu, series: se.address });
       return it;
     };
     mkIntent(h100, "long", tokensToUnits(50), "below", 4.4, 4.5, true, "open", 21 * 86400);
@@ -878,7 +879,7 @@ export class MockEngine {
 
   private intentSentence(it: Intent): string {
     const se = this.series.get(it.series)!;
-    return `If ${se.gpu} goes ${it.triggerKind} ${usd(s(it.triggerValue))}, ${it.side === "long" ? "lock" : "earn on"} ${gpuHours(s(it.q))} at up to ${usd(s(it.maxPrice))}`;
+    return intentSummary(it, gpuHours(s(it.q)), this.seriesLabel(se), se.cap, usd);
   }
 
   // =========================================================================
@@ -989,16 +990,19 @@ export class MockEngine {
         amount = it ? s(it.escrow) : undefined;
         break;
       }
-      case "intent_executed":
-        summary = `"If..." filled: ${gpuHours(ev.q)} of ${label} at ${usd(ev.price)}`;
+      case "intent_executed": {
+        const it = this.intents.get(ev.intent);
+        summary = intentClosedSummary("executed", it ? isOwnPrice(it) : false, label, usd,
+          { hours: gpuHours(ev.q), side: it?.side ?? "long", price: it ? ev.price : undefined, daily: it?.daily ?? false, cap: series?.cap });
         amount = ev.spent;
         break;
+      }
       case "intent_cancelled":
-        summary = `Cancelled an "If..." on ${label}`;
+      case "intent_expired": {
+        const it = this.intents.get(ev.intent);
+        summary = intentClosedSummary(ev.type === "intent_cancelled" ? "cancelled" : "expired", it ? isOwnPrice(it) : false, label, usd);
         break;
-      case "intent_expired":
-        summary = `An "If..." on ${label} expired, escrow refunded`;
-        break;
+      }
       case "faucet_dripped":
         summary = `Got ${usd(ev.tusd)} test dollars and ${Number(BigInt(ev.sol) / 10_000_000n) / 100} SOL`;
         amount = ev.tusd;
@@ -1763,38 +1767,45 @@ export class MockEngine {
           fail("BadParams", "a post-only order would cross the book");
         const w = this.wallet(a.owner);
         const crosses = a.way === "buy" ? b.asks[0] && price >= b.asks[0].price : b.bids[0] && price <= b.bids[0].price;
-        if (crosses) {
-          // postOnly:false that crosses takes at once like an instant trade (the mock books are deep)
-          const pre = this.tradePreview(se, a.side, a.way, q, false);
-          if (a.way === "buy" && w.tusd < BigInt(pre.cost)) fail("InsufficientFunds", `needs ${usd(pre.cost)}`);
+        // Like Phoenix (measured live Dec 7, ops/partial-limit-e2e.ts): a postOnly:false order that
+        // crosses takes what trades at or inside its price at once, straight to the wallet, and the
+        // remainder rests as an order with its escrow. Takes are whole trade lots.
+        const inside = crosses ? this.walk(a.way === "buy" ? b.asks : b.bids, q, price, a.way === "buy").filled : 0n;
+        const takeQ = inside - (inside % TRADE_LOT);
+        const rest = q - takeQ;
+        const restEscrow = a.way === "buy" ? ceilDiv(price * rest, U) : rest;
+        const evs: Ev[] = [];
+        if (takeQ > 0n) {
+          const pre = this.tradePreview(se, a.side, a.way, takeQ, false);
           const bal = this.bal(w, se.address);
+          if (a.way === "buy" && w.tusd < BigInt(pre.cost) + restEscrow) fail("InsufficientFunds", `needs ${usd(s(BigInt(pre.cost) + restEscrow))}`);
           if (a.way === "sell" && bal[a.side] < q) fail("InsufficientFunds", "not enough tokens");
-          const { amount, avg } = this.fill(se, a.side, a.way, q, price);
+          const { amount, avg } = this.fill(se, a.side, a.way, takeQ, price);
           if (a.way === "buy") {
             w.tusd -= amount;
-            bal[a.side] += q;
+            bal[a.side] += takeQ;
           } else {
-            bal[a.side] -= q;
+            bal[a.side] -= takeQ;
             w.tusd += amount;
           }
-          const ev: Ev = a.way === "buy"
-            ? { type: "bought", series: se.address, side: a.side, owner: a.owner, q: s(q), price: s(avg), cost: s(amount), daily: false, venue: "phoenix" }
-            : { type: "sold", series: se.address, side: a.side, owner: a.owner, q: s(q), price: s(avg), proceeds: s(amount), daily: false, venue: "phoenix" };
-          return { signature: this.emitTx([ev, ...this.bookEvents(se, a.side)]) };
+          evs.push(a.way === "buy"
+            ? { type: "bought", series: se.address, side: a.side, owner: a.owner, q: s(takeQ), price: s(avg), cost: s(amount), daily: false, venue: "phoenix" }
+            : { type: "sold", series: se.address, side: a.side, owner: a.owner, q: s(takeQ), price: s(avg), proceeds: s(amount), daily: false, venue: "phoenix" });
+          if (rest === 0n) return { signature: this.emitTx([...evs, ...this.bookEvents(se, a.side)]) };
         }
-        const escrow = a.way === "buy" ? ceilDiv(price * q, U) : q;
         if (a.way === "buy") {
-          if (w.tusd < escrow) fail("InsufficientFunds", `needs ${usd(s(escrow))}`);
-          w.tusd -= escrow;
+          if (w.tusd < restEscrow) fail("InsufficientFunds", `needs ${usd(s(restEscrow))}`);
+          w.tusd -= restEscrow;
         } else {
           const bal = this.bal(w, se.address);
-          if (bal[a.side] < q) fail("InsufficientFunds", "not enough tokens");
-          bal[a.side] -= q;
+          if (bal[a.side] < rest) fail("InsufficientFunds", "not enough tokens");
+          bal[a.side] -= rest;
         }
         const seq = this.limitSeq++;
         const ticks = price / 10_000n;
         const id = a.way === "buy" ? `b-${ticks}-${(1n << 64n) - 1n - seq}` : `a-${ticks}-${seq}`;
-        this.limitOrders.set(id, { id, owner: a.owner, series: se.address, side: a.side, way: a.way, price, q, escrow });
+        this.limitOrders.set(id, { id, owner: a.owner, series: se.address, side: a.side, way: a.way, price, q: rest, escrow: restEscrow });
+        if (evs.length) return { signature: this.emitTx([...evs, ...this.bookEvents(se, a.side)]) };
         return { signature: this.emitTx([]) };
       }
       case "cancelLimit": {
@@ -1925,7 +1936,15 @@ export class MockEngine {
         if (q % TRADE_LOT !== 0n) fail("NotTradeLot");
         if (se.k >= se.n) fail("MonthFinal");
         if (a.expiry <= now) fail("IntentExpired");
+        // same as the program's check_price on trigger_value: on the $0.01 tick and above 0
+        // ("always" = above $0.01, OWN_PRICE_TRIGGER in @embr/client)
+        const tv = BigInt(a.triggerValue);
+        if (tv % TICK !== 0n) fail("ValueOffTick");
+        if (tv <= 0n || tv > P_MAX) fail("ValueOutOfRange", "the trigger must be above $0 (use $0.01 for always)");
         const maxPrice = BigInt(a.maxPrice);
+        // the program's check_trade runs check_price on max_price too
+        if (maxPrice % TICK !== 0n) fail("ValueOffTick");
+        if (maxPrice <= 0n || maxPrice > P_MAX) fail("ValueOutOfRange");
         const escrow = ceilDiv(maxPrice * q, U);
         const w = this.wallet(a.owner);
         if (w.tusd < escrow) fail("InsufficientFunds", `needs ${usd(s(escrow))} in escrow`);

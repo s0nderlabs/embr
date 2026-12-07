@@ -28,7 +28,7 @@
     "signature": "3UV14ZA46eQtJtNCufJaGttnEhdzQokwzPXyZCsEhX3tpUb7VX7grVwaf12wuPhmwwcwMTw2Vm9RuU28h3PLb5Fg",
     "actor": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
     "actorLabel": null,
-    "summary": "Cancelled: If H100 goes above $5.20, earn on 10 GPU-hours at up to $4.20",
+    "summary": "Cancelled an \"If...\" on H100 Jan 2027, escrow refunded",
     "gpu": "H100",
     "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW"
   },
@@ -51,7 +51,7 @@
     "signature": "3cpmxP8TWpeu5rRdEmAxLvzFLe8RRS4tHMMUnxg7yvY1H5MRp1d6pjSDDNZophLFYE47uXRERDNQrWyLYprNVjyn",
     "actor": "fpy768GvQszZakPurckHUkhxXSfZ2oBKwC2Q5ZVEzhn",
     "actorLabel": "embr keeper",
-    "summary": "\"If...\" filled: 30 GPU-hours of H100 demo Dec 2026",
+    "summary": "\"If...\" filled: locked 30 GPU-hours of H100 demo Dec 2026, paid daily",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
   },
@@ -98,7 +98,7 @@
     "signature": "2Z1ds3CNAd2JWiF92CADpis1XhjCpFprtFGQ8FAeG4iCMe6a8BKwAMaqVq94u1xok3DrBwTDa8eNmPVnRF93wqAd",
     "actor": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
     "actorLabel": null,
-    "summary": "If H100 goes below $4.40, lock 50 GPU-hours at up to $4.50",
+    "summary": "If the price goes below $4.40, lock a cost of at most $4.50 an hour on 50 GPU-hours of H100 Jan 2027",
     "amount": "225000000",
     "gpu": "H100",
     "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW"
@@ -110,7 +110,7 @@
     "signature": "4hzpXSiWU7SkwS6m7AyXaHk52WnDNxyzmPeP3SGeWqhEJUryfvTuNBBoBFvDqss15Xonnz1tPx91uR2L7tCaaAbB",
     "actor": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
     "actorLabel": null,
-    "summary": "If dH100 goes above $4.80, earn on 20 GPU-hours at up to $4.70",
+    "summary": "If the price goes above $4.80, lock an income of at least $4.50 an hour on 20 GPU-hours of H100 demo Dec 2026",
     "amount": "94000000",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
@@ -122,7 +122,7 @@
     "signature": "ZrcQpoiZFDNxTi58c718NhJ7kSSdSdpFMA7W1czeBCfGW1FYBdMLVZ8J1GbQWxj2fmnkZdjqMA71hrF7DmD9mv2",
     "actor": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
     "actorLabel": null,
-    "summary": "If dH100 goes below $4.55, lock 30 GPU-hours at up to $4.65",
+    "summary": "If the price goes below $4.55, lock a cost of at most $4.65 an hour on 30 GPU-hours of H100 demo Dec 2026",
     "amount": "139500000",
     "gpu": "dH100",
     "series": "146SZmKy7Zrx3xW1XJ5uMrMcmE7CtBFAkK1vnkwJCZFh"
@@ -134,7 +134,7 @@
     "signature": "4kY8wwzE8M8ANALNkyq6TvVHkSZkZsSmeVWQpAog9f7jS3LGqzfihBhgYaNbt25CJ9S2wCLouv3yh6anYkETckmg",
     "actor": "GxKxH7dd252ksDCC6Aw7DUFjmqPdu67jTykKMz36dWWC",
     "actorLabel": null,
-    "summary": "If H100 goes above $5.20, earn on 10 GPU-hours at up to $4.20",
+    "summary": "If the price goes above $5.20, lock an income of at least $5.00 an hour on 10 GPU-hours of H100 Jan 2027",
     "amount": "42000000",
     "gpu": "H100",
     "series": "BjKgy6vuPd7tLBaEh4xCcev71Pfqivh4e7sc1nmSQswW"

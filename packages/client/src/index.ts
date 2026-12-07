@@ -16,5 +16,6 @@ export * from "./config";
 export * from "./tx";
 export * from "./previews";
 export * from "./actions";
+export * from "./intents";
 // The Codama client of the IDL, as a namespace (instruction builders, codecs, error constants).
 export * as generated from "./generated";

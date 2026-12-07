@@ -416,6 +416,31 @@ describe("limit orders (mock)", () => {
       srv.stop();
     }
   });
+
+  test("a crossing buy bigger than the best level takes that level and rests the rest (like Phoenix)", async () => {
+    const srv = startMockServer({ port: 0, tickMs: 0, keepaliveSecs: 1, quiet: true });
+    try {
+      const api = createApi({ baseUrl: srv.url });
+      const w = "LimitTest22222222222222222222222222222222222";
+      await api.faucet({ wallet: w });
+      const demo = (await api.series()).find((x) => x.gpu === "dH100" && x.status === "active")!;
+      const lvl = (await api.book(demo.address, "long")).asks[0]!;
+      const price = BigInt(lvl.price), size = BigInt(lvl.size), q = size + 10_000_000n;
+      const before = BigInt((await api.holdings(w)).tusd);
+      const r = await api.mock.action({ type: "placeLimit", owner: w, series: demo.address, side: "long", way: "buy", q: q.toString(), price: price.toString(), postOnly: false });
+      expect(r.ok).toBe(true);
+      const o = await api.orders(w);
+      expect(o.orders.length).toBe(1);
+      expect(o.orders[0]!).toMatchObject({ way: "buy", price: price.toString(), q: "10000000" });
+      const h = await api.holdings(w);
+      expect(BigInt(h.tusd)).toBe(before - (size * price) / 1_000_000n - (10_000_000n * price) / 1_000_000n);
+      const c = await api.mock.action({ type: "cancelLimit", owner: w, series: demo.address, side: "long", orders: [o.orders[0]!.id] });
+      expect(c.ok).toBe(true);
+      expect(BigInt((await api.holdings(w)).tusd)).toBe(before - (size * price) / 1_000_000n);
+    } finally {
+      srv.stop();
+    }
+  });
 });
 
 describe("demo month rollover", () => {
