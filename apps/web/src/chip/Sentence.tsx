@@ -252,24 +252,41 @@ export function Sentence({ lock, gpu, gpus, onGpu, inplace = false }: Props) {
           title={lock.side === "long" ? "The best price on offer" : "The best rate on offer"}
           note={
             lock.side === "long"
-              ? "What sellers ask right now, and how your hours fill. You see the final price before you sign."
-              : "What is on offer right now, best first, and how your hours fill. You see the final rate before you sign."
+              ? "What sellers ask right now, and how your hours fill. Press a price to make it yours."
+              : "What is on offer right now, best first, and how your hours fill. Press a rate to make it yours."
           }
         />
         <ul className="pick-ladder">
           {(lock.book?.asks ?? []).slice(0, 5).map((a, i) => {
             const filled = fillShare(lock, i);
+            const rate = usd(rateOf(lock.side, a.price, lock.series) ?? "0");
+            // a row is a price you can make yours (his ask, Dec 7): the most you pay; pressed again, it lets go
+            const mine = lock.cap === a.price;
             return (
               <li key={a.price} data-used={filled > 0 || undefined}>
-                <span className="tnum">{usd(rateOf(lock.side, a.price, lock.series) ?? "0")}</span>
-                <span className="pick-bar">
-                  <i style={{ scale: `${filled} 1` }} />
-                </span>
-                <small className="tnum">{Math.round(toNum(a.size))} h</small>
+                <button
+                  type="button"
+                  data-cur={mine ? "Undo" : "Set"}
+                  aria-pressed={mine}
+                  aria-label={mine ? `${rate} is your price. Press to take the best on offer again` : `Make ${rate} your price`}
+                  onClick={() => lock.setCap(mine ? null : a.price)}
+                >
+                  <span className="tnum">{rate}</span>
+                  <span className="pick-bar">
+                    <i style={{ scale: `${filled} 1` }} />
+                  </span>
+                  <small className="tnum">{Math.round(toNum(a.size))} h</small>
+                </button>
               </li>
             );
           })}
         </ul>
+        {/* a price of your own can also come from Pro's ticket and be none of these rows: one way back */}
+        {lock.cap !== null ? (
+          <button type="button" className="pick-reset" onClick={() => lock.setCap(null)}>
+            Back to the best {lock.side === "long" ? "price" : "rate"} on offer
+          </button>
+        ) : null}
             </>
           ) : (
             <>
@@ -284,6 +301,7 @@ export function Sentence({ lock, gpu, gpus, onGpu, inplace = false }: Props) {
     <div className="say" ref={root} data-busy={lock.settling || undefined}>
         <p className="say-line" key={lock.kind} hidden={open !== null && !panel}>
           {/* the three locks share one skeleton; the view names its month first (the Dec 6 wording study) */}
+          {/* a price of your own does not change these words: the pill shows it, the line under says it waits */}
           {lock.kind === "income" ? (
             <>
               Lock my {month} {which} income at {price} for {hours} {hrs}.
@@ -412,8 +430,11 @@ function GpuRow({ gpu, on, onPick }: { gpu: GpuId; on: boolean; onPick: () => vo
 /** How much of ladder level i this lock would use, 0 to 1. Drawing only. */
 function fillShare(lock: Lock, i: number): number {
   const asks = lock.book?.asks ?? [];
+  // with a price of your own, nothing dearer than it is bought
+  const cap = lock.cap === null ? null : BigInt(lock.cap);
   let left = lock.hours;
   for (let k = 0; k < asks.length; k++) {
+    if (cap !== null && BigInt(asks[k]!.price) > cap) return 0;
     const size = toNum(asks[k]!.size);
     const take = Math.min(left, size);
     if (k === i) return size > 0 ? take / size : 0;

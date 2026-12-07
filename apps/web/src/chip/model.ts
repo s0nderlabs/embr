@@ -15,6 +15,7 @@ import {
   type Side,
   type TradePreview,
   usd,
+  incomeRate,
 } from "@embr/client";
 import { api, useQuery } from "../lib/data";
 
@@ -126,6 +127,8 @@ export interface Lock {
   setCap: (micro: string | null) => void;
   /** a ceiling is set and these hours cannot all be had at or under it right now */
   capBlocks: boolean;
+  /** a price of your own is set and these hours cannot be had at it right now */
+  tooLow: boolean;
   /**
    * The ceiling is too low to fill now, but this market takes orders that wait (an open book): the
    * order can rest in the book at that price instead of being refused. Never true on older markets.
@@ -142,6 +145,11 @@ export interface Lock {
 
 const STEP = 50_000n; // five cents, the step the trigger price moves in
 
+/** What a waiting buy order sets aside: its price for every hour (`q` in base units, one token is one GPU-hour). */
+export function setAside(price: string, q: string): string {
+  return ((BigInt(price) * BigInt(q)) / 1_000_000n).toString();
+}
+
 /**
  * The rate a sentence states, from the price of the token it buys.
  *
@@ -152,17 +160,42 @@ const STEP = 50_000n; // five cents, the step the trigger price moves in
  * Dec 7: Short at $4.63 under a cap of $8.85 is an income of $4.22, not $4.63).
  * Money lines (what you pay, the most you can lose) are token amounts and never go through this.
  */
-/** What a waiting buy order sets aside: its price for every hour (`q` in base units, one token is one GPU-hour). */
-export function setAside(price: string, q: string): string {
-  return ((BigInt(price) * BigInt(q)) / 1_000_000n).toString();
-}
-
 export function rateOf(side: Side, tokenPrice: string | undefined, series: Pick<SeriesItem, "cap"> | undefined): string | undefined {
   if (!tokenPrice || side === "long") return tokenPrice;
   if (!series) return undefined;
-  const r = BigInt(series.cap) - BigInt(tokenPrice);
-  return r > 0n ? r.toString() : "0";
+  return incomeRate(series.cap, tokenPrice).toString();
 }
+
+/*
+ * A lock at a price of your own that cannot be had yet, said in the sentence (his ask, Dec 7: press
+ * a price, the price changes, the sentence stays a lock). It waits, and when sellers offer all the
+ * hours at that price or better it becomes the lock itself, paid out daily: on chain that is a
+ * rule that is always ready (the client's OWN_PRICE_TRIGGER), with your price as the most it may
+ * pay. Pro's ticket is the order book's own tool, so there the same price is an order that rests
+ * in the book instead.
+ */
+/**
+ * What a price of your own means right now, worked out once for every place that says it (the
+ * line under the sentence, the picker's foot, the Review button, the sign sheet):
+ * - "hold": a lock that waits for the price and then locks (the sentence);
+ * - "rests": an order that rests in the order book (a view, and everything in Pro);
+ * - "low": the price cannot be had and this market takes no order that waits; `need` is the rate these hours need.
+ * `aside` is what waiting sets aside. null: no price of your own, or it can be had right now.
+ */
+export type OwnPrice = { is: "hold" | "rests"; aside: string } | { is: "low"; need: string } | null;
+export function ownPrice(lock: Lock, pro: boolean): OwnPrice {
+  if (lock.cap === null || lock.kind === "if") return null;
+  if (!pro && lock.tooLow && (lock.kind === "cost" || lock.kind === "income")) return { is: "hold", aside: setAside(lock.cap, lock.q) };
+  if (lock.rests) return { is: "rests", aside: setAside(lock.cap, lock.q) };
+  if (lock.capBlocks && lock.preview?.ok) return { is: "low", need: rateOf(lock.side, lock.preview.worstPrice, lock.series) ?? "0" };
+  return null;
+}
+/** Whether Review may open and the sheet may sign: never on figures that are a step behind. */
+export function canReview(lock: Lock, pro: boolean): boolean {
+  const own = ownPrice(lock, pro);
+  return lock.ready || (!lock.settling && own !== null && own.is !== "low");
+}
+
 
 export function useLock(gpu: GpuId, all: SeriesItem[], today: string | undefined): Lock {
   // Only months that can still be locked, the running one first. The demo chip keeps every month it
@@ -256,15 +289,23 @@ export function useLock(gpu: GpuId, all: SeriesItem[], today: string | undefined
   }, [target, side, kind, daily, q, trigger, bookStamp]);
 
   const quote = chosen?.quote;
-  const price = kind === "if" ? trigger : rateOf(side, preview?.avgPrice ?? (side === "long" ? quote?.longPrice : quote?.shortPrice), chosen);
   // The engine buys all the hours at or under the ceiling, or none of them. The preview says the
   // dearest price these hours need, so the page can tell before anything is signed.
   const capBlocks = cap !== null && kind !== "if" && Boolean(preview?.ok) && BigInt(preview?.worstPrice ?? "0") > BigInt(cap);
   // An open book also takes the order when there are simply not enough hours on offer (a thin or
   // empty book, where the preview cannot fill): it takes what sells at or under the price and the
   // remainder waits. That is when an order that waits is most useful.
-  const thin = cap !== null && kind !== "if" && preview !== undefined && !preview.ok;
-  const rests = (capBlocks || thin) && book.data?.openBook === true;
+  // (only that reason: a market that is closed or a month that is over is not "wait for a seller")
+  const thin = cap !== null && kind !== "if" && preview !== undefined && !preview.ok && (preview.error ?? "NotEnoughLiquidity") === "NotEnoughLiquidity";
+  // a price of your own that these hours cannot be had at right now
+  const tooLow = capBlocks || thin;
+  const rests = tooLow && book.data?.openBook === true;
+  // What the sentence says: the rule's trigger, a price of your own, or what is on offer. A price
+  // of your own is said as it was chosen even when sellers are cheaper (his catch, Dec 7: pressing
+  // $5.44 read "$5.43", the average, as if the press had not worked). It is the most an hour costs;
+  // what is paid is the line under the sentence, and it can only be less.
+  const price =
+    kind === "if" ? trigger : cap !== null ? rateOf(side, cap, chosen) : rateOf(side, preview?.avgPrice ?? (side === "long" ? quote?.longPrice : quote?.shortPrice), chosen);
   const ready = !settling && !capBlocks && (kind === "if" ? Boolean(waiting?.ok) : Boolean(preview?.ok));
 
   return {
@@ -285,6 +326,7 @@ export function useLock(gpu: GpuId, all: SeriesItem[], today: string | undefined
     cap,
     setCap,
     capBlocks,
+    tooLow,
     rests,
     preview,
     waiting,

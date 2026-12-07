@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type BookLevel, floorTo, gpuHours, parseUsd, TICK, usd } from "@embr/client";
-import { HOURS_MAX, HOURS_MIN, type Lock, monthWord, rateOf, setAside, toNum } from "../chip/model";
+import { canReview, HOURS_MAX, HOURS_MIN, type Lock, monthWord, rateOf, setAside, toNum } from "../chip/model";
 import { Roll } from "../chip/Roll";
 import "./panel.css";
 
@@ -127,7 +127,7 @@ export function Ticket({ lock, onReview }: { lock: Lock; onReview: () => void })
         </>
       )}
 
-      <button type="button" className="pill pro-go" data-kind="prime" disabled={!lock.ready && !lock.rests} onClick={onReview}>
+      <button type="button" className="pill pro-go" data-kind="prime" disabled={!canReview(lock, true)} onClick={onReview}>
         {lock.rests ? "Review order" : "Review"}
       </button>
     </div>

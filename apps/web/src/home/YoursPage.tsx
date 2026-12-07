@@ -14,6 +14,7 @@ import {
   usd,
   shortAddress,
   type OrdersResponse,
+  isOwnPrice,
 } from "@embr/client";
 import { Coin } from "../brand/Coin";
 import { KindIcon } from "../chip/KindMenu";
@@ -24,7 +25,7 @@ import { act as doAct, actCollect, type ActResult, LIVE } from "../lib/act";
 import { openWalletSheet } from "../wallet/store";
 import { useThumb } from "../lib/thumb";
 import { cue } from "../fx/sound";
-import { setAside } from "../chip/model";
+import { setAside, rateOf } from "../chip/model";
 import { AgentConnect } from "./AgentConnect";
 import { AskRow } from "./AgentAsk";
 import { AgentCard, SellBack, type View } from "../screens/Yours";
@@ -163,6 +164,11 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   const asks = agents.reduce((n, a) => n + a.pendingApprovals.length, 0);
   const history = activity.data ?? [];
   const seriesOf = (address: string) => series.data?.find((s) => s.address === address);
+  // the price a waiting lock waits for, as the sentence said it (a rate; never the down side's own token price)
+  const own = (r: IntentItem) => {
+    const rate = rateOf(r.side, r.maxPrice, seriesOf(r.series));
+    return rate ? `${gpuLabel(r.gpu)} at ${usd(rate)} or better` : `${gpuLabel(r.gpu)} at your price`;
+  };
   const monthOf = (address: string) => seriesOf(address)?.monthLabel.split(" ")[0] ?? "";
   // (every action here goes through src/lib/act.ts, which refreshes what it touched: no second list to keep in step)
   // the last thing done here: its plain error, or (live) its signature to link
@@ -370,7 +376,10 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
                 </i>
                 <span className="hm-held-what">
                   <b>
-                    If {gpuLabel(r.gpu)} goes {r.triggerKind} {usd(r.triggerValue)}
+                    {/* a lock waiting for its own price is a rule that is always ready: say the price it waits for */}
+                    {isOwnPrice(r)
+                      ? own(r)
+                      : `If ${gpuLabel(r.gpu)} goes ${r.triggerKind} ${usd(r.triggerValue)}`}
                   </b>
                   <small>
                     {r.side === "long" ? "Cost lock" : "Income lock"} · {gpuHours(r.q)} · ends {day(r.expiry)}

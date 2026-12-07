@@ -16,6 +16,8 @@ import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useState }
 import { createPortal } from "react-dom";
 import { Coin } from "../brand/Coin";
 import { EmbrLogo } from "../brand/EmbrLogo";
+import { KindIcon } from "../chip/KindMenu";
+import { KINDS, type Kind } from "../chip/model";
 import { Picker } from "../chip/Picker";
 import { BARE, setStage } from "../lib/stage";
 import "./guide.css";
@@ -183,74 +185,190 @@ export function Guide() {
   );
 }
 
+/** The four sentences, each with who says it (the words are the kind menu's own) and what it reads like. */
+const SAYS: { kind: Kind; say: string }[] = [
+  { kind: "cost", say: "Lock my January H100 cost at $4.64 for 100 hours." },
+  { kind: "income", say: "Lock my January H100 income at $4.59 for 100 hours." },
+  { kind: "if", say: "If H100 passes $5.00, lock my January cost for 100 hours." },
+  { kind: "view", say: "I think January H100 gets pricier. Back 100 hours at $4.64." },
+];
+const PAGES = ["What embr is", "How a lock works", "What you can say"] as const;
+
+/**
+ * The welcome, in three short pages (his word, Dec 7: the panel that explains embr should say
+ * more; there is no landing page, so this is where the app explains itself). One idea a page, the
+ * same box throughout: what it is, how a lock pays, the four things you can say.
+ */
 function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void }) {
+  const [page, setPage] = useState(0);
+  const last = page === PAGES.length - 1;
+  // The arrow keys turn the page, the way they step the tour. Not with a modifier held (Alt and
+  // Cmd with an arrow are the browser's own), and not from a field or slider that uses its arrows.
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [role='slider'], [contenteditable='true']")) return;
+      e.preventDefault();
+      setPage((n) => (e.key === "ArrowRight" ? Math.min(n + 1, PAGES.length - 1) : Math.max(n - 1, 0)));
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
   return (
-    <div className="gd">
+    <div className="gd" data-page={page}>
       <div className="gd-say">
         <div className="gd-flame">
           <EmbrLogo layout="flame" glow="auto" />
         </div>
-        <p className="gd-eyebrow">
-          Welcome to embr <span className="hm-beta">beta</span>
-        </p>
-        <h2>The price of AI compute, in one sentence.</h2>
-        <p className="gd-lede">
-          AI runs on rented GPUs, and what they cost changes. embr shows that price every day and lets you lock it for a month, by writing one plain sentence.
-        </p>
-        <p className="gd-devnet">
-          <i aria-hidden="true" />
-          This is a beta on Solana devnet. Everything here uses test dollars, not real money.
-        </p>
+        {/* only the words are made again on a page turn: the buttons under them stay, so a
+            keyboard keeps its place on Next */}
+        <div className="gd-text" key={page}>
+        {page === 0 ? (
+          <>
+            <p className="gd-eyebrow">
+              Welcome to embr <span className="hm-beta">beta</span>
+            </p>
+            <h2>The price of AI compute, in one sentence.</h2>
+            <p className="gd-lede">
+              AI runs on rented GPUs, and what an hour of one costs changes from day to day. Rent them and your bill moves. Own them and your income does. embr shows that price every day and lets you
+              lock it for a month, by writing one plain sentence.
+            </p>
+            <p className="gd-devnet">
+              <i aria-hidden="true" />
+              This is a beta on Solana devnet. Everything here uses test dollars, not real money.
+            </p>
+          </>
+        ) : page === 1 ? (
+          <>
+            <p className="gd-eyebrow">How a lock works</p>
+            <h2>Pay one price now. Get each day's price back.</h2>
+            <p className="gd-lede">
+              A lock covers one month of GPU-hours. You put the money in once, at today's price for that month. Then, every day of the month, it pays you that day's price for an hour.
+            </p>
+            <p className="gd-devnet">
+              <i aria-hidden="true" />
+              It locks the market's price, not your own bill. A day's price counts inside a band set before the month is listed, from half to double. Every lock is fully backed, so nothing can be
+              liquidated, and you can sell back any time.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="gd-eyebrow">What you can say</p>
+            <h2>Four sentences, one for each reason to be here.</h2>
+            <p className="gd-lede">The first pill on the page asks who you are. Change it and the sentence changes with you. Every word in a pill can be tapped and changed.</p>
+            <p className="gd-devnet">
+              <i aria-hidden="true" />
+              Also here: which AI labs run on which chips, the news about what compute costs, a Pro view with the order book, and an AI agent that can lock for you inside a budget you set.
+            </p>
+          </>
+        )}
+        </div>
         <div className="gd-go">
-          <button type="button" className="pill" data-kind="prime" data-cur="Start" onClick={onStart}>
-            Show me around
+          <button type="button" className="pill" data-kind="prime" data-cur={last ? "Start" : "Next"} onClick={last ? onStart : () => setPage(page + 1)}>
+            {last ? "Show me around" : "Next"}
           </button>
           <button type="button" className="gd-skip" onClick={onSkip}>
             Skip, I will explore
           </button>
+          <span className="gd-dots">
+            {PAGES.map((name, n) => (
+              <button key={name} type="button" aria-label={`${n + 1} of ${PAGES.length}: ${name}`} aria-current={n === page ? "step" : undefined} onClick={() => setPage(n)} />
+            ))}
+          </span>
         </div>
       </div>
 
-      <ol className="gd-points">
-        <li>
-          <div className="gd-pic gd-pic-line" aria-hidden="true">
-            <svg viewBox="0 0 220 84" preserveAspectRatio="none">
-              <path className="gd-area" d="M0 58h22V46h24v10h26V34h22v16h26V26h24v14h22V20h28V32h26V84H0Z" />
-              <path className="gd-line" pathLength={1} d="M0 58h22V46h24v10h26V34h22v16h26V26h24v14h22V20h28V32h26" />
+      {page === 0 ? (
+        <ol className="gd-points" key="what">
+          <li>
+            <div className="gd-pic gd-pic-line" aria-hidden="true">
+              <svg viewBox="0 0 220 84" preserveAspectRatio="none">
+                <path className="gd-area" d="M0 58h22V46h24v10h26V34h22v16h26V26h24v14h22V20h28V32h26V84H0Z" />
+                <path className="gd-line" pathLength={1} d="M0 58h22V46h24v10h26V34h22v16h26V26h24v14h22V20h28V32h26" />
+              </svg>
+              <span className="gd-tag tnum">H100 $4.61</span>
+            </div>
+            <h3>A daily price for GPUs</h3>
+            <p>What clouds charge for an hour of an H100, H200 or B200, read from the prices they post and worked out once a day.</p>
+          </li>
+          <li>
+            <div className="gd-pic gd-pic-say" aria-hidden="true">
+              <p>
+                Lock my <b>January</b> <b>H100</b>
+                <br />
+                cost at <em>$4.64</em>
+              </p>
+            </div>
+            <h3>Lock it for a month</h3>
+            <p>Rent GPUs? Lock what you pay. Own GPUs? Lock what you earn. Fully backed, paid out every day, and nothing can be liquidated.</p>
+          </li>
+          <li>
+            <div className="gd-pic gd-pic-labs" aria-hidden="true">
+              <span className="gd-coins">
+                <Coin name="claude" />
+                <Coin name="openai" />
+                <Coin name="meta" />
+                <Coin name="grok" />
+                <Coin name="gemini" />
+              </span>
+              <span className="gd-chipline">
+                run on <Coin name="nvidia" /> chips
+              </span>
+            </div>
+            <h3>Know what you are locking</h3>
+            <p>Which AI labs run on which chips, and the news about what compute costs, each fact with its source.</p>
+          </li>
+        </ol>
+      ) : page === 1 ? (
+        <div className="gd-how" key="how">
+          <p className="gd-how-cap">An example, for someone who rents GPUs</p>
+          {/* the month as the price line draws it: the lock is the level, the days move around it */}
+          <div className="gd-pic gd-pic-month" aria-hidden="true">
+            <svg viewBox="0 0 300 96" preserveAspectRatio="none">
+              <path className="gd-area" d="M0 62h30V50h30v14h30V40h30v12h30V30h30v16h30V24h30v14h30V20h30V96H0Z" />
+              <path className="gd-line" pathLength={1} d="M0 62h30V50h30v14h30V40h30v12h30V30h30v16h30V24h30v14h30V20h30" />
+              <line className="gd-level" x1="0" x2="300" y1="52" y2="52" />
             </svg>
-            <span className="gd-tag tnum">H100 $4.61</span>
+            <span className="gd-tag tnum">Your lock $4.60</span>
           </div>
-          <h3>A daily price for GPUs</h3>
-          <p>What clouds charge for an hour of an H100, H200 or B200, read from the prices they post and worked out once a day.</p>
-        </li>
-        <li>
-          <div className="gd-pic gd-pic-say" aria-hidden="true">
-            <p>
-              Lock my <b>January</b> <b>H100</b>
-              <br />
-              cost at <em>$4.64</em>
-            </p>
-          </div>
-          <h3>Lock it for a month</h3>
-          <p>Rent GPUs? Lock what you pay. Own GPUs? Lock what you earn. Fully backed, paid out every day, and nothing can be liquidated.</p>
-        </li>
-        <li>
-          <div className="gd-pic gd-pic-labs" aria-hidden="true">
-            <span className="gd-coins">
-              <Coin name="claude" />
-              <Coin name="openai" />
-              <Coin name="meta" />
-              <Coin name="grok" />
-              <Coin name="gemini" />
-            </span>
-            <span className="gd-chipline">
-              run on <Coin name="nvidia" /> chips
-            </span>
-          </div>
-          <h3>Know what you are locking</h3>
-          <p>Which AI labs run on which chips, and the news about what compute costs, each fact with its source.</p>
-        </li>
-      </ol>
+          <dl className="gd-sum">
+            <div>
+              <dt>You lock 100 hours at $4.60</dt>
+              <dd className="tnum">$460 in</dd>
+            </div>
+            <div>
+              <dt>
+                The month averages $5.00<small>Your GPU bill went up. The lock pays for it.</small>
+              </dt>
+              <dd className="tnum">$500 back</dd>
+            </div>
+            <div>
+              <dt>
+                The month averages $4.20<small>Less comes back, and your bill is cheaper by as much.</small>
+              </dt>
+              <dd className="tnum">$420 back</dd>
+            </div>
+          </dl>
+          <p className="gd-how-own">Own GPUs? The same lock in reverse. It pays you more when the price falls, so your income holds.</p>
+        </div>
+      ) : (
+        <ul className="gd-kinds" key="say">
+          {SAYS.map(({ kind, say }) => {
+            const k = KINDS.find((x) => x.key === kind);
+            return (
+              <li key={kind}>
+                <span className="gd-kind-ico" aria-hidden="true">
+                  <KindIcon kind={kind} />
+                </span>
+                <h3>{k?.tab}</h3>
+                <p>{k?.who}</p>
+                <q>{say}</q>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

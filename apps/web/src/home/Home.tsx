@@ -4,7 +4,7 @@ import { Coin, labLogo } from "../brand/Coin";
 import { TopMark } from "../brand/EmbrLogo";
 import { BookSides, Ticket } from "../app/Panel";
 import { KindIcon, KindMenu } from "../chip/KindMenu";
-import { KINDS, type ChipData, type Kind, type Lock, RANGES, type RangeKey, monthWord, moveOver, toNum, rateOf } from "../chip/model";
+import { KINDS, type ChipData, type Kind, type Lock, RANGES, type RangeKey, monthWord, moveOver, toNum, rateOf, canReview, ownPrice } from "../chip/model";
 import { RangeTabs, ThemeDisc, WhyPrice } from "../chip/parts";
 import { Picker } from "../chip/Picker";
 import { PriceChart } from "../chip/PriceChart";
@@ -105,7 +105,8 @@ function Dock({
   open: boolean;
   onKind: (el: HTMLElement) => void;
   /** the Review button, when it lives here: on every place (the sheet it opens says the sentence again), folded away in Pro, whose ticket has its own */
-  go?: { on: boolean; ready: boolean; onReview: () => void };
+  /** `order`: what is being reviewed is an order that waits, not a lock */
+  go?: { on: boolean; ready: boolean; order: boolean; onReview: () => void };
 }) {
   const i = Math.max(0, places.indexOf(page));
   // something was just locked: the way to Yours answers once, so you know where it went
@@ -154,7 +155,7 @@ function Dock({
           <div>
             <i className="hm-dock-rule" aria-hidden="true" />
             <button type="button" className="pill hm-go" data-kind="prime" disabled={!go.ready} onClick={go.onReview}>
-              Review
+              {go.order ? "Review order" : "Review"}
               <Arrow />
             </button>
           </div>
@@ -188,12 +189,22 @@ function RunsPill({ gpu }: { gpu: GpuId }) {
 function Facts({ lock, demo }: { lock: Lock; demo?: { on: boolean; mins: number; toggle: () => void } }) {
   // "paid out", not "paid back" (see Outcome); a waiting rule says when its money comes home
   let facts: [string, string, boolean][] = [];
+  // the sentence only: what a price of your own means right now
+  const own = ownPrice(lock, false);
   if (lock.kind === "if") {
     const w = lock.waiting;
     if (w)
       facts = !w.ok
         ? [["This rule cannot be set", "right now", false]]
         : [["You set aside", usd(w.escrowUsd), true], ["Back if not used in", "30 days", false]];
+  } else if (own?.is === "hold") {
+    // a lock at a price of your own that cannot be had yet: it waits, then it is the lock
+    facts = [["You set aside", usd(own.aside), true], ["Locks when", "sellers offer it", false]];
+  } else if (own?.is === "rests") {
+    // a view at a price of your own: an order that rests in the book
+    facts = [["Set aside, at most", usd(own.aside), true], ["Waits in", "the order book", false]];
+  } else if (own?.is === "low") {
+    facts = [["Too low: these hours need up to", usd(own.need), false]];
   } else {
     const p = lock.preview;
     if (p)
@@ -286,10 +297,10 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
   // the demo chip: the same market on a fast clock (the API says which chip it is and how long its day is)
   const demo = data.config?.gpus.find((g) => g.demo);
   const onDemo = Boolean(demo && gpu === demo.id);
-  // the price ceiling belongs to Pro's ticket: it never follows you back to the sentence unseen
-  useEffect(() => {
-    if (!pro && lock.cap !== null) lock.setCap(null);
-  }, [pro, lock.cap, lock.setCap]);
+  // (a price of your own used to be dropped on the way back from Pro, when the sentence had no way
+  // to show it; it now reads in the sentence and its price list, so it stays)
+  // what a price of your own means here: a lock that waits (the sentence), an order that rests, or too low
+  const own = ownPrice(lock, pro);
   const [range, setRange] = useState<RangeKey>("1M");
   const [scrub, setScrub] = useState<number | null>(null);
   const [menu, setMenu] = useState<"kind" | "why" | null>(null);
@@ -323,7 +334,8 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
   // this layout has the sentence only (the trading panel has not been moved over yet)
   const p = lock.preview;
   // drawn on the price chart, so it must be a price level: the rate, never the down-side token's own price
-  const at = lock.kind === "if" ? lock.trigger : p?.ok ? rateOf(lock.side, p.avgPrice, lock.series) : undefined;
+  // the level the chart marks is the price the sentence says (a price of your own, when there is one)
+  const at = lock.kind === "if" ? lock.trigger : lock.cap !== null ? (lock.price ?? undefined) : p?.ok ? rateOf(lock.side, p.avgPrice, lock.series) : undefined;
   const word = lock.kind === "if" ? "If above" : !pro && lock.kind === "view" ? "Your price" : "Lock";
   const level = useMemo(() => (at ? { value: toNum(at), label: `${word} ${usd(at)}` } : null), [at, word]);
   const end = monthWord(lock.series);
@@ -359,8 +371,8 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
     </button>
   );
   const review = (
-    <button type="button" className="pill hm-go" data-kind="prime" disabled={!lock.ready} onClick={onReview}>
-      Review
+    <button type="button" className="pill hm-go" data-kind="prime" disabled={!canReview(lock, pro)} onClick={onReview}>
+      {own?.is === "rests" ? "Review order" : "Review"}
       <Arrow />
     </button>
   );
@@ -390,7 +402,7 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
   );
   return (
     <div className="hm" data-look="words" data-mono="true" data-page={page} data-gpu={real(gpu)} data-demo={onDemo || undefined}>
-      <Dock page={page} places={PLACES} ready={ready} kind={lock.kind} tip={kind.tab} open={menu === "kind"} onKind={openKind} go={{ on: !pro, ready: lock.ready, onReview }} />
+      <Dock page={page} places={PLACES} ready={ready} kind={lock.kind} tip={kind.tab} open={menu === "kind"} onKind={openKind} go={{ on: !pro, ready: canReview(lock, pro), order: own?.is === "rests", onReview }} />
       {/* what scrolls under the dock dissolves before it gets there */}
       <i className="hm-dockfade" aria-hidden="true" />
       <main className="hm-main" ref={mainRef}>

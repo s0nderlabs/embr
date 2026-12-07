@@ -7,6 +7,8 @@
 .gd {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  /* one height for all three pages, so the sheet stays still as they turn */
+  grid-auto-rows: minmax(510px, auto);
   gap: 36px;
   padding: 22px 18px 18px 24px;
 }
@@ -15,23 +17,29 @@
   align-content: center;
   justify-items: start;
 }
-.gd-say > * {
+/* the words of the page: no box of its own, its lines sit in the column like the rest */
+.gd-text {
+  display: contents;
+}
+.gd-flame,
+.gd-text > *,
+.gd-go {
   animation: hm-swap 420ms var(--ease-glide) backwards;
   animation-delay: calc(90ms + var(--k, 0) * 45ms);
 }
-.gd-say > :nth-child(2) {
+.gd-text > :nth-child(1) {
   --k: 1;
 }
-.gd-say > :nth-child(3) {
+.gd-text > :nth-child(2) {
   --k: 2;
 }
-.gd-say > :nth-child(4) {
+.gd-text > :nth-child(3) {
   --k: 3;
 }
-.gd-say > :nth-child(5) {
+.gd-text > :nth-child(4) {
   --k: 4;
 }
-.gd-say > :nth-child(6) {
+.gd-go {
   --k: 5;
 }
 .gd-flame {
@@ -230,6 +238,193 @@
   font-size: 16px;
 }
 
+/* which page of the three: small, at the end of the buttons' row */
+.gd-go {
+  justify-self: stretch;
+}
+.gd-go .pill,
+.gd-skip {
+  flex: none;
+  white-space: nowrap;
+}
+.gd-dots {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.gd-dots button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 28px;
+}
+.gd-dots button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--ink) 18%, transparent);
+  transition: background-color var(--dur-quick) ease-out, width var(--dur-base) var(--ease-glide);
+}
+.gd-dots button[aria-current]::before {
+  width: 18px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+/* page 2: one worked example, the month drawn and the money in three rows */
+.gd-how {
+  display: grid;
+  /* the picture takes whatever height the words leave */
+  grid-template-rows: auto minmax(112px, 1fr) auto auto;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 24px;
+  background: var(--fill);
+  animation: hm-swap 460ms var(--ease-glide) 180ms backwards;
+}
+.gd-how-cap {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.gd-pic-month {
+  grid-row: auto;
+  height: auto;
+}
+.gd-pic-month svg {
+  position: absolute;
+  inset: 24px 0 0;
+  width: 100%;
+  height: calc(100% - 24px);
+  animation: hm-wipe 1200ms var(--ease-glide) 420ms backwards;
+}
+.gd-level {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+}
+.gd-sum {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0 4px;
+}
+.gd-sum div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 0;
+}
+.gd-sum div + div {
+  box-shadow: 0 -1px 0 var(--hair);
+}
+.gd-sum dt {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.gd-sum dt small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.gd-sum dd {
+  flex: none;
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 640;
+  color: var(--ink);
+}
+.gd-sum div:first-child dd {
+  color: var(--ink-3);
+}
+.gd-how-own {
+  padding: 10px 12px 11px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* page 3: the four sentences, each with who says it */
+.gd-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gd-kinds li {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  padding: 14px 16px 14px;
+  border-radius: 24px;
+  background: var(--fill);
+  animation: hm-swap 460ms var(--ease-glide) backwards;
+  animation-delay: 180ms;
+}
+.gd-kinds li:nth-child(2) {
+  animation-delay: 220ms;
+}
+.gd-kinds li:nth-child(3) {
+  animation-delay: 260ms;
+}
+.gd-kinds li:nth-child(4) {
+  animation-delay: 300ms;
+}
+.gd-kind-ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+.gd-kinds h3 {
+  margin-top: 10px;
+  font-size: 16.5px;
+  line-height: 1.25;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+.gd-kinds p {
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+/* what that sentence reads like: a small card of its own at the foot of the tile */
+.gd-kinds q {
+  align-self: end;
+  display: block;
+  margin-top: 12px;
+  padding: 10px 12px 11px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent);
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  quotes: none;
+  text-wrap: pretty;
+}
+
 @media (hover: hover) and (not (pointer: coarse)) {
   .gd-skip:hover {
     background: color-mix(in oklch, var(--ink) 6%, transparent);
@@ -239,6 +434,7 @@
 @media (max-width: 899.98px) {
   .gd {
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
     gap: 22px;
     padding: 14px 6px 8px;
   }
@@ -250,6 +446,17 @@
   }
   .gd-pic {
     height: 96px;
+  }
+  .gd-kinds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* a phone has no room for two buttons and the dots on one line: the dots take the next one */
+  .gd-go {
+    flex-wrap: wrap;
+  }
+  .gd-dots {
+    flex-basis: 100%;
+    margin-left: 0;
   }
 }
 
@@ -340,9 +547,14 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gd-say > *,
+  .gd-flame,
+  .gd-text > *,
+  .gd-go,
   .gd-points li,
+  .gd-how,
+  .gd-kinds li,
   .gd-pic-line svg,
+  .gd-pic-month svg,
   .tour,
   .tour-card {
     animation: none;

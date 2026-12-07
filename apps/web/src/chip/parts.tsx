@@ -1,7 +1,7 @@
 /* Small pieces every direction uses as they are. */
 import { useState } from "react";
 import { type CloudRead, type ConfigResponse, type GpuId, type IndexToday, gpuLabel, usd } from "@embr/client";
-import { type Lock, RANGES, type RangeKey, toNum } from "./model";
+import { type Lock, ownPrice, RANGES, type RangeKey, toNum } from "./model";
 import { Roll } from "./Roll";
 import { reveal, type ThemeChoice, useStage } from "../lib/stage";
 
@@ -148,6 +148,30 @@ export function Outcome({ lock }: { lock: Lock }) {
     );
   }
   const p = lock.preview;
+  // a price of your own that these hours cannot be had at yet: a lock waits for it and then locks,
+  // a view rests in the order book, and where nothing can wait the price simply cannot be had
+  const own = ownPrice(lock, false);
+  if (own) {
+    return (
+      <div className="out">
+        <p className="out-line">
+          {own.is === "low" ? (
+            <>
+              Too low: these hours need up to <b>{usd(own.need)}</b>.
+            </>
+          ) : (
+            <>
+              You set aside{own.is === "hold" ? " " : " at most "}
+              <b>
+                <Roll text={usd(own.aside)} />
+              </b>
+              {own.is === "hold" ? ". It locks when sellers offer your price." : ". It waits in the order book."}
+            </>
+          )}
+        </p>
+      </div>
+    );
+  }
   if (!p) return <div className="out" aria-busy="true" />;
   if (!p.ok) {
     return (

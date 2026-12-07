@@ -456,11 +456,53 @@
   display: grid;
   gap: 10px;
 }
-.pick-ladder li {
+.pick-ladder {
+  /* a row's press area reaches half way to its neighbours, so the list has no dead strips */
+  --row-pad: 5px;
+}
+.pick-ladder li > button {
   display: grid;
   grid-template-columns: 64px 1fr 56px;
   align-items: center;
   gap: 12px;
+  box-sizing: content-box;
+  width: 100%;
+  margin: calc(var(--row-pad) * -1) -8px;
+  padding: var(--row-pad) 8px;
+  border-radius: 10px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  transition: background-color var(--dur-quick) ease-out;
+}
+.pick-ladder li > button:hover {
+  background: color-mix(in oklch, var(--ink) 6%, transparent);
+}
+/* the price you made yours */
+.pick-ladder li > button[aria-pressed="true"] {
+  background: color-mix(in oklch, var(--ink) 9%, transparent);
+  color: var(--ink);
+}
+.pick-reset {
+  justify-self: start;
+  margin: 0 16px 12px;
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: 560;
+  color: var(--ink-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pick-reset:hover {
+  color: var(--ink);
+}
+.say-pop .pick-reset {
+  margin: 0 12px 8px;
+}
+.say-edit .pick-reset {
+  margin-left: 0;
+}
+.pick-ladder li {
   font-size: var(--t-sub);
   font-weight: 600;
   font-variation-settings: "ROND" var(--rond-data);
@@ -720,6 +762,10 @@
   background: color-mix(in oklch, var(--up) 16%, transparent);
   color: var(--up);
   font-size: var(--t-small);
+}
+/* only there to hear the press begin: it takes no box of its own */
+.sign-hold {
+  display: contents;
 }
 .sign-note {
   margin: 10px 4px 16px;

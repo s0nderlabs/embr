@@ -1,12 +1,12 @@
 import { useEffect, useState, useRef } from "react";
-import { type ConfigResponse, type ErrorCode, explorerTx, type GpuId, gpuLabel, sol, type TradePreview, usd } from "@embr/client";
+import { type ConfigResponse, type ErrorCode, explorerTx, type GpuId, gpuLabel, OWN_PRICE_TRIGGER, sol, type TradePreview, usd } from "@embr/client";
 import { Burst } from "../fx/Cursor";
 import { cue } from "../fx/sound";
 import { useStage } from "../lib/stage";
 import { act, LIVE, STEP_WORDS } from "../lib/act";
 import { api, useQuery } from "../lib/data";
 import { openWalletSheet } from "../wallet/store";
-import { type Lock, monthWord, sayParts, toNum, setAside } from "./model";
+import { canReview, type Lock, monthWord, ownPrice, rateOf, sayParts, toNum } from "./model";
 import { Picker } from "./Picker";
 import { HoldButton } from "./HoldButton";
 import { Roll } from "./Roll";
@@ -31,11 +31,13 @@ interface Props {
 /** Before you sign: the sentence again, then what it costs and the most it can cost you. */
 export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
   const [phase, setPhase] = useState<Phase>("review");
-  const { fx } = useStage();
+  const { fx, mode } = useStage();
   const [why, setWhy] = useState<string>("");
   // live only: the step the transaction is on, in plain words, and its signature once it lands
   const [step, setStep] = useState<string | null>(null);
   const [sig, setSig] = useState<string | null>(null);
+  /** what was signed, in the done screen's words */
+  const [did, setDid] = useState<{ title: string; body: string } | null>(null);
   const config = useQuery<ConfigResponse>("config", () => api.config());
   const p = lock.preview;
   const paidNow = paidBack(p);
@@ -43,6 +45,8 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
   // true from the hold until the wallet and the chain have answered, whatever the sheet does meanwhile
   const inFlight = useRef(false);
   useEffect(() => {
+    // a press belongs to one opening of the sheet
+    began.current = null;
     if (open) {
       // closed and reopened while the wallet is still deciding: it is still signing, not a fresh review
       // (a second hold here would send a second transaction)
@@ -61,17 +65,64 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
   const gain = p?.ok ? toNum(p.bestCase) : 0;
   const waits = lock.kind === "if";
   const w = lock.waiting;
-  // Pro, on a market that takes waiting orders: a price too low to fill now rests in the book (a limit order)
-  const rests = lock.rests && lock.cap !== null;
-  const aside = rests && lock.cap ? setAside(lock.cap, lock.q) : "0";
+  // The sentence, a lock at a price of your own that cannot be had yet: it waits for that price and
+  // then locks (a rule that is always ready, with the price as the most it may pay).
+  const pro = mode === "pro";
+  const own = ownPrice(lock, pro);
+  const hold = own?.is === "hold";
+  // Otherwise, on a market that takes waiting orders: a price too low to fill now rests in the book (a limit order)
+  const rests = own?.is === "rests";
+  const aside = own && own.is !== "low" ? own.aside : "0";
+  // The price as the sentence says it. Pro's ticket speaks in the token's own price; the sentence
+  // speaks in the rate, which on the down side is a different figure, so the sheet follows whichever
+  // of the two it was opened from (found Dec 7: the sentence said $5.39 and its sheet $5.41).
+  const mine = usd(lock.price ?? "0");
+  const yours = pro ? usd(lock.cap ?? "0") : mine;
+  const best = lock.book?.asks[0]?.price;
+  const offer = best ? usd(pro ? best : (rateOf(lock.side, best, lock.series) ?? best)) : "nothing";
+  /** your price already meets the best seller: an order at it buys what is there at once */
+  const meets = Boolean(best && lock.cap && BigInt(best) <= BigInt(lock.cap));
+  // Which of the four things this sheet would sign, as it stands on screen now. The offers can
+  // move while the button is held and turn it into another one (a lock into an order that waits):
+  // what was on screen when the press began is the only thing a finished hold may sign.
+  const variant = hold ? "hold" : rests ? (meets ? "rests, some now" : "rests") : waits ? "rule" : "now";
+  const began = useRef<string | null>(null);
 
   async function sign() {
     // a disabled button still gets pointer events, so the hold could finish on it: the guard lives here too
-    if (!lock.series || !wallet || (!lock.ready && !rests) || phase === "signing" || inFlight.current) return;
+    if (!lock.series || !wallet || !canReview(lock, pro) || phase === "signing" || inFlight.current) return;
+    if (began.current !== null && began.current !== variant) {
+      began.current = null;
+      setWhy("The offers moved while you were holding, so this became a different order. Have another look.");
+      setPhase("failed");
+      return;
+    }
+    began.current = null;
     inFlight.current = true;
     setPhase("signing");
     setStep(null);
     setSig(null);
+    // What the done screen says is fixed here, from what is being signed. Read later from the book
+    // it described another order: a lock that filled moved the book, the same price then counted
+    // as "cannot be had yet", and "Locked." turned into "It is waiting." (found Dec 7, signing every kind).
+    const what = `${lock.hours} ${gpuLabel(gpu)} hours for ${monthWord(lock.series)}`;
+    setDid(
+      hold
+        ? { title: "It is waiting.", body: `It waits in Yours, under Waiting. When sellers offer ${what} at ${mine} or better, it locks and pays out every day. Cancel any time and get everything back.` }
+        : rests
+          ? {
+              title: "Order placed.",
+              // a price that already meets a seller buys those hours at once (checked live, Dec 7): only the rest waits
+              body: meets
+                ? `The hours on offer at ${yours} are yours now, in Yours. The rest waits there under Waiting until someone sells at that price. Cancel any time and get the rest back.`
+                : `It waits in Yours, under Waiting. When someone sells ${gpuLabel(gpu)} hours for ${monthWord(lock.series)} at ${yours}, they are yours to withdraw there. Cancel any time and get the rest back.`,
+            }
+          : waits
+            ? { title: "Rule set.", body: `It waits in Yours. If ${gpuLabel(gpu)} passes ${usd(lock.trigger)}, it locks ${lock.hours} hours for ${monthWord(lock.series)}.` }
+            : lock.kind === "view"
+              ? { title: "Done.", body: `${what}. It sits in Yours, and you can sell back any time.` }
+              : { title: "Locked.", body: `${what}. It sits in Yours now and pays out every day of the month.` },
+    );
     const base = { owner: wallet, series: lock.series.address, q: lock.q };
     // The most this may fill at is the dearest price the sheet showed: if the book moves first, it
     // does not sign. A ceiling set in Pro can only lower that, never raise it above what was shown
@@ -81,10 +132,23 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
     try {
       // lab: the mock; live: a real transaction the connected wallet signs (src/lib/act.ts)
       // an order that waits: it takes whatever already sells at or under the price, and rests the remainder
-      const best = lock.book?.asks[0]?.price;
       const res = await act(
-        rests && lock.cap
-          ? { type: "placeLimit", ...base, side: lock.side, way: "buy", price: lock.cap, postOnly: !(best && BigInt(best) <= BigInt(lock.cap)) }
+        hold && lock.cap
+          ? {
+              type: "createIntent",
+              ...base,
+              side: lock.side,
+              // "above one cent": every daily price is, so it is ready from the next one on, and the
+              // price is the most it may pay (the program refuses a trigger of 0; one cent is its
+              // smallest, checked live on devnet by the engine session, Dec 7)
+              triggerKind: "above",
+              triggerValue: OWN_PRICE_TRIGGER.toString(),
+              maxPrice: lock.cap,
+              daily: true,
+              expiry: Math.floor(Date.now() / 1000) + 30 * 86_400,
+            }
+          : rests && lock.cap
+          ? { type: "placeLimit", ...base, side: lock.side, way: "buy", price: lock.cap, postOnly: !meets }
           : lock.kind === "income"
           ? { type: "lockIncome", ...base, ...cap }
           : lock.kind === "view"
@@ -123,7 +187,7 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
   }
 
   // Never sign while the figures on the sheet are a step behind the sentence.
-  const blocked = (!lock.ready && !rests) || !wallet;
+  const blocked = !canReview(lock, pro) || !wallet;
 
   return (
     <Picker open={open} onClose={onClose} mode="sheet" label="Before you sign" width={460}>
@@ -136,16 +200,8 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
               </svg>
               {fx ? <Burst /> : null}
             </span>
-            <h3>{rests ? "Order placed." : waits ? "Rule set." : lock.kind === "view" ? "Done." : "Locked."}</h3>
-            <p>
-              {rests
-                ? `It waits in Yours, under Waiting. When someone sells ${gpuLabel(gpu)} hours for ${monthWord(lock.series)} at ${usd(lock.cap ?? "0")}, they are yours to withdraw there. Cancel any time and get the rest back.`
-                : waits
-                ? `It waits in Yours. If ${gpuLabel(gpu)} passes ${usd(lock.trigger)}, it locks ${lock.hours} hours for ${monthWord(lock.series)}.`
-                : lock.kind === "view"
-                  ? `${lock.hours} ${gpuLabel(gpu)} hours for ${monthWord(lock.series)}. It sits in Yours, and you can sell back any time.`
-                  : `${lock.hours} ${gpuLabel(gpu)} hours for ${monthWord(lock.series)}. It sits in Yours now and pays out every day of the month.`}
-            </p>
+            <h3>{did?.title}</h3>
+            <p>{did?.body}</p>
             {LIVE && sig && config.data ? (
               <a className="seen" data-cur="Open" href={explorerTx(sig, config.data.explorer)} target="_blank" rel="noreferrer">
                 See it
@@ -159,7 +215,7 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
           <>
             <p className="sign-eyebrow">Before you sign</p>
             <h3 className="sign-say">
-              {rests ? (
+              {rests && pro ? (
                 <>
                   Buy{" "}
                   <span className="sign-v tnum" data-kind="num">
@@ -185,17 +241,17 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
             </h3>
 
             <div className="sign-hero">
-              <span className="sign-sub">{rests ? "Set aside now at most, in test dollars" : waits ? "Set aside now, in test dollars" : "You pay now, in test dollars"}</span>
-              <span className="sign-amount tnum">{rests ? <Roll text={usd(aside)} /> : waits ? (w ? <Roll text={usd(w.escrowUsd)} /> : "…") : p ? <Roll text={usd(p.cost)} /> : "…"}</span>
+              <span className="sign-sub">{rests ? "Set aside now at most, in test dollars" : waits || hold ? "Set aside now, in test dollars" : "You pay now, in test dollars"}</span>
+              <span className="sign-amount tnum">{rests || hold ? <Roll text={usd(aside)} /> : waits ? (w ? <Roll text={usd(w.escrowUsd)} /> : "…") : p ? <Roll text={usd(p.cost)} /> : "…"}</span>
             </div>
             {/* late in a month the same transaction pays back the days already past */}
-            {p && paidNow > 0n && !rests ? (
+            {p && paidNow > 0n && !rests && !hold ? (
               <p className="sign-back">
                 <b className="tnum">{usd(paidNow)}</b> of it comes straight back.
               </p>
             ) : null}
 
-            {waits || rests ? null : (
+            {waits || rests || hold ? null : (
               <div className="sign-range" aria-busy={p ? undefined : true}>
                 <p className="sign-end">
                   <span>Most you can lose</span>
@@ -212,15 +268,36 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
               </div>
             )}
 
-            {rests ? (
+            {hold ? (
+              <dl className="sign-rows">
+                <div>
+                  <dt>Locks when sellers offer</dt>
+                  <dd className="tnum">{mine} or better</dd>
+                </div>
+                <div>
+                  <dt>First tried</dt>
+                  <dd>After the next daily price</dd>
+                </div>
+                <div>
+                  <dt>Back to you if it is not used</dt>
+                  <dd>All of it, after 30 days</dd>
+                </div>
+                <div>
+                  <dt>Fees</dt>
+                  <dd>
+                    <span className="sign-free">Free</span>
+                  </dd>
+                </div>
+              </dl>
+            ) : rests ? (
               <dl className="sign-rows">
                 <div>
                   <dt>Your price, per hour</dt>
-                  <dd className="tnum">{usd(lock.cap ?? "0")}</dd>
+                  <dd className="tnum">{yours}</dd>
                 </div>
                 <div>
                   <dt>On offer now, from</dt>
-                  <dd className="tnum">{lock.book?.asks[0] ? usd(lock.book.asks[0].price) : "nothing"}</dd>
+                  <dd className="tnum">{offer}</dd>
                 </div>
                 <div>
                   <dt>Back to you if you cancel</dt>
@@ -246,7 +323,8 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
                     <dd className="tnum">{p ? usd(p.dailyPayEstimate) : "…"}</dd>
                   </div>
                 ) : null}
-                {lock.cap && !waits ? (
+                {/* the ticket's own figure; the sentence already says its price */}
+                {lock.cap && !waits && pro ? (
                   <div>
                     <dt>Pay at most, per hour</dt>
                     <dd className="tnum">{usd(lock.cap)}</dd>
@@ -268,8 +346,10 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
             <p className="sign-note">
               {phase === "failed"
                 ? why
-                : rests
-                  ? "Nothing is bought until someone sells at your price. Your first order on a market also takes a seat there: about 0.0022 SOL, once."
+                : hold
+                  ? "Nothing is bought until all of these hours can be had at your price. Then it locks and pays out every day. Cancel any time and get everything back."
+                  : rests
+                  ? `${meets ? "What sells at your price now is bought at once, and the rest waits for a seller." : "Nothing is bought until someone sells at your price."} Your first order on a market also takes a seat there: about 0.0022 SOL, once.`
                   : waits
                   ? "Nothing is bought until the price gets there. You can cancel the rule any time and get everything back."
                   : p && !p.ok
@@ -280,9 +360,12 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
             </p>
 
             {wallet ? (
+              // the press begins here, on what the sheet shows at that moment (see `variant`)
+              <span className="sign-hold" onPointerDownCapture={() => (began.current = variant)} onKeyDownCapture={(e) => !e.repeat && (began.current = variant)}>
               <HoldButton disabled={blocked} busy={phase === "signing"} onFire={() => void sign()}>
-                {phase === "signing" ? (step ?? "Signing…") : phase === "failed" ? "Hold to try again" : rests ? "Hold to place the order" : waits ? "Hold to set the rule" : lock.kind === "view" ? "Hold to buy" : "Hold to lock"}
+                {phase === "signing" ? (step ?? "Signing…") : phase === "failed" ? "Hold to try again" : hold ? "Hold to set it" : rests ? "Hold to place the order" : waits ? "Hold to set the rule" : lock.kind === "view" ? "Hold to buy" : "Hold to lock"}
               </HoldButton>
+              </span>
             ) : (
               <button type="button" className="pill" data-kind="prime" onClick={openWalletSheet}>
                 Log in to lock
