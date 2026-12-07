@@ -16,6 +16,7 @@
   opacity: 1;
 }
 .cur[data-out],
+.cur[data-finger],
 .cur[data-away] {
   opacity: 0;
 }

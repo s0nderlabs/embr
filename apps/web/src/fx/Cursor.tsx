@@ -93,6 +93,8 @@ export function Fx({ cursor, sound }: { cursor: CursorKind; sound: boolean }) {
     };
     const place = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
+      // back from a finger to the mouse (a laptop with a touch screen): the flame returns
+      node.current?.removeAttribute("data-finger");
       px = e.clientX;
       py = e.clientY;
       if (held) hold();
@@ -104,6 +106,8 @@ export function Fx({ cursor, sound }: { cursor: CursorKind; sound: boolean }) {
       }
     };
     const over = (e: PointerEvent) => {
+      // what a finger lands on is not what the mouse is over: the label and the lens stay the mouse's
+      if (e.pointerType === "touch") return;
       const t = e.target instanceof Element ? e.target : null;
       const el = node.current;
       if (!el) return;
@@ -130,7 +134,16 @@ export function Fx({ cursor, sound }: { cursor: CursorKind; sound: boolean }) {
         move(px, py);
       }
     };
-    const down = () => node.current?.setAttribute("data-down", "");
+    const down = (e: PointerEvent) => {
+      // a finger has no cursor: where the screen is touched, the flame steps out until the mouse moves again
+      // (it used to stay drawn where the mouse last was, over whatever was tapped)
+      // (its own mark, not data-out: leaving and entering the page write that one)
+      if (e.pointerType === "touch") {
+        node.current?.setAttribute("data-finger", "");
+        return;
+      }
+      node.current?.setAttribute("data-down", "");
+    };
     const up = () => node.current?.removeAttribute("data-down");
     const leave = () => node.current?.setAttribute("data-out", "");
     const enter = () => node.current?.removeAttribute("data-out");

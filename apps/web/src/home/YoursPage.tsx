@@ -400,7 +400,11 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
                       : `If ${gpuLabel(r.gpu)} goes ${r.triggerKind} ${usd(r.triggerValue)}`}
                   </b>
                   <small>
-                    {r.side === "long" ? "Cost lock" : "Income lock"} · {gpuHours(r.q)} · ends {day(r.expiry)}
+                    {/* a month that is over can no longer fill: say so, and that cancelling brings the money back
+                        (left alone it only comes back when the rule itself runs out). The sum is the row's own figure. */}
+                    {seriesOf(r.series)?.status === "final"
+                      ? "Month over. Cancel to get it back"
+                      : `${r.side === "long" ? "Cost lock" : "Income lock"} · ${gpuHours(r.q)} · ends ${day(r.expiry)}`}
                   </small>
                 </span>
               </span>

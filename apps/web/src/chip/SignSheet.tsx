@@ -94,6 +94,8 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
   // move while the button is held and turn it into another one (a lock into an order that waits):
   // what was on screen when the press began is the only thing a finished hold may sign.
   const variant = hold ? "hold" : rests ? (meets ? "rests, some now" : "rests") : waits ? "rule" : "now";
+  /** What signing this sheet does, in the button's words ("Hold to …" logged in, "Log in to …" logged out). */
+  const verb = hold ? "set it" : rests ? "place the order" : waits ? "set the rule" : lock.kind === "view" ? "buy" : "lock";
   const began = useRef<string | null>(null);
 
   async function sign() {
@@ -371,12 +373,12 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
               // the press begins here, on what the sheet shows at that moment (see `variant`)
               <span className="sign-hold" onPointerDownCapture={() => (began.current = variant)} onKeyDownCapture={(e) => !e.repeat && (began.current = variant)}>
               <HoldButton disabled={blocked} busy={phase === "signing"} onFire={() => void sign()}>
-                {phase === "signing" ? (step ?? "Signing…") : phase === "failed" ? "Hold to try again" : hold ? "Hold to set it" : rests ? "Hold to place the order" : waits ? "Hold to set the rule" : lock.kind === "view" ? "Hold to buy" : "Hold to lock"}
+                {phase === "signing" ? (step ?? "Signing…") : phase === "failed" ? "Hold to try again" : `Hold to ${verb}`}
               </HoldButton>
               </span>
             ) : (
               <button type="button" className="pill" data-kind="prime" onClick={openWalletSheet}>
-                Log in to lock
+                Log in to {verb}
               </button>
             )}
           </>
