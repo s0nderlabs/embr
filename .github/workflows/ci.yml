@@ -36,7 +36,10 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
-      - run: bun install --frozen-lockfile
+      - name: install (root workspace, then the CRE workflow, which apps/reader's tests import)
+        run: |
+          bun install --frozen-lockfile
+          (cd apps/cre/embr-fix && bun install --frozen-lockfile)
       - name: TypeScript tests
         run: |
           set -e
@@ -52,7 +55,6 @@ jobs:
       - name: CRE workflow (its own lockfile)
         working-directory: apps/cre/embr-fix
         run: |
-          bun install --frozen-lockfile
           bun test
           bun run typecheck
       - name: method model (python)
