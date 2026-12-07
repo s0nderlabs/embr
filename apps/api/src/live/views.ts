@@ -16,6 +16,7 @@ import type { EvidenceDoc } from "./evidence";
 import { demoEvidenceUrl, evidenceUrl } from "./evidence";
 import { type BookSide, CLASSIC_RENT, type TradeContext, tradePreview } from "@embr/client/src/previews";
 import type { LiveState } from "./state";
+import { emptyPreview, REJECTED_REASON } from "./ingest";
 import { decodeOrders } from "@embr/phoenix";
 import type { OpenOrderItem, OrdersResponse, UnsettledFunds } from "@embr/client/src/types";
 
@@ -581,8 +582,7 @@ export function allowancesOf(st: LiveState, o: ViewOptions, owner: string, now: 
   return [...live, ...hist];
 }
 
-export function approvalReason(a: AllowanceState | undefined, cost: bigint, now: number): string {
-  if (!a) return "Needs your approval.";
+export function approvalReason(a: AllowanceState, cost: bigint, now: number): string {
   if (cost > a.capPerTrade) return `Costs about ${usd(cost)}, above the ${usd(a.capPerTrade)} per-trade cap.`;
   const today = now >= a.dayStartTs + 86_400 ? 0 : a.tradesToday;
   if (today >= a.tradesPerDay) return "The agent already used today's trades.";
@@ -601,20 +601,23 @@ export function approvalView(st: LiveState, id: string, now: number): ApprovalIt
   const se = st.seriesByAddr.get(p.series);
   const g = se ? st.gpuOfSeries(se) : undefined;
   if (!se || !g) return null;
-  const preview = tradePreview(tradeContext(st, se, now), { side: p.side, action: "buy", q: p.q, daily: p.daily, limit: p.maxPrice });
+  // the pocket was disconnected (revoke_allowance closed it) while this request waited: approve_trade
+  // can no longer run, so it reads as rejected (no book walk), owner and agent kept from history
+  const gone = a ? undefined : st.allowanceHistory.get(p.allowance);
+  const preview = a ? tradePreview(tradeContext(st, se, now), { side: p.side, action: "buy", q: p.q, daily: p.daily, limit: p.maxPrice }) : emptyPreview();
   return {
     id: p.address,
-    owner: a?.owner ?? "",
-    agent: a?.agent ?? "",
+    owner: a?.owner ?? gone?.owner ?? "",
+    agent: a?.agent ?? gone?.agent ?? "",
     series: p.series,
     gpu: g.id,
     side: p.side,
     q: s(p.q),
     maxPrice: s(p.maxPrice),
     daily: p.daily,
-    reason: approvalReason(a, BigInt(preview.cost), now),
+    reason: a ? approvalReason(a, BigInt(preview.cost), now) : REJECTED_REASON,
     expiresTs: p.expiresTs,
-    state: now >= p.expiresTs ? "expired" : "pending",
+    state: !a ? "rejected" : now >= p.expiresTs ? "expired" : "pending",
     preview,
   };
 }

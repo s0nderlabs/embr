@@ -163,6 +163,13 @@ export function txPayloads(st: LiveState, tx: TxInput, o: IngestOptions): Payloa
       case "AllowanceCreated":
       case "AllowanceUpdated": {
         if (e.name === "AllowanceCreated") out.push({ type: "allowance_created", allowance: d.allowance, owner: d.owner, agent: d.agent, budget: s(d.budget) });
+        // a pocket made again for the same agent (same PDA) makes its still-running requests approvable again
+        if (e.name === "AllowanceCreated")
+          for (const h of st.approvalHistory.values())
+            if (h.state === "rejected" && h.reason === REJECTED_REASON && h.owner === d.owner && h.agent === d.agent && h.expiresTs > tx.ts) {
+              h.state = "pending";
+              h.reason = PENDING_REASON;
+            }
         // keep a copy: revoke closes the account, the history row is all that remains
         const prev = st.allowanceHistory.get(d.allowance);
         st.allowanceHistory.set(d.allowance, {
@@ -181,6 +188,14 @@ export function txPayloads(st: LiveState, tx: TxInput, o: IngestOptions): Payloa
           capPerTrade: prev?.capPerTrade ?? "0", tradesPerDay: prev?.tradesPerDay ?? 0, tradesToday: 0, dayStartTs: prev?.dayStartTs ?? tx.ts, endTs: prev?.endTs ?? tx.ts,
           revoked: true, createdTs: prev?.createdTs ?? tx.ts, state: "revoked", pendingApprovals: [],
         });
+        // its waiting requests cannot run while the pocket is gone (approve_trade needs it): rejected,
+        // so a later close_approval does not turn them into "expired". One that had already run out stays
+        // pending here and becomes "expired" when closed.
+        for (const h of st.approvalHistory.values())
+          if (h.state === "pending" && h.owner === d.owner && h.agent === d.agent && h.expiresTs > tx.ts) {
+            h.state = "rejected";
+            h.reason = REJECTED_REASON;
+          }
         break;
       }
       case "AgentTrade": {
@@ -197,7 +212,7 @@ export function txPayloads(st: LiveState, tx: TxInput, o: IngestOptions): Payloa
           if (g)
             st.approvalHistory.set(d.approval, {
               id: d.approval, owner: d.owner, agent: d.agent, series: d.series, gpu: g, side: sideOf(d.side), q: s(d.q), maxPrice: s(d.maxPrice), daily: d.daily,
-              reason: "Above the agent's limits: needs your approval.", expiresTs: Number(d.expiresTs), state: "pending", preview: emptyPreview(),
+              reason: PENDING_REASON, expiresTs: Number(d.expiresTs), state: "pending", preview: emptyPreview(),
             });
         }
         out.push({
@@ -212,7 +227,7 @@ export function txPayloads(st: LiveState, tx: TxInput, o: IngestOptions): Payloa
         if (g) {
           st.approvalHistory.set(d.approval, {
             id: d.approval, owner: d.owner, agent: prev?.agent ?? "", series: d.series, gpu: g, side: sideOf(d.side), q: s(d.q), maxPrice: prev?.maxPrice ?? "0", daily: d.daily,
-            reason: prev?.reason ?? "Approved by the owner.", expiresTs: prev?.expiresTs ?? tx.ts, state: "executed",
+            reason: prev && prev.reason !== REJECTED_REASON ? prev.reason : "Approved by the owner.", expiresTs: prev?.expiresTs ?? tx.ts, state: "executed",
             preview: prev?.preview ?? emptyPreview(),
           });
         }
@@ -237,7 +252,10 @@ export function txPayloads(st: LiveState, tx: TxInput, o: IngestOptions): Payloa
   return out;
 }
 
-function emptyPreview() {
+export const PENDING_REASON = "Above the agent's limits: needs your approval.";
+export const REJECTED_REASON = "The agent was disconnected, so this request cannot go ahead.";
+
+export function emptyPreview() {
   return { ok: true, venue: "phoenix" as const, avgPrice: "0", worstPrice: "0", bestPrice: "0", slippageBps: 0, feeUsd: "0", maxFillable: "0", cost: "0", maxLoss: "0", bestCase: "0", worstCase: "0", dailyPayEstimate: "0", paidNow: "0", rentLamports: "0", networkFeeLamports: "0" };
 }
 

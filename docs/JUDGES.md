@@ -51,13 +51,13 @@ same live API.
 | | Status |
 |---|---|
 | embr program, tUSD mint, Long and Short tokens, Phoenix markets, faucet, daily pay | Real, on devnet. Test dollars only |
-| Daily H100 / H200 / B200 index | Real. Indexes registered on devnet; the first real day is **2026-12-06 (UTC)**, posted after it ends (CRE run from 00:45 UTC on Dec 7, standby at 01:30). See [TX-LINKS.md](TX-LINKS.md#start-here) for the first real fix once it lands |
-| January 2027 series for H100 / H200 / B200 | Real months on the real index, each with its own Phoenix markets. Not listed yet when this file was written; planned once the real index has its first fix. The band will be marked SEEDED because the index starts on Dec 6, after the usual anchor days |
+| Daily H100 / H200 / B200 index | Real. The first real day, **2026-12-06 (UTC)**, was posted by the Chainlink CRE workflow at 00:45 to 00:52 UTC on Dec 7: H100 $4.55 (6 sources), H200 $5.40 (5), B200 $8.50 (5), each FULL, evidence hash on-chain, and recomputed from the evidence to the same value by `ops/daily/check.ts`. A new day posts every day after it ends (standby poster at 01:30 UTC if CRE fails). See [TX-LINKS.md](TX-LINKS.md#start-here) |
+| January 2027 series for H100 / H200 / B200 | Real. Listed on Dec 7 after the first real fix, each with its own Long and Short Phoenix markets, open to everyone (see below). The band is marked SEEDED because the index starts on Dec 6, after the usual anchor days: floor half and cap twice the first price (H100 $2.25 to $9.10, H200 $2.70 to $10.80, B200 $4.25 to $17.00). Status `upcoming` until Jan 1 |
 | Demo month `dH100` (October 2026) | **Demo, labelled.** A separate index with 600-second days carrying real dates from 2026-10-01. It replays H100 prices that were re-read from pages archived every hour in Oct and Nov 2026 and recomputed with the same method, so a full month of daily pay fits in about 5 hours. Token names say `dH100`; the API marks it `demo: true` |
 | Price history before launch | Oct 1 to Nov 19 2026 is "seeded" (archived pages, same method), shown for context, never posted on-chain as real days. No data for Nov 20 to Dec 4 |
 | Chainlink CRE | Real workflow code, run with the CRE CLI `simulate --broadcast` and Chainlink's **mock forwarder** on devnet (Deploy Access is not enabled for our org). Not a live DON |
-| Program trades through Phoenix (`execute_intent`, `agent_trade`, `approve_trade`) | Tested in LiteSVM against the real Phoenix binary; on devnet they follow the program upgrade that adds them (check [TX-LINKS.md](TX-LINKS.md#start-here)) |
-| Market maker | Our keeper is the only quoting maker on the demo markets |
+| Program trades through Phoenix (`execute_intent`, `agent_trade`, `approve_trade`) | Real on devnet: each has landed as one transaction with a Phoenix swap (see the Phoenix section of [TX-LINKS.md](TX-LINKS.md)), including an `agent_trade` from an agent paired in the web app and an above-cap request the owner approved there |
+| Market maker | Our keeper quotes every month (two levels of 50 GPU-hours a side). The January markets and new demo months are handed to Phoenix's Seat Manager at creation, so any wallet can claim a seat and post its own limit orders (the web app's Pro ticket does this); older demo markets stay keeper-only |
 
 ## Failure-mode tests
 

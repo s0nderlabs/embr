@@ -366,4 +366,34 @@ describe("agent history survives the accounts closing", () => {
     const rev = V.allowancesOf(st, VIEW, OWNER, NOW).find((a) => a.address === NEWAL)!;
     expect(rev).toMatchObject({ state: "revoked", revoked: true, budget: "20000000", capPerTrade: "5000000", tradesPerDay: 2 });
   });
+
+  test("a request whose agent was disconnected reads rejected, before and after it is closed", () => {
+    const st = scenarioState();
+    const A = (x: string) => x as Address;
+    const logs = (...evs: Uint8Array[]) => [`Program ${PROGRAM_ID} invoke [1]`, ...evs.map((e) => `Program data: ${b64(e)}`), `Program ${PROGRAM_ID} success`];
+    // the Approval account still exists, but its pocket is gone (revoked) and kept in history
+    const pocket = st.snap.allowances.find((x) => x.address === ALLOWANCE)!;
+    st.snap.allowances = st.snap.allowances.filter((x) => x.address !== ALLOWANCE);
+    const rv = new Uint8Array(getAllowanceRevokedEventEncoder().encode({ allowance: A(ALLOWANCE), owner: A(pocket.owner), agent: A(pocket.agent), refund: 0n }));
+    txPayloads(st, { signature: "RV", slot: 9, ts: NOW, events: parseProgramEvents(logs(rv), PROGRAM_ID), fills: [] }, { webBase: VIEW.webBase });
+    const ap = V.approvalView(st, APPROVAL, NOW)!;
+    expect(ap).toMatchObject({ state: "rejected", owner: OWNER, agent: AGENT, reason: "The agent was disconnected, so this request cannot go ahead." });
+    expect(ap.preview.cost).toBe("0"); // no book walk for a request that can never run
+    // a request the relay saw pending, then the disconnect: still rejected once close_approval removes it
+    const NEWAP = "8VW7mk8k2rLSyp9ZsEREA1SncAQQxRHjUhhddHK2rP5K";
+    const req = new Uint8Array(getApprovalRequestedEventEncoder().encode({ approval: A(NEWAP), allowance: A(ALLOWANCE), owner: A(OWNER), agent: A(AGENT), series: A(SERIES), side: 0, q: 2_000_000n, maxPrice: 4_800_000, daily: true, expiresTs: BigInt(NOW + 600) }));
+    txPayloads(st, { signature: "RQ", slot: 10, ts: NOW, events: parseProgramEvents(logs(req), PROGRAM_ID), fills: [] }, { webBase: VIEW.webBase });
+    txPayloads(st, { signature: "RV2", slot: 11, ts: NOW, events: parseProgramEvents(logs(rv), PROGRAM_ID), fills: [] }, { webBase: VIEW.webBase });
+    expect(V.approvalView(st, NEWAP, NOW + 700)!.state).toBe("rejected");
+    // a pocket made again for the same agent reopens a request that has not run out
+    const cr = new Uint8Array(getAllowanceCreatedEventEncoder().encode({ allowance: A(ALLOWANCE), owner: A(OWNER), agent: A(AGENT), budget: 20_000_000n, capPerTrade: 5_000_000n, tradesPerDay: 2, endTs: BigInt(NOW + 86400) }));
+    txPayloads(st, { signature: "RC", slot: 12, ts: NOW + 10, events: parseProgramEvents(logs(cr), PROGRAM_ID), fills: [] }, { webBase: VIEW.webBase });
+    expect(V.approvalView(st, NEWAP, NOW + 20)!.state).toBe("expired"); // account gone + reopened = no longer rejected
+    // a request that had already run out when the agent was disconnected reads expired, not rejected
+    const OLDAP = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
+    const old = new Uint8Array(getApprovalRequestedEventEncoder().encode({ approval: A(OLDAP), allowance: A(ALLOWANCE), owner: A(OWNER), agent: A(AGENT), series: A(SERIES), side: 0, q: 1_000_000n, maxPrice: 4_800_000, daily: true, expiresTs: BigInt(NOW - 10) }));
+    txPayloads(st, { signature: "RO", slot: 13, ts: NOW - 600, events: parseProgramEvents(logs(old), PROGRAM_ID), fills: [] }, { webBase: VIEW.webBase });
+    txPayloads(st, { signature: "RV3", slot: 14, ts: NOW, events: parseProgramEvents(logs(rv), PROGRAM_ID), fills: [] }, { webBase: VIEW.webBase });
+    expect(V.approvalView(st, OLDAP, NOW)!.state).toBe("expired");
+  });
 });

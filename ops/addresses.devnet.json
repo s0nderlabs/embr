@@ -145,5 +145,64 @@
     "firstQuotesShort": "5Zd1NNpi4nqpU7dHjKS7ZRmT6rGqSYgYWHU9rv8osAoLMAXgVN6cPoJnEckNkhs8M62oauGT5BQH27SB5C2oT2on",
     "keeperMintPair": "2koK496cMA8SmLhRiiuBuFosQkVErvpJENH8Eaza3w1W27QkcqMqhe9N9WKHSqab9QZ1UhUY3EmYiG3oF2we13Zx",
     "syncK1to2": "3RwRHD29awWbHRMSfJvAnsFrfBCph9yUzyY6SrALvkscnZCiQDna6yhmcfjGzo59eU4wi3NEkw2FnfJTJ5upYEeB"
+  },
+  "listed": {
+    "H100-2027-01": {
+      "gpu": "H100",
+      "month": 24324,
+      "series": "Fo4mhTvmEqtYktk1i3g4yHNmkBHj2BTmE4MowGXbEJ1h",
+      "longMint": "Bkt61uAU5L3uebzPYQyVNybUJzQa1tRqEvUM7vaRT9Vv",
+      "shortMint": "DwxAxW7sKS9Jd96H9TQGw69QdW2cZDfLUDMk1vHjAHu7",
+      "longMarket": "DS43RS8JDsooDpzxJ5gbHiUTDbGjWZmHtVYn466oZuJ7",
+      "shortMarket": "DWU1eB4BRX1F6HEeY4D4YVcXQc23qfEgLM4EdXYSxTeT",
+      "sigs": {
+        "list": "3WjsvZWW88G1CAkG6wZ6Pek1ojJ6cgV32iv4AxLWuJcSsRT3YVQwYxEZEGnb7kbz9pBvmd4Mnmi4VJkyj1BNxgsD",
+        "long_init": "9ePnLctzn9W12dzaDhgEMdzz3a8qrre7EUz3rPicRnZFbL3Q6mDb6CmVN6h9jFTWG8v33XqW3jEJmeCPGXXSrDY",
+        "long_activate": "3revcGamSKEsmzxkXNDJLabfPvw57sqPu5wML23k511zGcwLMhqrD5FCuFJZKdr6so1ZsqkephkKBAJKREzS8DX6",
+        "long_open_book": "65Kcq5Cvj3mjEyLeUbdGbvP6ziidSTxzd5rpN5yraegJNm3GkhQHmMZFzbbPxVM7seZw795FxcBq8sAjSzQTRs3J",
+        "short_init": "23g3ZQTTaAzTHiqQrSwVT6vCKsU51XBYSkWvDYXbw3cakMAhxsGFYoP6DonQ7gWKKhJc8oLGcSX4P1vyzMBAqyFg",
+        "short_activate": "4MxA8ELu3TsZ6DZvzD4rLgsgfB1JSW1gmZNv1Sh1PjqSHM2T7XjusX2HcmFSfwD1HscMKQfSTYbNXHcJ5mt1Fd9R",
+        "short_open_book": "4YV9rRcDqnzTjqnuVvYu6ABSYVhDCrzsjZYLShBT3PoGnYa9b1tXfLY8ubp6G1on1AXBpY7HxFyiYdZmdeT7TXbh",
+        "set_markets": "23PA7ANr1EYTzD1vuuZYVPgEZWXUHGbNWMuVvt6J9cTtQNUuqhMKz2Y3EHwkZQY13rGht6KqShXie2QyhJGfd5yk"
+      }
+    },
+    "H200-2027-01": {
+      "gpu": "H200",
+      "month": 24324,
+      "series": "4qqB7tbB75gYaYEYTER3z6ceANfqEkMu5wf6YP34QKy7",
+      "longMint": "6ScTJjowyj1WT2tuTDFvvwy8PsbTNtd4sTpGhN5nd3dF",
+      "shortMint": "7ocEYCsan4jaSmcMz4DsvEvXpFSfjgeA4xWuoVU1Cutn",
+      "longMarket": "DawUHFQ9FUvMXrVDkR7fVro2zYxdzCWwMftY1ToaZ9u9",
+      "shortMarket": "4Nw92uEMJNfe6Lg9AujUSdfSiPiTx5gADsE6MHZcmpZX",
+      "sigs": {
+        "list": "3NQ7qigtFTUsUqGDjRDBWqGBTM7aDWWcGN9N8ZvcCC79MBxXzAVD3QagyTtHtMSmASNAuehDLgizUWq6TAu9GUtV",
+        "long_init": "2rapQ6RvbKtANr6ihopQXbbaboRuAgwXDxbfpkfsSDewKvCFit13Y5iHcKZdLMsqAhDWYF1PCQ43T275eHCZKQRj",
+        "long_activate": "sAetuD48ppynC2FAaYYp3udp4L2grTVfjtQmUZ9t4cTsKQYLXDmmirG5UjBDYjfYcT1eGiWee8f3HKwTR77fbYg",
+        "long_open_book": "639BxPCRtDf3KYpv7Zp4QvZJUsCPJrTg9aTMrmpfPHvXmPgUanEJ5QRiiMCEK7HiXpDXz4UxWusHfj3VGxd6csa2",
+        "short_init": "5YfSwokFNaTv7JQ18wJfe9Nz4vk1uvAqa8EYyaBiQpebqFqA9eT3cxMBaK8sgAm1vs8kStktE3bg72u8yxkUAmAN",
+        "short_activate": "5CacuT9pc2QKRmCjZM2K48tyqvag64uKgFTtYGFQn2LJJ2NJszWJtHQEzb5HnyBKMwbhJr3fUsmEZaJpqfuer2Xe",
+        "short_open_book": "41eZqwrT8VkXnJTBeCFwjT3SX6DAQuJ1NRD2gbw6mSoeZ84ePByMoNYiweGACqg2eh3MK78cmGD6SUVVq2kWxuhc",
+        "set_markets": "2kAK6nQV2w5SaSHu2gJijLrYiRNqyMsP28bzfaMpEMFZYeGZbTGrayzMjfC36gxdc2E7xtq5AoM6tRLFeoMokmtt"
+      }
+    },
+    "B200-2027-01": {
+      "gpu": "B200",
+      "month": 24324,
+      "series": "Bj8gb72sNiXktJAeAZudP3hAhwyp8rut1ezZ6o2vpZw9",
+      "longMint": "4uT4msJ8mryZk2fR5cz9JaRv875E3icj8sc5eT8Yq24t",
+      "shortMint": "9wfA4grA55VqNo7X1xDtRZjzyvtCKpCpjpxoz8nwj4BV",
+      "longMarket": "9H5PKaBNt6hGNhhct8j2CQ65FPQ9a6Z26Cckh5SWNTiT",
+      "shortMarket": "G6ZXUV4zFojAhvcir2yWx4MfaCyBtde5VzwR767xK1VM",
+      "sigs": {
+        "list": "4dJwhFxnDfV5euT91rPPhR9o9yUkihAJ2zRGbssSEgya7FiEqWCZJVLUQGG1kueZsh8QDpydkkXN8zcyELHC96Ev",
+        "long_init": "4NE5NMf8MVKCNYY3EtaGK8evf9vaXpKDt14bnt1b96FVqYQd3KTKAhrvS2GFsiwBVVZazogPjiKZyHeZwTPRPe8M",
+        "long_activate": "5fCYLr9ZsqhZEdRvLLJvae4u2xYJKfCJRsDZrU71jnwg3NFfCqCTbPvJmUewpSQg5xb54edRGLZq8f7dNdSJsQbR",
+        "long_open_book": "4zWj8ojdjBbzq7CX9ZPiqi3sCfPUsME8H5xgAJtE6t8EtumSrMuMcjushPCoRBbHmu2CW3JP3qFJEjaTzMA7ppRf",
+        "short_init": "4n17vDgWuMxnpQn5Eadim1EkHXVatVCrrTAncWLZvoYZ4qXTm5RZn5AT2jYkNwNfZZ7DqFPvcp9CSMRd16FRFnqc",
+        "short_activate": "5D759PYH56UiXYY5oDxFDicuVNsi9bLn4yuQMXMJKhdLqxeLtPmFJLLKnr4Q6uCkQnEJE5TRXF9x2MKaWBKmF9WZ",
+        "short_open_book": "5HNBE3ssq5o9w8gJx7MH9uVQgMZCBr9APp876CXM1iccbkp5vrDGuSUyvkdbVQ48FGbxwujhPKpY7CUrZTi99pGa",
+        "set_markets": "2E5esSjMtdE3TV8msfUQd6fVSExyoZA2dKEazLc1d9VwpfqBPz4Xiwkrmx5NGm1hSXWDdt1ErNdEHpBkGn6hGjwe"
+      }
+    }
   }
 }

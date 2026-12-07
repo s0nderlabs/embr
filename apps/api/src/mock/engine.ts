@@ -1450,7 +1450,8 @@ export class MockEngine {
   agentPair(owner: string): AgentPairResponse {
     this.pairings += 1;
     const pairingId = `pair_${addr(`pairing:${owner}:${this.pairings}`).slice(0, 16)}`;
-    return { agentPubkey: owner === FIXTURE_OWNER && this.pairings === 1 ? FIXTURE_AGENT : addr(`agent:${owner}:${this.pairings}`), pairingId, mcpUrl: `${MCP_URL}?pairing=${pairingId}` };
+    // a fresh agent for every pairing, like live (FIXTURE_AGENT is the seeded, already-funded one)
+    return { agentPubkey: addr(`agent:${owner}:${this.pairings}`), pairingId, mcpUrl: `${MCP_URL}?pairing=${pairingId}` };
   }
 
   private allowanceState(a: Allowance): AllowanceState {

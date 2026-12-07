@@ -5,7 +5,7 @@ import { EmbrTxError } from "@embr/client/src/decode";
 import { approvalPda, allowancePda, positionPda } from "@embr/client/src/pda";
 import { generateKeyPairSigner } from "@solana/kit";
 import { buildAgentTrade, buildRequestApproval } from "../src/executor";
-import { dollars, getMarkets, getPrice, gpuHours, historySummary, listPositions, myPocket, parseMicro, trade, type ExecApproval, type ExecTrade } from "../src/tools";
+import { centsDown, centsUp, dollars, getMarkets, getPrice, gpuHours, historySummary, listPositions, myPocket, parseMicro, trade, type ExecApproval, type ExecTrade } from "../src/tools";
 import { CapturingExecutor, ctxOf, FX, fakeRpc } from "./helpers";
 
 const SERIES = FX.series;
@@ -17,6 +17,15 @@ describe("units", () => {
     expect(dollars("3874838")).toBe("3.874838");
     expect(dollars(-1_631_613n)).toBe("-1.631613");
     expect(dollars(0)).toBe("0.00");
+    // bounds to the cent: the worst case rounds down, the best case rounds up, both stay bounds
+    expect(centsDown(-9_143_334n)).toBe("-9.15");
+    expect(centsDown(-9_140_000n)).toBe("-9.14");
+    expect(centsDown(16_348_333n)).toBe("16.34");
+    expect(centsUp(16_348_333n)).toBe("16.35");
+    expect(centsUp(49_040_000n)).toBe("49.04");
+    expect(centsUp(-9_143_334n)).toBe("-9.14");
+    expect(centsDown(0)).toBe("0.00");
+    expect(centsUp(0)).toBe("0.00");
     expect(gpuHours(100_000n)).toBe("0.1");
     expect(gpuHours(20_000_000n)).toBe("20");
     expect(parseMicro("0.1")).toBe(100_000n);
@@ -73,7 +82,7 @@ describe("get_markets", () => {
     expect(m.book.long.best_ask_usd).toBe(dollars(book.asks[0].price));
     const pv = FX.api[`POST /v1/preview {"kind":"trade","series":"${SERIES}","side":"long","action":"buy","q":"1000000","daily":true}`]!.body as any;
     expect(m.buy_1_gpu_hour_daily.long.cost_usd).toBe(dollars(pv.cost));
-    expect(m.buy_1_gpu_hour_daily.long.worst_case_usd).toBe(dollars(pv.worstCase));
+    expect(m.buy_1_gpu_hour_daily.long.worst_case_usd).toBe(centsDown(pv.worstCase));
     expect(r.explain.risk).toContain("no liquidations");
   });
   test("H100: nothing listed yet says so", async () => {

@@ -49,6 +49,17 @@ export function dollars(micro: bigint | string | number): string {
   return `${neg ? "-" : ""}${a / U}.${frac}`;
 }
 
+/** Bounds shown to the cent so they stay bounds: a worst case rounds DOWN (never shown smaller), a
+ *  best case rounds UP (never shown below the program's maximum). */
+export function centsDown(micro: bigint | string | number): string {
+  const v = BigInt(micro);
+  return dollars(v >= 0n ? (v / 10_000n) * 10_000n : -((-v + 9_999n) / 10_000n) * 10_000n);
+}
+export function centsUp(micro: bigint | string | number): string {
+  const v = BigInt(micro);
+  return dollars(v >= 0n ? ((v + 9_999n) / 10_000n) * 10_000n : -((-v / 10_000n) * 10_000n));
+}
+
 /** Exact GPU-hours (tokens) from base units ("1", "0.25"). */
 export function gpuHours(units: bigint | string | number): string {
   const v = BigInt(units);
@@ -190,8 +201,8 @@ function previewOut(p: TradePreview | null) {
     ok: true,
     cost_usd: dollars(p.cost),
     avg_price_usd: dollars(p.avgPrice),
-    worst_case_usd: dollars(p.worstCase),
-    best_case_usd: dollars(p.bestCase),
+    worst_case_usd: centsDown(p.worstCase),
+    best_case_usd: centsUp(p.bestCase),
     daily_pay_estimate_usd: dollars(p.dailyPayEstimate),
   };
 }
@@ -250,7 +261,7 @@ export async function getMarkets(ctx: ToolContext, gpu: GpuId) {
     ok: true as const,
     gpu,
     explain: SIDE_TEXT,
-    units: "Prices are US dollars per GPU-hour token (tUSD, embr's devnet test dollar). worst/best case = hard bounds of the month's net result for 1 GPU-hour bought now, not forecasts.",
+    units: "Prices are US dollars per GPU-hour token (tUSD, embr's devnet test dollar). worst/best case = hard bounds of the month's net result for 1 GPU-hour bought now, not forecasts, shown to the cent, worst rounded down and best rounded up, so they stay bounds.",
     markets,
     ...(markets.length === 0 ? { note: `No open month is listed for ${gpu} yet.` } : {}),
   };
@@ -508,8 +519,8 @@ async function tradeInner(ctx: ToolContext, input: TradeInput) {
   };
   const pv = {
     expected_cost_usd: preview.ok ? dollars(preview.cost) : null,
-    worst_case_usd: preview.ok ? dollars(preview.worstCase) : null,
-    best_case_usd: preview.ok ? dollars(preview.bestCase) : null,
+    worst_case_usd: preview.ok ? centsDown(preview.worstCase) : null,
+    best_case_usd: preview.ok ? centsUp(preview.bestCase) : null,
     fills_now: preview.ok,
   };
   const pocketNow = pocketView(pocket.address, pocket.state, now);
