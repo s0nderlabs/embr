@@ -1,8 +1,12 @@
-// Writes docs/TX-LINKS.md: every devnet transaction that touches the embr program (and the demo
-// Phoenix markets), sorted into plain categories with Solana Explorer links, plus the labelled
-// steps of the last E2E run and the pinned proofs in the address book.
+// Writes docs/TX-LINKS.md: every devnet transaction that touches the embr program and its Phoenix
+// markets (demo months, the listed real months), sorted into plain categories with Solana Explorer
+// links, plus the labelled steps of the last E2E run and the pinned proofs in the address book.
 //
-//   bun ops/tx-links.ts [--out docs/TX-LINKS.md] [--max 12] [--no-cache]
+//   bun ops/tx-links.ts [--out docs/TX-LINKS.md] [--max 12] [--no-cache] [--live-book <path>]
+//
+// The keeper rolls demo months and keeps them in its own address book (on the box); the Mac copy
+// that ops/standby/archive-sync.sh refreshes is merged in when present (--live-book overrides), so
+// the current demo markets and their users' limit orders are scanned too.
 //
 // Read-only: it only calls getSignaturesForAddress and getTransaction. RPC: EMBR_RPC_URL, else the
 // Helius devnet URL from the macOS keychain, else public devnet (the URL is never printed).
@@ -12,6 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { rpcUrl, scrub } from "../apps/keeper/src/env";
+import { monthLabel } from "../packages/client/src/format";
 
 const ROOT = join(import.meta.dir, "..");
 const arg = (n: string) => {
@@ -24,6 +29,19 @@ const NO_CACHE = process.argv.includes("--no-cache");
 const CACHE = join(homedir(), ".cache/embr/tx-links.json");
 
 const book = JSON.parse(readFileSync(join(ROOT, "ops/addresses.devnet.json"), "utf8"));
+const LIVE_BOOK = arg("--live-book") ?? join(homedir(), ".config/embr/standby/keeper-sync/addresses.devnet.json");
+if (arg("--live-book") && !existsSync(LIVE_BOOK)) throw new Error(`--live-book ${LIVE_BOOK} does not exist`);
+const live = existsSync(LIVE_BOOK) ? JSON.parse(readFileSync(LIVE_BOOK, "utf8")) : null;
+if (!live) console.warn(`tx-links: no live keeper address book at ${LIVE_BOOK}; only the seed's demo months are scanned`);
+if (live) {
+  // demo months: the keeper's book is newer (it rolls them); keep the seed's months it no longer holds
+  const byLabel = new Map<string, any>();
+  for (const m of Object.values(book.demo?.months ?? {}) as any[]) byLabel.set(m.label, m);
+  for (const m of Object.values(live.demo?.months ?? {}) as any[]) byLabel.set(m.label, { ...byLabel.get(m.label), ...m });
+  book.demo = { ...(book.demo ?? {}), months: Object.fromEntries([...byLabel.values()].map((m) => [m.label, m])) };
+  book.listed = { ...(book.listed ?? {}), ...(live.listed ?? {}) };
+  book.tombstoned = { ...(book.tombstoned ?? {}), ...(live.tombstoned ?? {}) };
+}
 const lastRunPath = join(ROOT, "ops/e2e/last-run.json");
 const lastRun = existsSync(lastRunPath) ? JSON.parse(readFileSync(lastRunPath, "utf8")) : null;
 
@@ -176,8 +194,14 @@ function compact(sig: string, t: any): Tx {
 const cache: Record<string, Tx> = !NO_CACHE && existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : {};
 
 const demoMonths = Object.values(book.demo?.months ?? {}) as any[];
+/** Every series with Phoenix books, demo and listed, labelled once. */
+type MonthRow = { label: string; series: string; longMarket?: string; shortMarket?: string; note: string };
+const monthRows: MonthRow[] = [
+  ...demoMonths.map((m) => ({ label: `dH100 ${m.label}`, series: m.series, longMarket: m.longMarket, shortMarket: m.shortMarket, note: m.tombstoned ? " (month over, book closed)" : "" })),
+  ...(Object.values(book.listed ?? {}) as any[]).map((v) => ({ label: `${v.gpu} ${monthLabel(v.month)}`, series: v.series, longMarket: v.longMarket, shortMarket: v.shortMarket, note: " (open book)" })),
+];
 const markets = new Map<string, string>();
-for (const m of demoMonths) {
+for (const m of monthRows) {
   if (m.longMarket) markets.set(m.longMarket, `${m.label} Long/tUSD`);
   if (m.shortMarket) markets.set(m.shortMarket, `${m.label} Short/tUSD`);
 }
@@ -188,7 +212,13 @@ for (const [k, v] of Object.entries(book.markets ?? {}) as [string, any][]) {
 
 const sources = [PROGRAM, ...markets.keys()];
 const sigs = new Map<string, SigInfo>();
-for (const a of sources) for (const s of await allSignatures(a)) sigs.set(s.signature, s);
+{
+  const left = [...sources];
+  const lister = async () => {
+    for (let a = left.shift(); a; a = left.shift()) for (const s of await allSignatures(a)) sigs.set(s.signature, s);
+  };
+  await Promise.all(Array.from({ length: 4 }, lister));
+}
 
 const todo = [...sigs.values()].filter((s) => !cache[s.signature]);
 let fetched = 0;
@@ -217,6 +247,8 @@ for (const [name, g] of Object.entries(book.gpus) as [string, any][]) gpuName.se
 const isDemoGpu = (name: string, g: any) => !!g.demo || name.startsWith("d");
 const realGpus = new Set(Object.entries(book.gpus).filter(([n, g]: any) => !isDemoGpu(n, g)).map(([, g]: any) => g.address as string));
 const keeper: string = book.keys.keeper;
+// our own operator keys: their Phoenix orders are market making, not users' limit orders
+const ours = new Set<string>(Object.values(book.keys ?? {}) as string[]);
 
 function civil(day: number): string {
   return new Date(day * 86_400_000).toISOString().slice(0, 10);
@@ -238,6 +270,7 @@ const C = {
   carry: cat("carry", "Carried days", "A day with too few fresh clouds is carried: the previous value, marked CARRIED."),
   phoenixEmbr: cat("phoenixEmbr", "Phoenix trades inside an embr transaction", "A Phoenix Swap and an embr instruction in one transaction: a sentence trade (buy + `stream_out` for daily pay), an exit (`unstream` + sell), or a program CPI from the Exec PDA (`execute_intent`, `agent_trade`, `approve_trade`)."),
   phoenixSwap: cat("phoenixSwap", "Phoenix swaps on embr markets", "Plain Phoenix Swaps (IOC) against the keeper's quotes."),
+  limits: cat("limits", "Limit orders on Phoenix (Pro)", "A user's own resting order on an open book: placed (a crossing order takes what is on offer at its price straight to the wallet and leaves the rest waiting), cancelled (the escrow comes back), or its filled hours withdrawn. The first order on a market also claims the wallet's seat there."),
   quotes: cat("quotes", "Keeper quotes (Phoenix maker orders)", "The keeper mints pairs and posts bids and asks; these are its order placements and cancels."),
   intents: cat("intents", "\"If...\" triggers (intents)", "Escrowed in the program; anyone can execute once the posted price meets the trigger."),
   agent: cat("agent", "AI agent pocket", "Budget, cap per trade, trades per day and end time, enforced on-chain by `AgentAllowance`."),
@@ -263,6 +296,11 @@ const IX: Record<string, Cat> = {
 };
 const SWAP_TAGS = new Set([0, 1]);
 const QUOTE_TAGS = new Set([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17]);
+// a user's order life: place (2, 3), reduce (4, 5), cancel (6 to 11), withdraw fills (12), deposit (13)
+const LIMIT_TAGS = new Set([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+// a user's first order claims a seat through the Seat Manager (request seat + approve it): part of
+// that order, not market setup
+const SEAT_CLAIM_TAGS = new Set([104, 105]);
 const SETUP_TAGS = new Set([14, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109]);
 
 const PHOENIX_NAMES: Record<number, string> = {
@@ -307,8 +345,10 @@ for (const t of [...txs].sort((a, b) => (a.slot - b.slot) || a.sig.localeCompare
     const c = IX[n];
     if (c && !(t.fixes.length && (c === C.creFix || c === C.demoFix || c === C.carry))) put(c);
   }
-  if (t.phoenix.some((x) => QUOTE_TAGS.has(x)) && !swap) put(C.quotes);
-  if (t.phoenix.some((x) => SETUP_TAGS.has(x))) put(C.markets);
+  const userOrder = t.phoenix.some((x) => LIMIT_TAGS.has(x)) && !swap && !ours.has(t.payer);
+  if (userOrder) put(C.limits, `${what.replace("request seat (authorized) + change seat status", "claim a seat")} (wallet ${short(t.payer)})`);
+  else if (t.phoenix.some((x) => QUOTE_TAGS.has(x)) && !swap) put(C.quotes);
+  if (t.phoenix.some((x) => SETUP_TAGS.has(x) && !(userOrder && SEAT_CLAIM_TAGS.has(x)))) put(C.markets);
   if (!placed.size && !t.embr.length && !t.phoenix.length) continue;
 }
 
@@ -318,7 +358,7 @@ const L: string[] = [];
 const now = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
 L.push("# embr on devnet: transaction links");
 L.push("");
-L.push(`Generated by \`bun ops/tx-links.ts\` on ${now} from devnet history (every transaction that touches the program \`${short(PROGRAM)}\` and the demo Phoenix markets), \`ops/addresses.devnet.json\` and \`ops/e2e/last-run.json\`. Devnet only; amounts are tUSD, the embr test dollar. Re-run it any time; nothing here is hand-edited.`);
+L.push(`Generated by \`bun ops/tx-links.ts\` on ${now} from devnet history (every transaction that touches the program \`${short(PROGRAM)}\` and its Phoenix markets: the demo months and the listed real months), \`ops/addresses.devnet.json\`${live ? " merged with the keeper's live address book" : ""} and \`ops/e2e/last-run.json\`. Devnet only; amounts are tUSD, the embr test dollar. Re-run it any time; nothing here is hand-edited.`);
 L.push("");
 L.push(`Scanned ${sigs.size} signatures (${fetched} fetched now, the rest from the local cache).`);
 L.push("");
@@ -335,10 +375,10 @@ for (const [name, g] of Object.entries(book.gpus) as [string, any][]) {
 L.push(`| tUSD mint (embr test dollar) | ${alink(book.tusd.mint)} |`);
 L.push(`| Exec PDA (program trading authority for Phoenix CPI) | ${alink(book.exec)} |`);
 L.push(`| CRE forwarder authority (mock forwarder) | ${alink(book.cre.forwarderAuthority)} |`);
-for (const m of demoMonths) {
-  L.push(`| Demo series dH100 ${m.label} | ${alink(m.series)} |`);
-  if (m.longMarket) L.push(`| Phoenix market dH100 ${m.label} Long/tUSD | ${alink(m.longMarket)} |`);
-  if (m.shortMarket) L.push(`| Phoenix market dH100 ${m.label} Short/tUSD | ${alink(m.shortMarket)} |`);
+for (const m of monthRows) {
+  L.push(`| Series ${m.label} | ${alink(m.series)} |`);
+  if (m.longMarket) L.push(`| Phoenix market ${m.label} Long/tUSD${m.note} | ${alink(m.longMarket)} |`);
+  if (m.shortMarket) L.push(`| Phoenix market ${m.label} Short/tUSD${m.note} | ${alink(m.shortMarket)} |`);
 }
 L.push(`| Phoenix program | ${alink(PHOENIX)} |`);
 L.push("");
@@ -359,6 +399,8 @@ const firstClaim = C.claims.rows[0];
 if (firstClaim) L.push(`- **Daily pay collected (\`${firstClaim.what}\`):** ${link(firstClaim.t.sig)}`);
 const exec = C.intents.rows.find((r) => r.t.embr.includes("ExecuteIntent"));
 L.push(exec ? `- **An "If..." trigger executed by a stranger (Phoenix CPI from a PDA):** ${link(exec.t.sig)}` : "- **An \"If...\" trigger executed on devnet:** not on devnet yet (the program binary on devnet predates the Phoenix CPI paths; they pass in LiteSVM against the real Phoenix binary).");
+const lim = C.limits.rows.find((r) => r.t.phoenix.some((x) => x === 2 || x === 3));
+if (lim) L.push(`- **A Pro limit order on an open Phoenix book (${lim.what}):** ${link(lim.t.sig)}`);
 const at = C.agent.rows.find((r) => r.t.embr.includes("AgentTrade"));
 L.push(at ? `- **An AI agent trade inside its on-chain caps:** ${link(at.t.sig)}` : "- **An AI agent trade on devnet:** not on devnet yet (same reason; allowance create / update / approval request / revoke are live below).");
 L.push("");
