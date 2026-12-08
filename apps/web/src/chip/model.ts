@@ -18,6 +18,7 @@ import {
   incomeRate,
 } from "@embr/client";
 import { api, useQuery } from "../lib/data";
+import { useWalletAddress } from "../wallet/store";
 
 export const RANGES = [
   { key: "1W", days: 7, words: "past week", ago: "a week ago" },
@@ -251,6 +252,11 @@ export function useLock(gpu: GpuId, all: SeriesItem[], today: string | undefined
   const book = useQuery<BookResponse>(chosen ? `book:${chosen.address}:${side}` : null, () => api.book(chosen!.address, side));
 
   const q = String(Math.round(hours) * 1_000_000);
+  // Who would sign, when someone is logged in: the preview of a lock or a view then counts only the
+  // accounts this wallet does not have yet, so "Deposit, comes back" is this wallet's real figure
+  // (the engine's change of Dec 8; with no wallet it assumes a first lock). A rule's preview is asked
+  // without it: its deposit is shown nowhere.
+  const owner = useWalletAddress();
   const bookStamp = book.data?.updatedTs;
   const target = chosen?.address;
 
@@ -258,7 +264,7 @@ export function useLock(gpu: GpuId, all: SeriesItem[], today: string | undefined
   useEffect(() => {
     setPreview(undefined);
     setWaiting(undefined);
-  }, [target, side, kind]);
+  }, [target, side, kind, owner]);
 
   useEffect(() => {
     if (!target) return;
@@ -279,7 +285,7 @@ export function useLock(gpu: GpuId, all: SeriesItem[], today: string | undefined
               .then((w) => {
                 if (mine === ticket.current) setWaiting(w);
               })
-          : api.preview<TradePreview>({ kind: "trade", series: target, side, action: "buy", q, daily }).then((p) => {
+          : api.preview<TradePreview>({ kind: "trade", series: target, side, action: "buy", q, daily, owner: owner ?? undefined }).then((p) => {
               if (mine === ticket.current) setPreview(p);
             });
       ask
@@ -294,7 +300,7 @@ export function useLock(gpu: GpuId, all: SeriesItem[], today: string | undefined
         });
     }, 90);
     return () => clearTimeout(t);
-  }, [target, side, kind, daily, q, trigger, bookStamp]);
+  }, [target, side, kind, daily, q, trigger, bookStamp, owner]);
 
   const quote = chosen?.quote;
   // The engine buys all the hours at or under the ceiling, or none of them. The preview says the
