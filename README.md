@@ -113,4 +113,8 @@ Every suite and its latest count: [For judges](docs/site/11-judges.md#results).
 Prices: each cloud's own public price page, read as posted. Order books: Phoenix. The daily fix is written by a
 Chainlink CRE workflow (run with `simulate --broadcast` and a mock forwarder on devnet) or a standby poster. Logins:
 Privy, Phantom, Solflare. Devnet RPC: Helius. Built with AI coding tools (Claude Code); the team directed, reviewed and tested every
-change. MIT licensed, see [LICENSE](LICENSE).
+change. Interface sounds: [Mixkit](https://mixkit.co) (see [apps/web/public/sounds](apps/web/public/sounds/README.md)).
+
+MIT licensed, see [LICENSE](LICENSE) and [NOTICE](NOTICE), except the sound files in `apps/web/public/sounds/`: they are Mixkit
+sound effects under the [Mixkit Sound Effects Free License](https://mixkit.co/license/#sfxFree), which allows
+them inside embr but not on their own, so the MIT grant does not cover them.

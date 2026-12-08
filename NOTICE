@@ -1,0 +1,9 @@
+embr
+Copyright (c) 2026 s0nderlabs
+
+The code in this repository is MIT licensed (see LICENSE), with one exception:
+
+The sound files in apps/web/public/sounds/ are Mixkit sound effects under the Mixkit Sound
+Effects Free License (https://mixkit.co/license/#sfxFree). You may use them as part of embr,
+but not redistribute them on their own, as stock, or in a tool or template. The MIT grant does
+not cover them. Source, ids and trims: apps/web/public/sounds/README.md.
