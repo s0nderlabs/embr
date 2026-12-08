@@ -74,6 +74,12 @@
 .ev-links {
   margin-top: 40px;
 }
+/* The two tiles stand inside the page's text column here (on a docs page they stand after it), and
+   the column underlines its links: a tile is a button, not a link in a sentence. Seen on his phone,
+   Dec 8: every line of both tiles was underlined. */
+.ev .ev-links a {
+  text-decoration: none;
+}
 
 .ev-carry {
   display: none;

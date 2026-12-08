@@ -16,7 +16,7 @@ import { labsOn, useLabs } from "../lib/learn";
 import { type Panel, setStage, useStage } from "../lib/stage";
 import { YoursPage } from "./YoursPage";
 import { Balance } from "../shell/Shell";
-import { FastIcon, NavIcon } from "../shell/NavIcon";
+import { DocsIcon, FastIcon, NavIcon, OutArrow } from "../shell/NavIcon";
 import { LabsPage, NewsPage } from "./Places";
 import { pixelReveal } from "../fx/pixel-reveal";
 import { openGuide } from "../guide/Guide";
@@ -130,8 +130,9 @@ function Dock({
     };
   }, []);
   // the first place is 66 wide, the rest 52, 6 apart
-  // (a phone lays the four out as equal quarters with a word under each: there the highlight goes by `--i`)
-  const at = { "--x": `${i === 0 ? 0 : 72 + (i - 1) * 58}px`, "--w": i === 0 ? "66px" : "52px", "--i": i } as React.CSSProperties;
+  // (a phone lays the places and the docs link out as equal parts with a word under each: there the
+  // highlight goes by `--i`, and is one of `--n` parts wide)
+  const at = { "--x": `${i === 0 ? 0 : 72 + (i - 1) * 58}px`, "--w": i === 0 ? "66px" : "52px", "--i": i, "--n": places.length + 1 } as React.CSSProperties;
   return (
     <nav className="hm-dock" aria-label="embr" data-on={page} style={at}>
       <i className="hm-dock-thumb" aria-hidden="true" />
@@ -158,6 +159,14 @@ function Dock({
           </button>
         );
       })}
+      {/* The docs (his word, Dec 8: not beside the beta tag; in the dock, on a phone too). Not a place
+          of this window but a page of their own, so the last item is a link that leaves, marked with
+          the small arrow the Evidence link has, and it never holds the thumb. */}
+      <a className="hm-dock-item hm-dock-out" href="/docs" target="_blank" rel="noopener" data-tip="Docs" aria-label="Docs, in a new tab">
+        <DocsIcon />
+        <OutArrow className="hm-dock-out-arrow" />
+        <span className="hm-dock-word">Docs</span>
+      </a>
       {go ? (
         <div className="hm-dock-go" data-on={go.on || undefined} inert={!go.on}>
           <div>

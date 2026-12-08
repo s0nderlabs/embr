@@ -3,6 +3,7 @@ import { useState } from "react";
 import { type CloudRead, type ConfigResponse, type GpuId, type IndexToday, gpuLabel, usd } from "@embr/client";
 import { type Lock, ownPrice, RANGES, type RangeKey, toNum } from "./model";
 import { evidencePage } from "../evidence/where";
+import { OutArrow } from "../shell/NavIcon";
 import { Roll } from "./Roll";
 export { ThemeDisc } from "./ThemeDisc";
 
@@ -77,9 +78,7 @@ export function WhyPrice({ today, config, gpu }: { today: IndexToday | undefined
               address that is not a day's file is opened as it is */}
           <a className="wp-ev" href={evidencePage(today.evidenceUrl)} target="_blank" rel="noreferrer">
             Evidence
-            <svg viewBox="0 0 12 12" aria-hidden="true">
-              <path d="M4 8l4-4M4.6 4H8v3.4" />
-            </svg>
+            <OutArrow />
           </a>
           {said ? <p className="wp-said">{cre ? config.cre.line : config.cre.standby}</p> : null}
         </footer>

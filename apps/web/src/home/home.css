@@ -259,6 +259,28 @@
 .hm-dock:not([data-on="price"]) .hm-dock-main > svg:last-of-type {
   opacity: 0.3;
 }
+/* the way out to the docs: a link among the buttons, with the small arrow of a thing that leaves */
+.hm-dock-out {
+  text-decoration: none;
+  /* and it presses like the buttons beside it: no link preview on a long press, no selecting its word */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.hm-dock-out-arrow {
+  position: absolute;
+  top: 11px;
+  left: calc(50% + 10px);
+  width: 9px;
+  height: 9px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
 .hm-nav-dot {
   position: absolute;
   top: 11px;
@@ -793,7 +815,8 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   .hm-dock-thumb {
     top: 6px;
     left: 6px;
-    width: calc((100% - 12px) / 4);
+    /* (one of the dock's parts: the four places and the docs link, counted in Home.tsx) */
+    width: calc((100% - 12px) / var(--n, 5));
     height: 56px;
     translate: calc(var(--i, 0) * 100%) 0;
   }
@@ -806,6 +829,10 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   .hm-nav-dot {
     top: 8px;
     right: calc(50% - 19px);
+  }
+  .hm-dock-out-arrow {
+    top: 9px;
+    left: calc(50% + 11px);
   }
   /* a name on a finger's press is noise: the word is already under the mark */
   .hm-dock-item::after {

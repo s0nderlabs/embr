@@ -30,6 +30,7 @@ Origin: drawn by hand for embr's top bar (Dec 6 2026), following the draw-icons 
 - Mail (Dec 7 2026, the fifth) is an envelope: its body with the flap as one stroke, the flap's point softened like every other corner. It is for logging in by email in the connect sheet, where it sits at 18 px in a 40 px tile beside the wallets' own marks.
 - Fast (Dec 7 2026, the sixth) is fast forward, two open arrowheads: it marks the demo, whose only difference is a faster clock. Shown at 14 px in the pill row, where the line is 1.8 to keep its weight beside 14 px text.
 - Agent (Dec 7 2026, the seventh) is a head with two eyes and an antenna: a connected AI agent whose maker the engine cannot know (the connector link works in any client), so a company mark would be a guess. Three inner marks, the limit. Shown at 22 px on the disc a lab mark sits on, in Yours.
+- Docs (Dec 8 2026, the eighth) is an open book: two pages meeting at the spine, with no lines on them, because the newspaper in the same dock already has the lines and a second lined page read as the same thing. It spans 3.6 to 14.5, so its middle sits on the canvas's middle like the newspaper's. In the dock it carries the small arrow of a link that leaves (the docs are their own page).
 - Wallet apps (Phantom, Solflare) show their own official app marks from `src/brand/logos/`, never a drawn wallet.
 
 ## Neighbors

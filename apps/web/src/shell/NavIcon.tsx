@@ -25,6 +25,33 @@ export function NavIcon({ name }: { name: Panel }) {
 }
 
 /*
+  The eighth: an open book, for the docs. Two pages meeting at the spine, no lines on them: the
+  newspaper in the same dock already has the lines, and at this size a second lined page would
+  read as the same thing. Same canvas, line and live area as the others (ICONS.md).
+*/
+const DOCS = "M2.5 3.6h3.9A2.6 2.6 0 0 1 9 6.2v8.3a1.9 1.9 0 0 0-1.9-1.9H2.5ZM15.5 3.6h-3.9A2.6 2.6 0 0 0 9 6.2v8.3a1.9 1.9 0 0 1 1.9-1.9h4.6Z";
+
+export function DocsIcon() {
+  return (
+    <svg className="nav-ico" viewBox="0 0 18 18" aria-hidden="true">
+      <path d={DOCS} />
+    </svg>
+  );
+}
+
+/*
+  The small arrow of a link that leaves the app (the Evidence link under a price, the docs in the
+  dock). Drawn once here; each place styles its own size and line.
+*/
+export function OutArrow({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M4 8l4-4M4.6 4H8v3.4" />
+    </svg>
+  );
+}
+
+/*
   The fifth icon of the set, not a place: a letter, for logging in by email. Same canvas, line and
   live area as the four above (ICONS.md): the envelope's body with its flap as one stroke.
 */
