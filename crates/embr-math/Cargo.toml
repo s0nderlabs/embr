@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "embr pure math: calendar, band, fix median, series payouts and sync (no_std, no Solana deps)"
 edition.workspace = true
 rust-version.workspace = true
-license = "MIT"
+license = "Apache-2.0"
 
 [lib]
 name = "embr_math"

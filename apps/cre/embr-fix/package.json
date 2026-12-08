@@ -11,7 +11,7 @@
     "read-fix": "bun scripts/read-fix.ts",
     "proof-demo": "bun scripts/proof-demo.ts"
   },
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "dependencies": {
     "@chainlink/cre-sdk": "1.22.0",
     "@solana/addresses": "^2.1.0",

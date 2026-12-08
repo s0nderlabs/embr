@@ -115,6 +115,6 @@ Chainlink CRE workflow (run with `simulate --broadcast` and a mock forwarder on 
 Privy, Phantom, Solflare. Devnet RPC: Helius. Built with AI coding tools (Claude Code); the team directed, reviewed and tested every
 change. Interface sounds: [Mixkit](https://mixkit.co) (see [apps/web/public/sounds](apps/web/public/sounds/README.md)).
 
-MIT licensed, see [LICENSE](LICENSE) and [NOTICE](NOTICE), except the sound files in `apps/web/public/sounds/`: they are Mixkit
+Licensed under [Apache-2.0](LICENSE), see also [NOTICE](NOTICE), except the sound files in `apps/web/public/sounds/`: they are Mixkit
 sound effects under the [Mixkit Sound Effects Free License](https://mixkit.co/license/#sfxFree), which allows
-them inside embr but not on their own, so the MIT grant does not cover them.
+them inside embr but not on their own, so the Apache licence does not cover them.
