@@ -3001,6 +3001,10 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
 :root[data-dir="mono"][data-lit][data-theme="dark"] .pk-box:has(> .km) {
   background: var(--lit-pop);
 }
+/* on glass the sheet has no one colour to fade into: the words simply end at the foot */
+:root[data-dir="mono"][data-lit][data-theme="dark"] .sign-foot::before {
+  content: none;
+}
 :root[data-dir="mono"][data-lit][data-theme="dark"] .pk-veil {
   background: rgb(2 4 10 / 0.5);
 }

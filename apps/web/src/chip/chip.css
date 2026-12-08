@@ -767,6 +767,58 @@
 .sign-hold {
   display: contents;
 }
+/*
+  The button you came to press never leaves the sheet's foot. On his phone (Dec 8, a real iPhone in
+  Safari: 700 px of page, not the 852 of the whole screen I had tested at) the review stood taller
+  than the sheet and "Log in to lock" was cut off under the fold, to be found only by scrolling
+  inside the sheet. So the sheet itself no longer scrolls: what there is to read scrolls in
+  .sign-body, and the button stands under it in .sign-foot, outside the scrolling (nothing passes
+  behind it, which also keeps it clean on glass). The box and the sheet keep their own bottom
+  padding, which now simply stands under the foot.
+*/
+.pk .pk-box:has(.sign-foot) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sign:has(> .sign-foot) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.sign-body {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* (a bar where the system draws one: on a short desktop window it is the sign that more is below) */
+  scrollbar-width: thin;
+  padding-bottom: 14px;
+}
+.sign-body > .sign-note {
+  margin-bottom: 4px;
+}
+.sign-foot {
+  position: relative;
+  flex: none;
+}
+/* the last words melt into the foot when there is more to read than fits: a fade laid over them
+   from the foot's side (not a mask on the scrolling part, which Safari repaints badly) */
+.sign-foot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 18px;
+  background: linear-gradient(to top, var(--float), transparent);
+  pointer-events: none;
+}
+.sign-foot > .pill {
+  width: 100%;
+}
 .sign-note {
   margin: 10px 4px 16px;
   font-size: var(--t-small);

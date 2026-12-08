@@ -16,7 +16,8 @@ const FILE: Record<LogoName, string> = {
   meta: "meta-color",
   mistral: "mistral-color",
   deepseek: "deepseek-color",
-  zhipu: "zhipu-color",
+  // GLM's maker trades as Z.ai now and its mark is the Z (his note, Dec 8); the old Zhipu mark is gone
+  zhipu: "zai",
   qwen: "qwen-color",
   moonshot: "moonshot",
   minimax: "minimax-color",

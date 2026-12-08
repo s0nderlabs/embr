@@ -223,6 +223,8 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
           </div>
         ) : (
           <>
+            {/* everything to read scrolls here; the button under it does not (.sign-foot) */}
+            <div className="sign-body">
             <p className="sign-eyebrow">Before you sign</p>
             <h3 className="sign-say">
               {rests && pro ? (
@@ -369,6 +371,9 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
                       : "This locks the market rate, not your own bill. Fully backed, so nothing can be liquidated, and you can sell any time."}
             </p>
 
+            </div>
+            {/* the one thing to press stays in reach however much stands above it */}
+            <div className="sign-foot">
             {wallet ? (
               // the press begins here, on what the sheet shows at that moment (see `variant`)
               <span className="sign-hold" onPointerDownCapture={() => (began.current = variant)} onKeyDownCapture={(e) => !e.repeat && (began.current = variant)}>
@@ -381,6 +386,7 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
                 Log in to {verb}
               </button>
             )}
+            </div>
           </>
         )}
       </div>
