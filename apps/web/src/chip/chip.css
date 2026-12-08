@@ -685,6 +685,16 @@
   letter-spacing: -0.04em;
   font-variation-settings: "ROND" var(--rond-warm);
 }
+/* words in the figure's place, when there is no figure to give (Sell back, when it cannot be sold
+   right now): as tall as the figure, so the sheet does not jump between a price and no price */
+.sign-amount[data-quiet] {
+  /* 52px tall like the figure, with the words on its floor, so the line under them sits as close */
+  padding-top: 17px;
+  font-size: 30px;
+  line-height: 35px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
 .sign-sub {
   font-size: var(--t-small);
   font-weight: 560;
@@ -908,9 +918,14 @@
   color: var(--ink-2);
   text-wrap: pretty;
 }
-.sign-done .pill {
+.sign-done .pill,
+.sign > .pill {
   width: 100%;
   height: 62px;
+}
+.sign-done p b {
+  color: var(--ink);
+  font-weight: 640;
 }
 .sign-check {
   position: relative;

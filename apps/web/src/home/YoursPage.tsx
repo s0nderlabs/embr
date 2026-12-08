@@ -518,10 +518,8 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
             what={leaving}
             month={monthOf(leaving.series)}
             wallet={wallet}
-            onDone={(done) => {
-              setLeaving(null);
-              if (done) setLast(done);
-            }}
+            onSold={setLast}
+            onDone={() => setLeaving(null)}
           />
         ) : null}
       </Picker>
