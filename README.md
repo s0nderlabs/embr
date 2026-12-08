@@ -9,7 +9,13 @@
 Lock next month's GPU cost or income by tapping one sentence. Paid every day, fully backed, no liquidations.</p>
 
 <p align="center">
+  <a href="https://www.youtube.com/watch?v=efL01sNokkg"><img src="docs/assets/embr-pitch-film.jpg" alt="Watch the embr pitch film (46 seconds)" width="640"></a><br>
+  <sub>Watch the pitch film (46 s)</sub>
+</p>
+
+<p align="center">
   <a href="https://embr.s0nderlabs.com">Open embr</a> ·
+  <a href="https://www.youtube.com/watch?v=efL01sNokkg">Pitch film</a> ·
   <a href="https://embr.s0nderlabs.com/docs">Docs</a> ·
   <a href="docs/site/11-judges.md">For judges</a> ·
   <a href="https://explorer.solana.com/address/embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj?cluster=devnet">Verify on chain</a>

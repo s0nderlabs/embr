@@ -16,6 +16,8 @@ In about five minutes you lock a month, check a daily price on chain and let an 
 > [!NOTE]
 > Devnet only. Every dollar is a test dollar (tUSD) with no value. It is an unaudited hackathon build.
 
+Short on time? Watch the 46-second [pitch film](https://www.youtube.com/watch?v=efL01sNokkg) first.
+
 ## 1. Try it (three minutes)
 
 1. Open https://embr.s0nderlabs.com. If the welcome sheet opens, tap **Skip, I will explore**.
