@@ -47,7 +47,9 @@ The CRE workflow wrote the first real day, 2026-12-06, for all three GPUs shortl
 
 Every GPU and day has a public file, such as `https://files.embr.s0nderlabs.com/evidence/2026-12-06/H100.json`. It holds every hourly reading with the sha256 of the page bytes, each cloud's day price, the median and the status. The file's sha256 is stored on chain with that day's price.
 
-In the app, tap **Chainlink CRE** beside the price chart. On a day the standby poster wrote, and in the **Fast demo**, it reads **Standby**. You see each cloud's price and an **Evidence** link to the day's file.
+In the app, tap **Chainlink CRE** beside the price chart. On a day the standby poster wrote, and in the **Fast demo**, it reads **Standby**. You see each cloud's price and an **Evidence** link. It opens that day's evidence page, with each cloud's day price and hourly readings.
+
+To read a day without opening JSON, go to `https://embr.s0nderlabs.com/evidence/<day>/<GPU>`, such as `/evidence/2026-12-07/H100`. The page redoes the median and the sha256 in your browser. It links to **Open the raw file** and, for a posted day, **See it on Solana**.
 
 ## Who writes the price
 
@@ -86,29 +88,29 @@ bun scripts/read-fix.ts --gpu H100 --latest
   "gpu": "H100",
   "gpuIndex": "3BrNAtwJnHwzNV4Z2PARkqutjKEFBLnwJKtSFcFB7w6e",
   "demo": false,
-  "day": 20793,
-  "date": "2026-12-06",
+  "day": 20794,
+  "date": "2026-12-07",
   "value": 4550000,
   "usd": "4.55",
   "status": "FULL",
   "cre": true,
-  "postedIso": "2026-12-07T00:45:43.000Z",
-  "evidenceHash": "9488c47d53153801f0c5cc360e132974b3df560cdfa31e348e21db75d702c157",
-  "evidenceUrl": "https://files.embr.s0nderlabs.com/evidence/2026-12-06/H100.json"
+  "postedIso": "2026-12-08T00:45:50.000Z",
+  "evidenceHash": "66212b4ad593d71a059f7839991ac53201f37bb4ec42ca76303ad86b7273c8f1",
+  "evidenceUrl": "https://files.embr.s0nderlabs.com/evidence/2026-12-07/H100.json"
 }
 ```
 
 Then hash the file it names:
 
 ```bash
-curl -s https://files.embr.s0nderlabs.com/evidence/2026-12-06/H100.json | shasum -a 256
+curl -s https://files.embr.s0nderlabs.com/evidence/2026-12-07/H100.json | shasum -a 256
 ```
 
 ```text
-9488c47d53153801f0c5cc360e132974b3df560cdfa31e348e21db75d702c157  -
+66212b4ad593d71a059f7839991ac53201f37bb4ec42ca76303ad86b7273c8f1  -
 ```
 
-The hashes match (devnet, read Dec 7 2026); yours shows the newest day. Without the repo, `curl -s https://api.embr.s0nderlabs.com/v1/index/H100/today` gives the same facts. See that day's CRE write [on the explorer](https://explorer.solana.com/tx/5f58daUyUS5qM6o9ZqTV8WX2duw2DFzniqTYvmXstj15XS8WAH3hkk7fNapA7J22Z5pYXPJvkeFquszi4byNseji?cluster=devnet).
+The hashes match (devnet, read Dec 8 2026); yours shows the newest day. Without the repo, `curl -s https://api.embr.s0nderlabs.com/v1/index/H100/today` gives the same facts. See that day's CRE write [on the explorer](https://explorer.solana.com/tx/3Q2wZZGPaVnH7x6H1eYhQN6K4kTgBEiaiepEjj12D2sMthSkvi86CAUG4r7pPHvhzkyrpvpeqVquFC5VmSibh3oN?cluster=devnet).
 
 ## Learn more
 

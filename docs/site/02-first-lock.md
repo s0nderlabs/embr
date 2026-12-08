@@ -28,7 +28,7 @@ Phantom and Solflare are listed too, but are untested on the live app.
 
 ## 2. Get test dollars
 
-Open **Yours** from the dock. Tap your short address at the top, then **Get test dollars**.
+Open **Yours** from the dock. On a computer, tap your short address at the top; on a phone, tap **Wallet** under your balance. Then tap **Get test dollars**.
 
 **You should see** "$10,000 test dollars are on their way." **Test dollars** then reads $10,000.00, with a little SOL for fees.
 

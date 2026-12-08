@@ -20,7 +20,7 @@ In about five minutes you lock a month, check a daily price on chain and let an 
 
 1. Open https://embr.s0nderlabs.com. If the welcome sheet opens, tap **Skip, I will explore**.
 2. Tap **Log in** (on a phone, it sits in **Yours**). Pick **Google or email**: no wallet needed.
-3. In the wallet sheet, tap **Get test dollars**: 10,000 tUSD and 0.02 devnet SOL, once a day (devnet, read Dec 7 2026). If the sheet closed, open **Yours** and tap your address.
+3. In the wallet sheet, tap **Get test dollars**: 10,000 tUSD and 0.02 devnet SOL, once a day (devnet, read Dec 7 2026). If the sheet closed, open **Yours** and tap your address (on a phone, tap **Wallet** under your balance).
 4. Tap **Fast demo**. Its days last 10 minutes, so a payout arrives while you watch.
 5. Tap **Review**, read **Before you sign**, then press and hold **Hold to lock**.
 
@@ -40,16 +40,17 @@ curl -s "$(curl -s https://api.embr.s0nderlabs.com/v1/index/H100/today | jq -r .
 ```
 
 ```text
-{"date":"2026-12-06","value":"4550000","writer":"cre","signature":"5f58daUyUS5qM6o9ZqTV8WX2duw2DFzniqTYvmXstj15XS8WAH3hkk7fNapA7J22Z5pYXPJvkeFquszi4byNseji","evidenceHash":"9488c47d53153801f0c5cc360e132974b3df560cdfa31e348e21db75d702c157"}
-9488c47d53153801f0c5cc360e132974b3df560cdfa31e348e21db75d702c157  -
+{"date":"2026-12-07","value":"4550000","writer":"cre","signature":"3Q2wZZGPaVnH7x6H1eYhQN6K4kTgBEiaiepEjj12D2sMthSkvi86CAUG4r7pPHvhzkyrpvpeqVquFC5VmSibh3oN","evidenceHash":"66212b4ad593d71a059f7839991ac53201f37bb4ec42ca76303ad86b7273c8f1"}
+66212b4ad593d71a059f7839991ac53201f37bb4ec42ca76303ad86b7273c8f1  -
 ```
 
-Devnet, read Dec 7 2026. Your run will show a newer day.
+Devnet, read Dec 8 2026. Your run may show a newer day.
 
 - `value` is in millionths of a dollar: $4.55 for an H100 hour.
 - `writer` `cre` means the Chainlink CRE workflow posted it.
 - The file's hash equals `evidenceHash`. The file lists every hourly cloud reading ([METHOD.md](../METHOD.md) shows how to redo the median).
-- [Open the signature on Solana Explorer](https://explorer.solana.com/tx/5f58daUyUS5qM6o9ZqTV8WX2duw2DFzniqTYvmXstj15XS8WAH3hkk7fNapA7J22Z5pYXPJvkeFquszi4byNseji?cluster=devnet): the `on_report` call that wrote the price. Its data holds the same hash.
+- [Open the signature on Solana Explorer](https://explorer.solana.com/tx/3Q2wZZGPaVnH7x6H1eYhQN6K4kTgBEiaiepEjj12D2sMthSkvi86CAUG4r7pPHvhzkyrpvpeqVquFC5VmSibh3oN?cluster=devnet): the `on_report` call that wrote the price. Its data holds the same hash.
+- No terminal? In the app, tap the **Chainlink CRE** mark beside the chart, then **Evidence**. It opens `/evidence/<day>/<chip>`, for example [/evidence/2026-12-07/H100](https://embr.s0nderlabs.com/evidence/2026-12-07/H100). It shows each cloud's price and redoes the median and the sha256 in your browser. It links to the raw file and the Solana transaction.
 
 ## 3. Try the agent in Claude
 
@@ -85,7 +86,7 @@ Devnet, read Dec 7 2026. Your run will show a newer day.
 | Python reference model | `python3 -m unittest discover -s tools/model` | 9 |
 | TypeScript, 11 packages | `bun test` in each | 503 |
 
-**CI.** GitHub Actions runs type-checks and most suites on every push to `main` and every pull request. A push to `main` deploys the app. The program suite runs locally. Every run after the first has passed (10 of 11, read Dec 7 2026).
+**CI.** GitHub Actions runs type-checks and most suites on every push to `main` and every pull request. A push to `main` deploys the app. The program suite runs locally. Every run after the first has passed (14 of 15, read Dec 8 2026).
 
 ## Where to look in the code
 
