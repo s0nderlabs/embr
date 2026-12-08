@@ -818,19 +818,33 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     left: 16px;
   }
   /*
-    The phone's top row holds two things: the mark in the left corner and Simple / Pro in the
-    right one (his word, Dec 7, after two tries with more in it: "the right top only simple and
-    pro"). What you have and the lamp live in Yours (.hm-sumcard, .hm-mine-lamp); logging in is
-    in Yours and in the review sheet.
+    The phone's top row: the mark in the left corner; in the right one sound, the look, and
+    Simple / Pro. (Dec 7 it held only the mark and the switch, his word then: "the right top only
+    simple and pro". Dec 8 he put the two toggles back in it, "in the navbar", both, as small
+    icons: bare marks with no pill behind them, so the row stays light and both are in reach from
+    every page.) What you have lives in Yours (.hm-sumcard); logging in is in Yours and in the
+    review sheet.
   */
   .hm-top {
     position: fixed;
     z-index: 7;
     top: calc(var(--safe-top) + 4px);
     right: 16px;
+    gap: 2px;
   }
-  .hm-top :is(.disc, .bal) {
+  .hm-top .bal {
     display: none;
+  }
+  .hm-top .disc {
+    order: -1;
+    width: 40px;
+    height: 44px;
+    background: none;
+    box-shadow: none;
+  }
+  /* the two marks are a pair; the switch stands a little apart from them */
+  .hm-top .hm-mode {
+    margin-left: 6px;
   }
   .hm-top .hm-mode button {
     min-width: 0;
@@ -3586,6 +3600,27 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     padding: 0 9px;
   }
 }
+/* under 340 px wide the top row would reach the mark: the two marks and the switch draw in; on
+   the very narrowest (a folded phone's cover) the beta tag steps out as well */
+@media (max-width: 299.98px) {
+  .hm-brand .hm-beta {
+    display: none;
+  }
+}
+@media (max-width: 339.98px) {
+  .hm-top {
+    gap: 0;
+  }
+  .hm-top .disc {
+    width: 34px;
+  }
+  .hm-top .hm-mode {
+    margin-left: 4px;
+  }
+  .hm-top .hm-mode button {
+    padding: 0 8px;
+  }
+}
 @media (max-width: 365px) {
   .hm[data-mono] .hm-headrow > button.hm-pill:first-child {
     gap: 5px;
@@ -3611,32 +3646,11 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     height: 50px;
   }
 }
-/* what you have and the lamp, in Yours: a phone only (a desktop has both in its top corner) */
-.hm-sumcard,
-.hm-mine-lamp {
+/* what you have, in Yours: a phone only (a desktop has it in its top corner) */
+.hm-sumcard {
   display: none;
 }
 @media (max-width: 899.98px) {
-  /* the lamp stands at the right end of the title's own line; who is logged in keeps the line under it */
-  /* (the long selector: the phone's own one-column rule for every hero is `.hm[data-look="words"] .hm-hero`) */
-  .hm[data-look="words"] .hm-mine .hm-hero-split {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .hm-mine .hm-hero-split > .hm-src {
-    grid-column: 1 / -1;
-  }
-  .hm-mine-lamp {
-    display: flex;
-    gap: 8px;
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
-    margin-bottom: 2px;
-  }
-  .hm-mine-lamp .disc {
-    width: 44px;
-    height: 44px;
-  }
   /*
     The sums, as one card: every row the same height, a label and its small line at the left, the
     figure at the right, a hairline between rows. Only the row with something to do carries colour
@@ -3706,13 +3720,17 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     top: 0;
     left: 0;
     right: 0;
-    height: calc(var(--safe-top) + 84px);
+    /* It ends ABOVE the page's first row (which starts 62 px under the safe area): on his phone
+       (Dec 8) it reached 84 px down and the top of the first row stood inside its fading part,
+       washed and blurred. Measured in px from the row, not as a share of the strip's height: a
+       share moved with the size of the notch, so a phone with none got the widest wash. */
+    height: calc(var(--safe-top) + 60px);
     pointer-events: none;
     background: color-mix(in oklch, var(--ground) 94%, transparent);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent);
-    mask-image: linear-gradient(to bottom, #000 74%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 11px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 11px), transparent);
   }
   .hm-dock-word {
     display: block;
@@ -4226,5 +4244,19 @@ button.hm-beta:active {
   .agq-later:hover {
     background: color-mix(in oklch, var(--ink) 6%, transparent);
     color: var(--ink);
+  }
+}
+
+@media (max-width: 899.98px) {
+  /* the two bare marks in a phone's top row stay bare on glass: no pane, no rim
+     (.disc twice: the pane's own rule counts a long selector in its list, and this must win over it) */
+  :root[data-dir="mono"][data-lit][data-theme="dark"][data-pane="bridge"] .hm .hm-top > button.disc.disc {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-dir="mono"][data-lit][data-theme="dark"][data-pane="bridge"] .hm .hm-top > button.disc.disc::before {
+    content: none;
   }
 }

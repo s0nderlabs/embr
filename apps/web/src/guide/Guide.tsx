@@ -124,7 +124,7 @@ const STEPS: Step[] = [
     at: ".hm-top",
     title: "Simple, Pro and your wallet",
     body: "Simple is the sentence. Pro is a ticket with the chart and the order book. Log in here; on devnet your wallet sheet hands out test dollars.",
-    phone: { title: "Simple and Pro", body: "Simple is the sentence. Pro is a ticket with the chart and the order book. Your wallet, its test dollars and the look are in Yours." },
+    phone: { title: "Simple and Pro", body: "Simple is the sentence. Pro is a ticket with the chart and the order book. Sound and the look are beside them. Your wallet and its test dollars are in Yours." },
   },
 ];
 
