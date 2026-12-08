@@ -15,8 +15,7 @@ import {
   shortAddress,
   type OrdersResponse,
   isOwnPrice,
-  isDemoGpu,
-} from "@embr/client";
+  isDemoGpu, floorUnits, LOT } from "@embr/client";
 import { Coin } from "../brand/Coin";
 import { KindIcon } from "../chip/KindMenu";
 import { Roll } from "../chip/Roll";
@@ -157,7 +156,6 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
     if (toBig(h.shortBalance) > 0n) out.push({ key: `${h.series}:short`, series: h.series, gpu: h.gpu, side: "short", q: h.shortBalance, value: h.shortValue });
     return out;
   });
-  const worth = sum(views.map((v) => v.value));
   const waiting = (intents.data ?? []).filter((r) => r.state === "open");
   const orders = resting.data?.orders ?? [];
   const filled = (resting.data?.unsettled ?? []).filter((u) => BigInt(u.q) > 0n || BigInt(u.usd) > 0n);
@@ -174,9 +172,14 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   // An order or a fill left in a month that is over can no longer trade. A demo month's book is
   // closed by the keeper, which sends everything back by itself; a real month's book is not, so
   // there the row says how to get it back (the engine's word, Dec 8: keeper.ts rollIfFinal is demo only).
+  const isOver = (address: string) => seriesOf(address)?.status === "final";
+  // a view whose month is over is not sold but collected: it has its own row and is left out of "if sold now"
+  const live = views.filter((v) => !isOver(v.series));
+  const worth = sum(live.map((v) => v.value));
+  const liveViews = live.length;
   const over = (address: string): string | null => {
     const m = seriesOf(address);
-    if (m?.status !== "final") return null;
+    if (!m || !isOver(address)) return null;
     return isDemoGpu(m.gpu) ? "Month over. Coming back to your wallet" : "Month over. Take it back to your wallet";
   };
   // the month a row belongs to, with its chip where the row's title does not name one: nothing, and no separator, until the list of months is here
@@ -194,7 +197,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
     // money arriving gets the same small pop a signed lock does
     if (res.ok && collected) cue("done");
   };
-  const act = async (a: Parameters<typeof doAct>[0]) => after(await doAct(a), a.type === "collect");
+  const act = async (a: Parameters<typeof doAct>[0]) => after(await doAct(a), a.type === "collect" || a.type === "settleTokens");
 
   const tabs = (
     [
@@ -213,7 +216,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
   const sums = {
     paid: { label: "Paid by your open locks", note: `${many(open.length, "lock", "locks")}, paid out daily`, num: usd(paid), go: false },
     collect: { label: "To collect", note: toCollect.length ? "Ready now" : "Nothing waiting", num: usd(ready), go: toCollect.length > 0 },
-    views: { label: "Your views, if sold now", note: views.length ? many(views.length, "view", "views") : "No views held", num: usd(worth), go: false },
+    views: { label: "Your views, if sold now", note: liveViews ? many(liveViews, "view", "views") : views.length ? "Month over: collect below" : "No views held", num: usd(worth), go: false },
   };
 
   return (
@@ -310,9 +313,15 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
       {at === "holding" ? (
         open.length || views.length ? (
           <ul className="hm-tile hm-held">
-            {open.map((p) => (
+            {open.map((p) => {
+              // A lock whose month is over is not sold back either (the engine's word, Dec 8: the
+              // claim at the month's last day pays what is left and closes the lock, and the keeper
+              // presses it for everyone). So the row no longer opens Sell back, and whatever is
+              // still waiting is collected here, also on a lock that is paid out daily.
+              const ended = isOver(p.series);
+              return (
               <li key={p.address}>
-                <button type="button" className="hm-held-main" onClick={() => setLeaving(p)} aria-label={`${gpuLabel(p.gpu)} ${monthOf(p.series)}: sell back`}>
+                <button type="button" className="hm-held-main" disabled={ended} onClick={() => setLeaving(p)} aria-label={`${gpuLabel(p.gpu)} ${monthOf(p.series)}: ${ended ? "month over" : "sell back"}`}>
                   <Coin name="nvidia" className="hm-mark" />
                   <span className="hm-held-what">
                     <b>
@@ -325,7 +334,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
                   </span>
                   <Month of={seriesOf(p.series)} />
                 </button>
-                {!p.daily && toBig(p.claimable) > 0n ? (
+                {(ended || !p.daily) && toBig(p.claimable) > 0n ? (
                   <button type="button" className="hm-src" onClick={() => void act({ type: "collect", owner: wallet, position: p.address })}>
                     Collect {usd(p.claimable)}
                   </button>
@@ -335,10 +344,20 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
                   <small>paid so far</small>
                 </span>
               </li>
-            ))}
-            {views.map((v) => (
+              );
+            })}
+            {views.map((v) => {
+              // A view held to the end of its month is not sold: its order book is closed by then, so
+              // Sell back could only say "$0.00, not enough buyers" (found in the Dec 8 production
+              // test). It is paid at the month's final value instead, which is what `value` already
+              // is for a finished month, and collecting it is one tap like any other collect.
+              const ended = isOver(v.series);
+              // only whole lots settle (the program refuses the rest), so a stray few units sent to the
+              // wallet cannot stop the collect: what is collected is the balance rounded down to a lot
+              const whole = floorUnits(v.q, LOT);
+              return (
               <li key={v.key}>
-                <button type="button" className="hm-held-main" onClick={() => setLeaving(v)} aria-label={`${gpuLabel(v.gpu)} ${monthOf(v.series)}: sell`}>
+                <button type="button" className="hm-held-main" disabled={ended} onClick={() => setLeaving(v)} aria-label={`${gpuLabel(v.gpu)} ${monthOf(v.series)}: ${ended ? "month over" : "sell"}`}>
                   <Coin name="nvidia" className="hm-mark" />
                   <span className="hm-held-what">
                     <b>
@@ -351,12 +370,18 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
                   </span>
                   <Month of={seriesOf(v.series)} />
                 </button>
+                {ended && toBig(whole) > 0n ? (
+                  <button type="button" className="hm-src" onClick={() => void act({ type: "settleTokens", owner: wallet, series: v.series, side: v.side, q: whole })}>
+                    Collect
+                  </button>
+                ) : null}
                 <span className="hm-held-val">
                   <b className="tnum">{usd(v.value)}</b>
-                  <small>if sold now</small>
+                  <small>{ended ? "to collect" : "if sold now"}</small>
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ul>
         ) : (
           <p className="hm-tile hm-mine-empty">Nothing held yet. What you lock shows up here.</p>
@@ -426,7 +451,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
                   <small>
                     {/* a month that is over can no longer fill: say so, and that cancelling brings the money back
                         (left alone it only comes back when the rule itself runs out). The sum is the row's own figure. */}
-                    {seriesOf(r.series)?.status === "final"
+                    {isOver(r.series)
                       ? "Month over. Cancel to get it back"
                       : `${r.side === "long" ? "Cost lock" : "Income lock"} · ${gpuHours(r.q)} · ends ${day(r.expiry)}`}
                   </small>

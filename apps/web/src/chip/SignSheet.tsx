@@ -115,7 +115,7 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
     // What the done screen says is fixed here, from what is being signed. Read later from the book
     // it described another order: a lock that filled moved the book, the same price then counted
     // as "cannot be had yet", and "Locked." turned into "It is waiting." (found Dec 7, signing every kind).
-    const what = `${lock.hours} ${gpuLabel(gpu)} hours for ${monthWord(lock.series)}`;
+    const what = `${lock.hours} ${gpuLabel(gpu)} ${lock.hours === 1 ? "hour" : "hours"} for ${monthWord(lock.series)}`;
     setDid(
       hold
         ? { title: "It is waiting.", body: `It waits in Yours, under Waiting. When sellers offer ${what} at ${mine} or better, it locks and pays out every day. Cancel any time and get everything back.` }
@@ -128,7 +128,7 @@ export function SignSheet({ open, onClose, lock, gpu, wallet }: Props) {
                 : `It waits in Yours, under Waiting. When someone sells ${gpuLabel(gpu)} hours for ${monthWord(lock.series)} at ${yours}, they are yours to withdraw there. Cancel any time and get the rest back.`,
             }
           : waits
-            ? { title: "Rule set.", body: `It waits in Yours. If ${gpuLabel(gpu)} passes ${usd(lock.trigger)}, it locks ${lock.hours} hours for ${monthWord(lock.series)}.` }
+            ? { title: "Rule set.", body: `It waits in Yours. If ${gpuLabel(gpu)} passes ${usd(lock.trigger)}, it locks ${lock.hours} ${lock.hours === 1 ? "hour" : "hours"} for ${monthWord(lock.series)}.` }
             : lock.kind === "view"
               ? { title: "Done.", body: `${what}. It sits in Yours, and you can sell back any time.` }
               : { title: "Locked.", body: `${what}. It sits in Yours now and pays out every day of the month.` },

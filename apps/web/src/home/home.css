@@ -2490,7 +2490,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   button.hm-nl-row:hover {
     background: color-mix(in oklch, var(--ink) 4%, transparent);
   }
-  .hm-held-main:is(button):hover .hm-held-what b {
+  .hm-held-main:is(button):not(:disabled):hover .hm-held-what b {
     color: var(--ember);
   }
   .hm-daylist :is(a, button):hover .hm-out {

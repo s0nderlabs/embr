@@ -333,6 +333,7 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
   // to show it; it now reads in the sentence and its price list, so it stays)
   // what a price of your own means here: a lock that waits (the sentence), an order that rests, or too low
   const own = ownPrice(lock, pro);
+  const ownWaits = own !== null;
   const [range, setRange] = useState<RangeKey>("1M");
   const [scrub, setScrub] = useState<number | null>(null);
   const [menu, setMenu] = useState<"kind" | "why" | null>(null);
@@ -375,10 +376,15 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
     if (!level) return null;
     if (lock.kind === "if") return { above: "Locks here", below: "", end, good: "above" as const };
     if (!p?.ok) return null;
+    // A price of your own that cannot be had right now (a lock that waits, an order that rests, or
+    // one too low to place) has no fill yet: the preview's gain and loss are those of buying at
+    // today's offers, not of this, so the chart says neither (Dec 8 production test: Pro kept
+    // +$327 / -$242 beside a waiting order; the Review sheet was right).
+    if (ownWaits) return null;
     const win = `+${whole(p.bestCase)}`;
     const lose = `−${whole(p.maxLoss)}`;
     return lock.side === "long" ? { above: win, below: lose, end, good: "above" as const } : { above: lose, below: win, end, good: "below" as const };
-  }, [level, lock.kind, lock.side, p, end]);
+  }, [level, lock.kind, lock.side, ownWaits, p, end]);
 
   const kinds = KINDS;
   const kind = kinds.find((k) => k.key === lock.kind)!;

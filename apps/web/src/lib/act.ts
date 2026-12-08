@@ -39,6 +39,7 @@ import {
   sellLong,
   sellShort,
   setPayout,
+  settleTokens,
   approveAgentTrade,
   createAgentAllowance,
   withdrawFills,
@@ -178,6 +179,9 @@ function liveRun(a: MockAction, ctx: ActionContext): Promise<ActionResult> {
       return mintPair(ctx, { series: a.series, q: a.q });
     case "redeemPair":
       return redeemPair(ctx, { series: a.series, q: a.q });
+    // a view held to the end of its month: paid at the month's final value (the book is closed by then)
+    case "settleTokens":
+      return settleTokens(ctx, { series: a.series, side: a.side, q: a.q });
     case "createIntent":
       return createIntent(ctx, {
         series: a.series,

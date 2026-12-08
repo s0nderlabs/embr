@@ -28,9 +28,13 @@ import { openWalletSheet } from "../wallet/store";
 
 /* ---- which request is open (one at a time, from a row or from the link) ---- */
 
-/** The id in /approve/<id>, if that is how the page was opened. */
+/**
+ * The id in /approve/<id>, if that is how the page was opened. Any plain word is taken, not only one
+ * shaped like a real id: a mistyped or cut-off link then opens the sheet, which says the request
+ * cannot be found, where it used to show the first page with no word about it (Dec 8 production test).
+ */
 function linked(): string | null {
-  const m = /^\/approve\/([1-9A-HJ-NP-Za-km-z]{32,44})\/?$/.exec(typeof location === "undefined" ? "" : location.pathname);
+  const m = /^\/approve\/([A-Za-z0-9]{1,64})\/?$/.exec(typeof location === "undefined" ? "" : location.pathname);
   return m?.[1] ?? null;
 }
 
