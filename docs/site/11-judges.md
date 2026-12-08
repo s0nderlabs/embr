@@ -16,7 +16,7 @@ In about five minutes you lock a month, check a daily price on chain and let an 
 > [!NOTE]
 > Devnet only. Every dollar is a test dollar (tUSD) with no value. It is an unaudited hackathon build.
 
-Short on time? Watch the 46-second [pitch film](https://www.youtube.com/watch?v=efL01sNokkg) first.
+Short on time? Watch the 46-second [pitch film](https://www.youtube.com/watch?v=efL01sNokkg) first. The 4-minute [technical walkthrough](https://www.youtube.com/watch?v=8DKE9u1FLds) shows the price, a lock, an agent trade and the code.
 
 ## 1. Try it (three minutes)
 

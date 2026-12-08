@@ -10,12 +10,13 @@ Lock next month's GPU cost or income by tapping one sentence. Paid every day, fu
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=efL01sNokkg"><img src="docs/assets/embr-pitch-film.jpg" alt="Watch the embr pitch film (46 seconds)" width="640"></a><br>
-  <sub>Watch the pitch film (46 s)</sub>
+  <sub>Watch the pitch film (46 s) · <a href="https://www.youtube.com/watch?v=8DKE9u1FLds">Technical walkthrough (4 min)</a></sub>
 </p>
 
 <p align="center">
   <a href="https://embr.s0nderlabs.com">Open embr</a> ·
   <a href="https://www.youtube.com/watch?v=efL01sNokkg">Pitch film</a> ·
+  <a href="https://www.youtube.com/watch?v=8DKE9u1FLds">Technical walkthrough</a> ·
   <a href="https://embr.s0nderlabs.com/docs">Docs</a> ·
   <a href="docs/site/11-judges.md">For judges</a> ·
   <a href="https://explorer.solana.com/address/embrSmoGhKDBzPeb1PQgodoVXu2yPgfTkdqYLLuwgbj?cluster=devnet">Verify on chain</a>
