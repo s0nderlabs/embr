@@ -1,0 +1,117 @@
+/*
+  The evidence page: the docs' frame with a few parts of its own (the row of hourly readings, the
+  two checks, the fingerprint). Everything else is docs.css.
+*/
+/* one column and nothing beside it: the top row is as wide as the reading, whatever the window */
+.dx.ev {
+  --frame: var(--measure);
+}
+.ev .dx-col {
+  margin: 0 auto;
+  width: min(100% - 40px, var(--measure));
+}
+.ev .dx-step[data-next],
+.ev .dx-step:last-child {
+  text-align: right;
+}
+.ev-wait {
+  margin-top: 96px;
+  font-size: 17px;
+  color: var(--ink-3);
+}
+/* a cloud's day, hour by hour: one small mark per reading, the good ones in ink */
+.ev-ticks {
+  display: inline-grid;
+  grid-template-columns: repeat(24, 3px);
+  gap: 2px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.ev-ticks i {
+  height: 14px;
+  border-radius: 2px;
+  background: color-mix(in oklch, var(--ink) 14%, transparent);
+}
+.ev-ticks i[data-ok] {
+  background: var(--ink);
+}
+.ev .dx-table small {
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.ev .dx-table tr[data-out] td {
+  color: var(--ink-3);
+}
+.ev .dx-table td:nth-child(3) {
+  white-space: nowrap;
+}
+.ev-checks {
+  display: grid;
+  gap: 14px;
+}
+.ev-verdict {
+  white-space: nowrap;
+  font-weight: 620;
+  color: var(--down);
+}
+.ev-verdict[data-ok] {
+  color: var(--up);
+}
+.ev-hash {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.ev-hash code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ev-hash .hm-src {
+  flex: none;
+}
+.ev-links {
+  margin-top: 40px;
+}
+
+.ev-carry {
+  display: none;
+}
+.ev .dx-table td:first-child:not(:only-child) {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  /* four columns do not fit: the last one's words go under the cloud's name, the marks get finer */
+  .ev .dx-table :is(th, td):nth-child(4) {
+    display: none;
+  }
+  .ev-carry {
+    display: block;
+    margin-top: 2px;
+  }
+  /* (the three columns fit; a rounding pixel must not bring a scroll bar) */
+  .ev .dx-table {
+    overflow-x: clip;
+  }
+  .ev .dx-table :is(th, td) {
+    padding-left: 14px;
+    padding-right: 8px;
+  }
+  .ev-ticks {
+    grid-template-columns: repeat(24, 2px);
+    gap: 1px;
+    margin-right: 8px;
+  }
+  .ev-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ev .dx-step[data-next],
+  .ev .dx-step:last-child {
+    grid-column: auto;
+    text-align: left;
+  }
+  .ev-hash {
+    align-items: flex-start;
+  }
+}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { type CloudRead, type ConfigResponse, type GpuId, type IndexToday, gpuLabel, usd } from "@embr/client";
 import { type Lock, ownPrice, RANGES, type RangeKey, toNum } from "./model";
+import { evidencePage } from "../evidence/where";
 import { Roll } from "./Roll";
 export { ThemeDisc } from "./ThemeDisc";
 
@@ -72,7 +73,9 @@ export function WhyPrice({ today, config, gpu }: { today: IndexToday | undefined
             )}
             Posted daily
           </button>
-          <a className="wp-ev" href={today.evidenceUrl} target="_blank" rel="noreferrer">
+          {/* the day's evidence read out on a page of ours (the raw file is one tap from there); an
+              address that is not a day's file is opened as it is */}
+          <a className="wp-ev" href={evidencePage(today.evidenceUrl)} target="_blank" rel="noreferrer">
             Evidence
             <svg viewBox="0 0 12 12" aria-hidden="true">
               <path d="M4 8l4-4M4.6 4H8v3.4" />

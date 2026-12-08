@@ -822,7 +822,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     Simple / Pro. (Dec 7 it held only the mark and the switch, his word then: "the right top only
     simple and pro". Dec 8 he put the two toggles back in it, "in the navbar", both, as small
     icons: bare marks with no pill behind them, so the row stays light and both are in reach from
-    every page.) What you have lives in Yours (.hm-sumcard); logging in is in Yours and in the
+    every page.) What you have lives in Yours (.hm-minehero); logging in is in Yours and in the
     review sheet.
   */
   .hm-top {
@@ -2057,10 +2057,6 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   padding-bottom: 120px;
 }
 @media (max-width: 899.98px) {
-  /* on a phone the sums are one card of rows (.hm-sumcard, below), not three tiles */
-  .hm-sums {
-    display: none;
-  }
   .hm-held {
     padding: 4px 16px;
   }
@@ -2493,7 +2489,7 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   .hm-newsline,
   .hm-day,
   .hm-sums > *,
-  .hm-sumcard,
+  .hm-minepair,
   .hm-mine-tabs,
   .hm-held,
   .hm-rowlabel {
@@ -3659,65 +3655,122 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     height: 50px;
   }
 }
-/* what you have, in Yours: a phone only (a desktop has it in its top corner) */
-.hm-sumcard {
+/* the phone's own head of Yours: a phone only (a desktop has the balance in its top corner) */
+.hm-minehero,
+.hm-minepair {
   display: none;
 }
 @media (max-width: 899.98px) {
-  /*
-    The sums, as one card: every row the same height, a label and its small line at the left, the
-    figure at the right, a hairline between rows. Only the row with something to do carries colour
-    and a button.
-  */
-  .hm-sumcard {
-    display: block;
-    margin-top: 18px;
-    padding: 4px 20px;
+  /* logged in, the number is the head */
+  .hm-mine[data-in] > .hm-hero-split,
+  .hm-mine[data-in] > .hm-sums {
+    display: none;
   }
-  .hm-sumrow {
+  .hm .hm-page.hm-place.hm-mine .hm-minehero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: center;
     align-items: center;
-    column-gap: 12px;
-    width: 100%;
-    min-height: 68px;
-    padding: 12px 0;
-    text-align: left;
   }
-  .hm-sumrow + .hm-sumrow {
-    box-shadow: 0 -1px 0 var(--hair);
+  .hm-minehero > .hm-label {
+    font-size: 17px;
   }
-  .hm-sumrow b,
-  .hm-sumrow small {
-    display: block;
-  }
-  .hm-sumrow b {
-    font-size: 15.5px;
-    font-weight: 600;
-    letter-spacing: -0.012em;
-  }
-  .hm-sumrow small {
-    margin-top: 3px;
-    font-size: 13px;
-    color: var(--ink-3);
-  }
-  .hm-sumrow-num {
-    font-size: 20px;
+  /* one number leads: nothing between it and the next size down (after Plasma: the cents are never shrunk) */
+  .hm-minehero-num {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    font-size: 56px;
+    line-height: 1.1;
     font-weight: 640;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.045em;
   }
-  .hm-sumrow[data-live] .hm-sumrow-num {
-    color: var(--ember);
-  }
-  .hm-sumrow .pill {
+  .hm-minehero-chip {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     height: 40px;
-    padding: 0 18px;
+    margin-top: 10px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--fill);
     font-size: 14.5px;
+    font-weight: 560;
+    color: var(--ink-2);
   }
-  /* a third place only where there is a button: an empty one would hold the figure a gap short of the card's edge */
-  .hm-sumrow:has(.pill) {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+  .hm-minehero-chip i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ember);
   }
+  /* exactly two pills, the same width, the dark one first */
+  .hm-minehero-go {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .hm-minehero-go .pill {
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  /* the second pill is the light one of the pair: the card's own surface, so only one thing here is dark */
+  .hm-minehero-go .pill[data-kind="soft"] {
+    background: var(--card);
+    box-shadow: var(--ring);
+  }
+  /* the band of tabs is the column's width, its four words sharing it (it ran 8 px past the cards) */
+  .hm-mine .hm-mine-tabs {
+    display: flex;
+  }
+  .hm-mine .hm-mine-tabs button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  /* the other two sums: one card, split in two, a hairline between */
+  .hm-minepair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 16px;
+    padding: 20px 0;
+  }
+  .hm-minepair > div {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 0 20px;
+  }
+  /* (a border, not a shadow: the column starts on a half pixel and a shadow smears along its top) */
+  .hm-minepair > div + div {
+    border-left: 1px solid var(--hair);
+  }
+  /* two even lines, never one word left alone on the second */
+  .hm-minepair .hm-sum-label {
+    min-height: 2lh;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .hm-minepair-num {
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 640;
+    letter-spacing: -0.035em;
+  }
+  .hm-minepair .hm-sum-note {
+    margin-top: 0;
+    font-size: 13px;
+    text-wrap: balance;
+  }
+}
+/* on the lit ground the light pill of the pair is glass, with the dock's own two hairlines */
+:root[data-dir="mono"][data-lit][data-theme="dark"] .hm-minehero-go .pill[data-kind="soft"] {
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 /* the top strip and the words under the dock's marks are a phone's alone */
 .hm-topfade,

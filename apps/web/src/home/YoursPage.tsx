@@ -15,6 +15,7 @@ import {
   shortAddress,
   type OrdersResponse,
   isOwnPrice,
+  isDemoGpu,
 } from "@embr/client";
 import { Coin } from "../brand/Coin";
 import { KindIcon } from "../chip/KindMenu";
@@ -23,6 +24,7 @@ import { Picker } from "../chip/Picker";
 import { api, invalidate, useQuery } from "../lib/data";
 import { act as doAct, actCollect, type ActResult, LIVE } from "../lib/act";
 import { openWalletSheet } from "../wallet/store";
+import { setStage } from "../lib/stage";
 import { useThumb } from "../lib/thumb";
 import { cue } from "../fx/sound";
 import { setAside, rateOf } from "../chip/model";
@@ -169,6 +171,19 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
     const rate = rateOf(r.side, r.maxPrice, seriesOf(r.series));
     return rate ? `${gpuLabel(r.gpu)} at ${usd(rate)} or better` : `${gpuLabel(r.gpu)} at your price`;
   };
+  // An order or a fill left in a month that is over can no longer trade. A demo month's book is
+  // closed by the keeper, which sends everything back by itself; a real month's book is not, so
+  // there the row says how to get it back (the engine's word, Dec 8: keeper.ts rollIfFinal is demo only).
+  const over = (address: string): string | null => {
+    const m = seriesOf(address);
+    if (m?.status !== "final") return null;
+    return isDemoGpu(m.gpu) ? "Month over. Coming back to your wallet" : "Month over. Take it back to your wallet";
+  };
+  // the month a row belongs to, with its chip where the row's title does not name one: nothing, and no separator, until the list of months is here
+  const where = (address: string, chip = false) => {
+    const m = seriesOf(address);
+    return m ? `${chip ? `${gpuLabel(m.gpu)} ` : ""}${m.monthLabel} · ` : "";
+  };
   const monthOf = (address: string) => seriesOf(address)?.monthLabel.split(" ")[0] ?? "";
   // (every action here goes through src/lib/act.ts, which refreshes what it touched: no second list to keep in step)
   // the last thing done here: its plain error, or (live) its signature to link
@@ -194,45 +209,56 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
 
   /** Everything ready, in one transaction (one wallet prompt) when live. */
   const collect = async () => after(await actCollect(wallet, toCollect.map((p) => p.address)), true);
-  // The three sums, said once: three tiles on a desktop, rows of one card on a phone.
+  // The three sums, said once: three tiles on a desktop; on a phone a pill and one card of two.
   const sums = {
     paid: { label: "Paid by your open locks", note: `${many(open.length, "lock", "locks")}, paid out daily`, num: usd(paid), go: false },
     collect: { label: "To collect", note: toCollect.length ? "Ready now" : "Nothing waiting", num: usd(ready), go: toCollect.length > 0 },
     views: { label: "Your views, if sold now", note: views.length ? many(views.length, "view", "views") : "No views held", num: usd(worth), go: false },
   };
-  const collectGo = (cls: string) => (
-    <button type="button" className={cls} data-kind="prime" onClick={collect}>
-      Collect
-    </button>
-  );
 
   return (
-    <div className="hm-page hm-place hm-mine">
+    <div className="hm-page hm-place hm-mine" data-in="">
       {head}
 
       {/*
-        A phone only. The same sums as ONE card of rows (after lsa: a label at the left of its line,
-        its figure at the right), led by what there is to spend: on a phone the top row holds only
-        the mark and Simple / Pro, so the balance and the way to the wallet sheet are here.
+        A phone only: the head of the page as the references open a money screen (Plasma One's
+        home and lsa's runner app, measured Dec 5 and 6; his question on the stacked card, Dec 7:
+        "what are the references told us"). ONE number leads, centred: what there is to spend. A
+        small chip under it, then exactly two pills side by side (the dark one is the thing to do:
+        collect what is ready, else go and lock a price), then one card with the other two sums
+        split side by side. Never a stack of equal rows.
       */}
-      <section className="hm-tile hm-sumcard" aria-label="Your money">
-        <button type="button" className="hm-sumrow" data-cur="Open" onClick={openWalletSheet}>
-          <span>
-            <b>In your wallet</b>
-            <small>Test dollars</small>
-          </span>
-          <span className="hm-sumrow-num tnum">{holdings.data ? <Roll text={usd(holdings.data.tusd)} /> : "…"}</span>
-        </button>
-        {[sums.collect, sums.paid, sums.views].map((x) => (
-          <div key={x.label} className="hm-sumrow" data-live={x.go ? "" : undefined}>
-            <span>
-              <b>{x.label}</b>
-              <small>{x.note}</small>
-            </span>
-            <span className="hm-sumrow-num tnum">
+      <header className="hm-hero hm-minehero">
+        <p className="hm-label">In your wallet</p>
+        <p className="hm-minehero-num tnum">{holdings.data ? <Roll text={usd(holdings.data.tusd)} /> : "…"}</p>
+        <p className="hm-minehero-chip">
+          <i aria-hidden="true" />
+          Test dollars on devnet
+        </p>
+        <div className="hm-minehero-go">
+          {sums.collect.go ? (
+            <button type="button" className="pill" data-kind="prime" onClick={collect}>
+              Collect {sums.collect.num}
+            </button>
+          ) : (
+            <button type="button" className="pill" data-kind="prime" onClick={() => setStage({ panel: "chart" })}>
+              Lock a price
+            </button>
+          )}
+          {/* the one way to the wallet sheet here: address, test dollars, log out */}
+          <button type="button" className="pill" data-kind="soft" data-cur="Open" onClick={openWalletSheet}>
+            Wallet
+          </button>
+        </div>
+      </header>
+      <section className="hm-tile hm-minepair" aria-label="Your totals">
+        {[sums.paid, sums.views].map((x) => (
+          <div key={x.label}>
+            <p className="hm-sum-label">{x.label}</p>
+            <p className="hm-minepair-num tnum">
               <Roll text={x.num} />
-            </span>
-            {x.go ? collectGo("pill") : null}
+            </p>
+            <p className="hm-sum-note">{x.note}</p>
           </div>
         ))}
       </section>
@@ -245,7 +271,13 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
               <Roll text={x.num} />
             </p>
             {/* a button takes the note's place (the tile's own note for it would only say "ready") */}
-            {x.go ? collectGo("pill hm-sum-go") : <p className="hm-sum-note">{x.note}</p>}
+            {x.go ? (
+              <button type="button" className="pill hm-sum-go" data-kind="prime" onClick={collect}>
+                Collect
+              </button>
+            ) : (
+              <p className="hm-sum-note">{x.note}</p>
+            )}
           </section>
         ))}
       </div>
@@ -343,8 +375,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
                     Filled: {[BigInt(u.q) > 0n ? gpuHours(u.q) : "", BigInt(u.usd) > 0n ? usd(u.usd) : ""].filter(Boolean).join(" and ")}
                   </b>
                   <small>
-                    {seriesOf(u.series) ? `${gpuLabel(seriesOf(u.series)!.gpu)} ${seriesOf(u.series)!.monthLabel} · ` : ""}
-                    {u.side === "long" ? "Long" : "Short"} · ready to move to your wallet
+                    {`${where(u.series, true)}${u.side === "long" ? "Long" : "Short"} · ${over(u.series) ?? "ready to move to your wallet"}`}
                   </small>
                 </span>
               </span>
@@ -367,9 +398,7 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
                   <b>
                     {o.way === "buy" ? "Buy" : "Sell"} {gpuHours(o.q)} of {gpuLabel(o.gpu)} at {usd(o.price)}
                   </b>
-                  <small>
-                    {seriesOf(o.series)?.monthLabel ?? ""} · {o.side === "long" ? "Long" : "Short"} · waiting in the order book
-                  </small>
+                  <small>{`${where(o.series)}${o.side === "long" ? "Long" : "Short"} · ${over(o.series) ?? "waiting in the order book"}`}</small>
                 </span>
               </span>
               <button type="button" className="hm-src" onClick={() => void act({ type: "cancelLimit", owner: wallet, series: o.series, side: o.side, orders: [o.id] })}>
