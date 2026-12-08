@@ -873,6 +873,10 @@
 .hold[data-holding] .hold-fill {
   animation: hold-fill 820ms linear forwards;
 }
+/* a hold that sells or ends something fills in the app's red: the same control, the same time */
+.hold[data-tone="sell"] .hold-fill {
+  background: var(--down);
+}
 .hold[data-busy] .hold-fill {
   transform: scaleX(1);
   transition: none;

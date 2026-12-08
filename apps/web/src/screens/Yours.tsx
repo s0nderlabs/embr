@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { type AllowanceItem, type ExitPreview, type GpuId, type PositionItem, type TradePreview, gpuHours, gpuLabel, toBig, usd } from "@embr/client";
 import { Coin } from "../brand/Coin";
 import { invalidate, api, useQuery } from "../lib/data";
+import { HoldButton } from "../chip/HoldButton";
 import { act, type ActOk, STEP_WORDS } from "../lib/act";
 import { AgentIcon } from "../shell/NavIcon";
 import "./screens.css";
@@ -142,12 +143,13 @@ export function SellBack({ what, month, wallet, onDone }: { what: PositionItem |
               ? `This ends the lock. Its hours sell for ${usd(exit.data.proceeds)}, and the ${usd(exit.data.repay)} it has paid you so far is paid back out of that. The daily payouts stop.`
               : "This ends the lock and sells its hours. The daily payouts stop."}
       </p>
-      <button
-        type="button"
-        className="pill sell-go"
-        data-kind="prime"
-        disabled={!ok || busy}
-        onClick={async () => {
+      {/* a hold, like the lock that made it (his word, Dec 9): selling back is as final as buying, so
+          one tap must not do it. Red, because it ends something. */}
+      <HoldButton
+        tone="sell"
+        disabled={!ok}
+        busy={busy}
+        onFire={async () => {
           setBusy(true);
           setRefused(false);
           // lab: the mock; live: a real transaction from the connected wallet (src/lib/act.ts)
@@ -165,8 +167,8 @@ export function SellBack({ what, month, wallet, onDone }: { what: PositionItem |
           invalidate(quoteKey);
         }}
       >
-        {busy ? (step ?? "Selling…") : "Sell back"}
-      </button>
+        {busy ? (step ?? "Selling…") : refused ? "Hold to try again" : "Hold to sell back"}
+      </HoldButton>
     </div>
   );
 }
