@@ -9,7 +9,6 @@
 import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { type GpuId, realGpuOf } from "@embr/client";
-import { retint } from "./tint";
 
 /**
  * How the app is lit. Light and dark are the same flat page; "glass" is the dark page standing on
@@ -172,7 +171,6 @@ export function getStage(): Stage {
 }
 
 export function setStage(patch: Partial<Stage>): void {
-  const look = state.theme;
   state = { ...state, ...patch };
   try {
     storage()?.setItem(KEY, JSON.stringify(state));
@@ -180,7 +178,6 @@ export function setStage(patch: Partial<Stage>): void {
     /* private window or blocked storage: the choice still holds for this page */
   }
   paint(state);
-  if (state.theme !== look) retint();
   for (const fn of subs) fn();
 }
 
@@ -199,10 +196,8 @@ if (typeof document !== "undefined") {
   // Another tab changed the stage: follow it (not in solo mode).
   window.addEventListener("storage", (e) => {
     if (SOLO || e.key !== KEY) return;
-    const look = state.theme;
     state = read();
     paint(state);
-    if (state.theme !== look) retint();
     for (const fn of subs) fn();
   });
 }

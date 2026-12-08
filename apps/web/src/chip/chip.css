@@ -309,6 +309,12 @@
 
 /* bottom sheet: rises under the thumb */
 .pk[data-kind="sheet"] .pk-box {
+  /* Fixed in its own right, not only by standing in the fixed .pk: Safari on iOS 26 colours the
+     band round its address bar from a part FIXED to the bottom edge. With the box merely absolute
+     the band took the veil's grey and the sheet looked cut off above the address bar; fixed, the
+     band takes the sheet's own colour and the sheet reads as running to the foot of the screen
+     (both seen on his iPhone, Dec 8, on a test page). It stands in the same place either way. */
+  position: fixed;
   left: 0;
   right: 0;
   bottom: 0;

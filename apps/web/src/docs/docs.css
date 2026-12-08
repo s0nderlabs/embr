@@ -1090,8 +1090,13 @@ a.dx-dock-step:active {
   .dx-dock-step {
     width: 46px;
   }
-  .dx-dockfade {
-    height: calc(var(--safe-bottom) + 124px);
+  /* No strip under the dock on a phone. Safari on iOS 26 colours the band round its address bar
+     from a wide part fixed to the bottom edge, reads that colour once and keeps it through a change
+     of look (seen on his iPhone, Dec 8; see .hm-dockfade in home.css; drawing the strip in 12 px
+     from each side did not free the band). This page scrolls, so the strip could only be fixed.
+     Without it the page runs on under the dock and under the browser's own bar, as any page does. */
+  .dx .dx-dockfade {
+    display: none;
   }
   .dx-menu-cols {
     columns: 1;

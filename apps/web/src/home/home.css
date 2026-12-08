@@ -3511,10 +3511,23 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   background: none;
 }
 @media (max-width: 899.98px) {
-  /* a phone's page scrolls under the dock too: the same strip, pinned to the screen */
+  /* A phone's page scrolls under the dock too: the same strip, a little taller. It stays
+     `absolute` in the window that never scrolls (.hm), and so does the top strip below: NEVER
+     `fixed`. Safari on iOS 26 colours its own top band and the band round its address bar from any
+     full-width part FIXED to that edge, reads that colour once, and never again: with these two
+     strips fixed, a change of look left both bands in the old look's colour (seen on his iPhone,
+     Dec 8, and narrowed down on a test page there: with no fixed strip the bands follow the body's
+     background at once, every time). */
   .hm-dockfade {
-    position: fixed;
     height: calc(var(--safe-bottom) + 124px);
+    /* and it is the ground itself from the dock's foot down: on the phone a line of the page showed
+       again in the few pixels under the dock, sharp enough to read (Pro's ticket, Dec 8) */
+    background: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--ground) 70%, transparent) 58%, var(--ground) 86%);
+  }
+  /* (the first page has no strip because its sentence never scrolls; Pro is the same page and DOES
+     scroll on a phone, so there it is back) */
+  .hm[data-page="price"][data-pro] .hm-dockfade {
+    display: block;
   }
 }
 /* the fast demo's pill stands in the price line's row only on a phone (below) */
@@ -3715,7 +3728,8 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
   /* solid over the row itself (so a line of the page never reads through the switch), gone just under it */
   .hm-topfade {
     display: block;
-    position: fixed;
+    /* (absolute, not fixed: see .hm-dockfade above) */
+    position: absolute;
     z-index: 6;
     top: 0;
     left: 0;
@@ -4248,6 +4262,18 @@ button.hm-beta:active {
 }
 
 @media (max-width: 899.98px) {
+  /* On a phone the page does not reach the foot of the screen in a browser: its last pixels meet
+     the flat band the browser draws round its address bar, which can only be the ground's colour.
+     So the light on glass lets go just before the page's foot, and the two meet in the same dark. */
+  :root[data-dir="mono"][data-lit][data-theme="dark"] :is(.hm, .dx)::before {
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 96px);
+    mask-image: linear-gradient(to top, transparent, #000 96px);
+  }
+  /* and with the light gone from the foot, the strip under the dock can be the ground there on
+     glass too (on a desktop it stays blur only, over the light) */
+  :root[data-dir="mono"][data-lit][data-theme="dark"] .hm-dockfade {
+    background: linear-gradient(to bottom, transparent 46%, var(--ground) 88%);
+  }
   /* the two bare marks in a phone's top row stay bare on glass: no pane, no rim
      (.disc twice: the pane's own rule counts a long selector in its list, and this must win over it) */
   :root[data-dir="mono"][data-lit][data-theme="dark"][data-pane="bridge"] .hm .hm-top > button.disc.disc {

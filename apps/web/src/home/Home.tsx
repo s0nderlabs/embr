@@ -424,7 +424,7 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
     </Plot>
   );
   return (
-    <div className="hm" data-look="words" data-mono="true" data-page={page} data-gpu={real(gpu)} data-demo={onDemo || undefined}>
+    <div className="hm" data-look="words" data-mono="true" data-page={page} data-pro={pro || undefined} data-gpu={real(gpu)} data-demo={onDemo || undefined}>
       <Dock page={page} places={PLACES} ready={ready} kind={lock.kind} tip={kind.tab} open={menu === "kind"} onKind={openKind} go={{ on: !pro, ready: canReview(lock, pro), order: own?.is === "rests", onReview }} />
       {/* what scrolls under the dock dissolves before it gets there */}
       <i className="hm-dockfade" aria-hidden="true" />
