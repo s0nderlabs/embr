@@ -12,7 +12,9 @@ import type { EvidenceCache } from "./evidence";
 import type { Faucet } from "./faucet";
 import { isAddress } from "./faucet";
 import { visible } from "./ingest";
-import { exitPreview, intentPreview, tradePreview } from "@embr/client/src/previews";
+import { CLASSIC_RENT, exitPreview, intentPreview, type RentTable, tradePreview } from "@embr/client/src/previews";
+import { getIntentSize, getPositionSize } from "@embr/client/src/generated";
+import { ata } from "@embr/client/src/pda";
 import { checkPreview } from "./validate";
 export { checkPreview };
 import type { Relay } from "./relay";
@@ -136,6 +138,48 @@ export function createLiveApp(d: LiveAppDeps) {
     const rpc = st.rpc!;
     const [tokens, lamports] = await Promise.all([rpc.getTokenBalances(owner), rpc.getBalance(owner)]);
     return { tokens, lamports };
+  }
+
+  /** The cluster's rent-exempt minimums (devnet is cheaper than the classic formula), read once an
+   *  hour and kept on st.rent for every preview; after an RPC failure the classic table is used and
+   *  the read is not retried for a minute, so an outage never slows previews down. One read in
+   *  flight at a time. */
+  let rentAt = 0;
+  let rentRead: Promise<RentTable> | null = null;
+  async function rentTable(): Promise<RentTable> {
+    if (Date.now() - rentAt < (st.rent ? 3_600_000 : 60_000)) return st.rent ?? CLASSIC_RENT;
+    const rpc = st.rpc;
+    if (!rpc) return CLASSIC_RENT;
+    rentRead ??= (async () => {
+      try {
+        const [a, p, i] = await Promise.all([165, getPositionSize(), getIntentSize()].map((n) => rpc.call<number>("getMinimumBalanceForRentExemption", [n], { noFallback: true })));
+        st.rent = { ata: BigInt(a!), position: BigInt(p!), intent: BigInt(i!) };
+      } catch {
+        // keep the last good table (or the classic one) and wait a minute before asking again
+      }
+      rentAt = Date.now();
+      rentRead = null;
+      return st.rent ?? CLASSIC_RENT;
+    })();
+    return rentRead;
+  }
+
+  /** Which of the series' associated token accounts the wallet still lacks: one getMultipleAccounts
+   *  on the two exact ATA addresses (unknown owner or RPC error: both missing, an upper bound). */
+  async function missingAtas(owner: string | undefined, se: { longMint: string; shortMint: string }) {
+    if (!owner || !st.rpc) return { long: true, short: true };
+    try {
+      const [l, s] = await st.rpc.getMultipleAccounts([ata(owner, se.longMint), ata(owner, se.shortMint)]);
+      return { long: !l, short: !s };
+    } catch {
+      return { long: true, short: true };
+    }
+  }
+
+  /** Preview extras for one request: rent table and the owner's ATAs, fetched in parallel. */
+  async function previewExtra(owner: string | undefined, se: { longMint: string; shortMint: string }) {
+    const [rent, missing] = await Promise.all([rentTable(), missingAtas(owner, se)]);
+    return { rent, missingAtas: missing };
   }
 
   // ---- ops
@@ -314,7 +358,8 @@ export function createLiveApp(d: LiveAppDeps) {
         if (!se) return c.json(err("NotFound", "unknown series"), 404);
         // optional limit: maxPrice on buys, minPrice on sells (checkPreview refuses the wrong one)
         const limit = req.action === "buy" ? req.maxPrice : req.minPrice;
-        return c.json(tradePreview(V.tradeContext(st, se, t), { side: req.side, action: req.action, q: BigInt(req.q), daily: req.daily ?? false, limit: limit === undefined ? undefined : BigInt(limit) }));
+        const ctx = V.tradeContext(st, se, t, undefined, await previewExtra(req.owner, se));
+        return c.json(tradePreview(ctx, { side: req.side, action: req.action, q: BigInt(req.q), daily: req.daily ?? false, limit: limit === undefined ? undefined : BigInt(limit) }));
       }
       case "exit": {
         const p = st.snap.positions.find((x) => x.address === req.position);
@@ -331,13 +376,14 @@ export function createLiveApp(d: LiveAppDeps) {
             usd = undefined;
           }
         }
-        const ctx = V.tradeContext(st, se, t, usd === undefined ? undefined : { usd });
+        const ctx = V.tradeContext(st, se, t, usd === undefined ? undefined : { usd }, await previewExtra(p.owner, se));
         return c.json(exitPreview(ctx, { side: p.side, q: p.q, paid: p.paid, closed: p.closed }));
       }
       case "intent": {
         const se = st.seriesByAddr.get(req.series);
         if (!se) return c.json(err("NotFound", "unknown series"), 404);
-        return c.json(intentPreview(V.tradeContext(st, se, t), { side: req.side, q: BigInt(req.q), maxPrice: BigInt(req.maxPrice), expiry: req.expiry }));
+        const ictx = V.tradeContext(st, se, t, undefined, await previewExtra(req.owner, se));
+        return c.json(intentPreview(ictx, { side: req.side, q: BigInt(req.q), maxPrice: BigInt(req.maxPrice), expiry: req.expiry }));
       }
       case "forecast":
         return c.json(err("NotFound", "no forecast is live"), 404);

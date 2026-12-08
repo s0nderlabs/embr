@@ -736,9 +736,9 @@ export interface ForecastPreview {
 }
 
 export type PreviewRequest =
-  | { kind: "trade"; series: Address; side: Side; action: "buy" | "sell"; q: Units; daily?: boolean }
+  | { kind: "trade"; series: Address; side: Side; action: "buy" | "sell"; q: Units; daily?: boolean; /** the wallet that would sign: its existing token accounts are not counted as new rent */ owner?: Address }
   | { kind: "exit"; position: Address; owner: Address }
-  | { kind: "intent"; series: Address; side: Side; q: Units; maxPrice: Micro; expiry: Ts }
+  | { kind: "intent"; series: Address; side: Side; q: Units; maxPrice: Micro; expiry: Ts; owner?: Address }
   | { kind: "forecast"; id: string; side: ForecastSide; amountUsd: Micro };
 export type PreviewResponse = TradePreview | ExitPreview | IntentPreview | ForecastPreview;
 

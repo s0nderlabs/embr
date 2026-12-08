@@ -99,17 +99,23 @@ function bookSide(st: LiveState, se: SeriesState, side: Side): BookSide | undefi
 
 /** The client's preview context (packages/client/src/previews.ts) built from the live index, so
  *  POST /v1/preview, ApprovalItem.preview and the UI's own previews share one implementation.
- *  Requests carry no owner for trades and intents, so ATAs count as missing (rent is an upper
- *  bound) and balances stay unknown unless the caller passes them. */
-export function tradeContext(st: LiveState, se: SeriesState, now: number, balances?: TradeContext["balances"]): TradeContext {
+ *  Rent comes from the cluster's table once loaded (st.rent). Without known ATAs they count as
+ *  missing (an upper bound, e.g. approval views); POST /v1/preview passes the owner's real ATAs. */
+export function tradeContext(
+  st: LiveState,
+  se: SeriesState,
+  now: number,
+  balances?: TradeContext["balances"],
+  extra?: { rent?: TradeContext["rent"]; missingAtas?: TradeContext["missingAtas"] },
+): TradeContext {
   const { math } = syncedSeries(st, se, now);
   return {
     series: math,
     x: latestX(st, se, math),
     long: bookSide(st, se, "long"),
     short: bookSide(st, se, "short"),
-    rent: CLASSIC_RENT,
-    missingAtas: { long: true, short: true },
+    rent: extra?.rent ?? st.rent ?? CLASSIC_RENT,
+    missingAtas: extra?.missingAtas ?? { long: true, short: true },
     balances,
     now,
   };

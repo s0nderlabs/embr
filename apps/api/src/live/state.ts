@@ -89,6 +89,9 @@ export class LiveState {
   readonly programId: string;
   readonly execPda: string;
   rpc?: Rpc;
+  /** The cluster's rent-exempt minimums once read (POST /v1/preview loads them); previews and
+   *  approval views fall back to the classic formula until then. */
+  rent?: import("@embr/client/src/previews").RentTable;
   snap: ProgramSnapshot = emptySnapshot();
   gpuByAddr = new Map<string, GpuState>();
   gpuById = new Map<GpuId, GpuState>();
