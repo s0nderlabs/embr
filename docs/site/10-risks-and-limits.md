@@ -47,7 +47,7 @@ bun ops/crank-anyone.ts --key <any funded keypair>
 
 ## The program can be upgraded
 
-The [upgrade authority](https://explorer.solana.com/address/2i9qLGHkQ1Bgvf4iNLwp5WkcbUmRqEo3o6TFr4Jex4Ek?cluster=devnet) can replace the program and every rule on this page. It is a separate key from the admin, kept off the server. Today the program is the verified build of commit `8adba19` (devnet, read Dec 7 2026). An upgrade changes its hash: check it with the command in [Claims you can check](14-claims.md).
+The [upgrade authority](https://explorer.solana.com/address/2i9qLGHkQ1Bgvf4iNLwp5WkcbUmRqEo3o6TFr4Jex4Ek?cluster=devnet) can replace the program and every rule on this page. It is a separate key from the admin, kept off the server. Today the program is the verified build of commit `2f53fcd` (devnet, read Dec 7 2026). An upgrade changes its hash: check it with the command in [Claims you can check](14-claims.md).
 
 ## The cap
 

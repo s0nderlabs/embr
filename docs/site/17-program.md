@@ -209,7 +209,7 @@ Measured in LiteSVM by `programs/embr/tests/test_trading.rs` (the whole embr ins
 
 ## Verified build
 
-The embr program on devnet is the verified build of commit `8adba19`. Its executable hash is `d97b0eba002c2f61ba1481c2caf3914149aa177eb1684b29c640e2b78e6b00f9`. The build ran in the pinned Solana Foundation image with `solana-verify` ([ops/verify/README.md](../../ops/verify/README.md)).
+The embr program on devnet is the verified build of commit `2f53fcd`. Its executable hash is `d97b0eba002c2f61ba1481c2caf3914149aa177eb1684b29c640e2b78e6b00f9`. The build ran in the pinned Solana Foundation image with `solana-verify` ([ops/verify/README.md](../../ops/verify/README.md)).
 
 The script `ops/verify/check-deployed.sh` dumps the deployed program, strips trailing zero bytes and hashes it the way `solana-verify get-program-hash` does. The command and its output are in [Check the deployed program](14-claims.md#check-the-deployed-program).
 

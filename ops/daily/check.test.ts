@@ -205,7 +205,7 @@ describe("program and resolver", () => {
     expect(newestVerifiedHash(join(dir, "missing"))).toBeNull();
   });
   test("deployed hash must equal the verified build", () => {
-    const want = { commit: "8adba19", hash: "d".repeat(64) };
+    const want = { commit: "2f53fcd", hash: "d".repeat(64) };
     expect(evalProgramHash(want, { code: 0, out: `deployed program hash ${"d".repeat(64)}\nMATCH` }).status).toBe("PASS");
     expect(evalProgramHash(want, { code: 1, out: `deployed program hash ${"e".repeat(64)}\nDIFFERS` }).status).toBe("FAIL");
     expect(evalProgramHash(want, { code: 1, out: "solana: command not found" }).status).toBe("FAIL");

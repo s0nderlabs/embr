@@ -33,13 +33,13 @@ solana-verify needs the Agave version to pick the image. The repo does not decla
 solana = "4.1.2"
 ```
 
-## Rehearsal, Dec 6 2026 (commit 61fe9dd, nothing deployed)
+## Rehearsal, Dec 6 2026 (commit ab39543, nothing deployed)
 
 Box: AWS x86_64, 2 vCPU, 3.8 GB RAM + 4 GB swap, Ubuntu 24.04, docker 29.10.1.
 
 | Run | How | Wall time | `.so` bytes | sha256 of file | executable hash |
 |---|---|---|---|---|---|
-| 1 | `box-build.sh` on `git archive 61fe9dd`, `--base-image` digest, image pulled cold | 264 s build (+ about 1 min image pull) | 931,240 | `a2f5a060793d62f53be1cb9722c739ea7a4c158cfcb82d3b5af48ee85956d0d9` | `adc6b75f0baf88ec21f6e9c344512c7c52df809886a0fe6c29230df4e8693a73` |
+| 1 | `box-build.sh` on `git archive ab39543`, `--base-image` digest, image pulled cold | 264 s build (+ about 1 min image pull) | 931,240 | `a2f5a060793d62f53be1cb9722c739ea7a4c158cfcb82d3b5af48ee85956d0d9` | `adc6b75f0baf88ec21f6e9c344512c7c52df809886a0fe6c29230df4e8693a73` |
 | 2 | `freeze-build.sh` end to end from the Mac (fresh box dir, copy back, compare) | 4 min 21 s total, 256 s build | 931,240 | same | same |
 | 3 | fresh tree + `[workspace.metadata.cli] solana = "4.1.2"` appended, no `--base-image` (tool said "Found docker image for Solana version 4.1.2", same digest, nothing new pulled) | 258 s build | 931,240 | same | same |
 
@@ -52,7 +52,7 @@ Box: AWS x86_64, 2 vCPU, 3.8 GB RAM + 4 GB swap, Ubuntu 24.04, docker 29.10.1.
 - The verified `.so` passes the HEAD LiteSVM suite: `cargo test -p embr --tests` inside the same
   image against the run 1 `target/deploy/embr.so` (Phoenix and mock-forwarder fixtures copied from
   the Mac): test_cre 5, test_golden 2, test_skeleton 8, test_trading 11, all 26 pass
-  (`test_failures.rs` is not in 61fe9dd yet).
+  (`test_failures.rs` is not in ab39543 yet).
 - Deployed today vs verified build (expected to differ): devnet program hash `793f7bf3...` (a Mac
   build without the trading CPI, 845,136 byte program data, last deployed slot 529793468) vs
   verified `adc6b75f...`. The Mac's own HEAD build (`target/deploy/embr.so`, 883,824 bytes, hash
@@ -138,5 +138,5 @@ The local half (same image, same flags, same hash rule) is what the rehearsal pr
 ("Detected sbpf_version required by the executable which are not enabled"), while `anchor build`
 targets v3, so `box-build.sh` passes `--arch v3`. Anyone re-running the verification (locally or the
 OtterSec remote job) must pass the same `--arch v3`, or the hash will not match. The first freeze at
-8e379ad (v0, executable hash 15f28757...) was never deployed for this reason.
+d84db36 (v0, executable hash 15f28757...) was never deployed for this reason.
 

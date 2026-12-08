@@ -17,15 +17,15 @@ embr is built for the Solana Foundation Perps and Prediction Markets hackathon.
 
 ## Repo activity
 
-The first commit is `57cf169`, on Dec 5 2026. There are no commits before it. By Dec 7 2026, 20:53 WIB, the history held 58 commits. That is 14 on Dec 5, 16 on Dec 6 and 28 on Dec 7 (WIB, UTC+7).
+The first commit is `773c254`, on Dec 5 2026. There are no commits before it. By Dec 7 2026, 20:53 WIB, the history held 58 commits. That is 14 on Dec 5, 16 on Dec 6 and 28 on Dec 7 (WIB, UTC+7).
 
 ```bash
 git log --reverse --format='%h %ad %s' --date=short | head -2
 ```
 
 ```text
-57cf169 2026-12-05 feat: scaffold anchor 1.2.2 workspace with hello program and design
-187d0b7 2026-12-05 feat: add embr-math crate with python model, golden vectors and ts mirror
+773c254 2026-12-05 feat: scaffold anchor 1.2.2 workspace with hello program and design
+6253850 2026-12-05 feat: add embr-math crate with python model, golden vectors and ts mirror
 ```
 
 The count grows as work lands through Dec 9.

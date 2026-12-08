@@ -11,7 +11,7 @@ checked: 2026-12-08
 
 # Claims you can check
 
-Each claim below points at the line of code that enforces it, at commit `bdc41b0`.
+Each claim below points at the line of code that enforces it, at commit `75e5a48`.
 
 > [!NOTE]
 > Devnet only. Every amount is test dollars (tUSD), not real money. There is no audit.

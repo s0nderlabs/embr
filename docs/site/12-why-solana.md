@@ -56,7 +56,7 @@ You do not need a crypto wallet to start. **Google or email** logs you in throug
 
 The Chainlink CRE workflow writes each day into the program's `on_report` instruction. On devnet the workflow runs as `cre workflow simulate --broadcast` through Chainlink's mock forwarder, not a live Chainlink network. The program accepts a report only through the forwarder's account for embr, signed by a pinned transmitter key, from the expected workflow owner. The H100 write for Dec 6 used 18,455 compute units and a 5,000-lamport fee ([transaction](https://explorer.solana.com/tx/5f58daUyUS5qM6o9ZqTV8WX2duw2DFzniqTYvmXstj15XS8WAH3hkk7fNapA7J22Z5pYXPJvkeFquszi4byNseji?cluster=devnet)). If the workflow has not written a day by 01:30 UTC, a standby poster writes the same values through `post_fix`. More in [Chainlink CRE on Solana](../CRE.md).
 
-The program on devnet is a reproducible `solana-verify` build of commit `8adba19`. [Check the deployed program](14-claims.md#check-the-deployed-program) gives the one command that proves it.
+The program on devnet is a reproducible `solana-verify` build of commit `2f53fcd`. [Check the deployed program](14-claims.md#check-the-deployed-program) gives the one command that proves it.
 
 ## Learn more
 
