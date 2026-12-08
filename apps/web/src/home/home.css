@@ -3626,7 +3626,8 @@ button.hm-pill[aria-expanded="true"] > svg:last-child {
     grid-column: 1 / -1;
   }
   .hm-mine-lamp {
-    display: block;
+    display: flex;
+    gap: 8px;
     grid-column: 2;
     grid-row: 1;
     align-self: end;

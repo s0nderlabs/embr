@@ -991,10 +991,11 @@
 }
 
 /* ---- theme disc: sun, moon, or half and half for "follow the device" -- */
-.theme-disc {
+/* the lamp and the speaker beside it: one recipe for where a disc's drawing sits and how it is drawn */
+:is(.theme-disc, .sound-disc) {
   position: relative;
 }
-.theme-disc svg {
+:is(.theme-disc, .sound-disc) svg {
   /* in the middle of the disc whatever the disc measures: an inset given per size went off centre
      each time a disc of a new size was made (44 px in the top row, then 44 px in Yours) */
   position: absolute;
@@ -1007,6 +1008,8 @@
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.theme-disc svg {
   opacity: 0;
   rotate: -50deg;
   scale: 0.6;
@@ -1025,6 +1028,22 @@
 .theme-disc[data-theme-choice="system"] .td-auto {
   opacity: 1;
   rotate: 0deg;
+  scale: 1;
+}
+
+/* the speaker beside the lamp: same disc, same place for its drawing; the waves and the cross trade places */
+.sound-disc svg :is(.sd-waves, .sd-cross) {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transition: opacity var(--dur-quick) ease-out, scale var(--dur-base) var(--ease-glide);
+}
+.sound-disc .sd-waves,
+.sound-disc[data-on] .sd-cross {
+  opacity: 0;
+  scale: 0.6;
+}
+.sound-disc[data-on] .sd-waves {
+  opacity: 1;
   scale: 1;
 }
 

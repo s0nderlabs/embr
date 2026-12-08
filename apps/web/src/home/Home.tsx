@@ -6,6 +6,7 @@ import { BookSides, Ticket } from "../app/Panel";
 import { KindIcon, KindMenu } from "../chip/KindMenu";
 import { KINDS, type ChipData, type Kind, type Lock, RANGES, type RangeKey, monthWord, moveOver, toNum, rateOf, canReview, ownPrice } from "../chip/model";
 import { RangeTabs, ThemeDisc, WhyPrice } from "../chip/parts";
+import { SoundDisc } from "../chip/SoundDisc";
 import { Picker } from "../chip/Picker";
 import { PriceChart } from "../chip/PriceChart";
 import { Roll } from "../chip/Roll";
@@ -444,6 +445,7 @@ export function Home({ gpu, gpus, onGpu, data, lock, onReview, wallet }: HomePro
             </button>
           </div>
           <Balance />
+          <SoundDisc />
           <ThemeDisc />
         </div>
         {page === "yours" ? (

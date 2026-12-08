@@ -23,6 +23,7 @@ const LEVELS: Record<Cue, number> = { tap: 0.34, set: 0.42, done: 0.52, boost: 0
 
 const cache = new Map<Cue, HTMLAudioElement>();
 let on = true;
+let fetched = false;
 
 function clip(name: Cue): HTMLAudioElement | null {
   if (typeof Audio === "undefined") return null;
@@ -35,10 +36,12 @@ function clip(name: Cue): HTMLAudioElement | null {
   return a;
 }
 
-/** Turn sound on or off. Turning it on fetches the clips so the first tap is not late. */
+/** Turn sound on or off. The first time it is on, the clips are fetched so the first tap is not late. */
 export function setSound(enabled: boolean): void {
   on = enabled;
-  if (enabled) for (const name of Object.keys(FILES) as Cue[]) clip(name)?.load();
+  if (!enabled || fetched) return;
+  fetched = true;
+  for (const name of Object.keys(FILES) as Cue[]) clip(name)?.load();
 }
 
 /** Play a cue. Silent when sound is off, and silent (never an error) before the first tap. */

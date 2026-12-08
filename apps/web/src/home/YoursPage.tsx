@@ -19,6 +19,7 @@ import {
 import { Coin } from "../brand/Coin";
 import { KindIcon } from "../chip/KindMenu";
 import { ThemeDisc } from "../chip/parts";
+import { SoundDisc } from "../chip/SoundDisc";
 import { Roll } from "../chip/Roll";
 import { Picker } from "../chip/Picker";
 import { api, invalidate, useQuery } from "../lib/data";
@@ -127,7 +128,9 @@ export function YoursPage({ wallet }: { wallet: string | null }) {
         </button>
       ) : null}
       {/* a phone only: its top row holds just the mark and Simple / Pro (his word, Dec 7), so the lamp lives here */}
+      {/* (the speaker stands beside it: his word, Dec 8) */}
       <span className="hm-mine-lamp">
+        <SoundDisc />
         <ThemeDisc />
       </span>
     </header>
