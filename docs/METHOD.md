@@ -62,7 +62,7 @@ The pages themselves are not republished (they belong to the clouds). The sha256
 
 ## History before launch
 
-The chart's history from Oct 1 to Nov 19 2026 comes from pages archived every hour at the time, re-read with these same readers and recomputed with this same method. Those days are marked "seeded". They are shown for context only and were never posted on-chain. There is no history from Nov 20 to Dec 4 2026 (nothing was archived then).
+The chart's history from Oct 1 to Nov 19 2026 comes from pages archived every hour at the time, re-read with these same readers and recomputed with this same method. Those days are marked "seeded". They are shown for context only and were never posted on-chain. There is no history from Nov 20 to Dec 5 2026 (nothing was archived then; the live on-chain index starts on Dec 6).
 
 ## Known facts worth stating
 
