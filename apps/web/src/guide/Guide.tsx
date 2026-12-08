@@ -12,7 +12,7 @@
 
   It opens by itself the first time, and again from the "beta" tag beside the logo.
 */
-import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Coin } from "../brand/Coin";
 import { EmbrLogo } from "../brand/EmbrLogo";
@@ -219,8 +219,14 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
+  // a phone scrolls the page's words and picture under a foot that stays: a new page starts at its top
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    body.current?.scrollTo({ top: 0 });
+  }, [page]);
   return (
     <div className="gd" data-page={page}>
+      <div className="gd-body" ref={body}>
       <div className="gd-say">
         <div className="gd-flame">
           <EmbrLogo layout="flame" glow="auto" />
@@ -234,57 +240,37 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
               Welcome to embr <span className="hm-beta">beta</span>
             </p>
             <h2>The price of AI compute, in one sentence.</h2>
-            <p className="gd-lede">
-              AI runs on rented GPUs, and what an hour of one costs changes from day to day. Rent them and your bill moves. Own them and your income does. embr shows that price every day and lets you
-              lock it for a month, by writing one plain sentence.
-            </p>
-            <p className="gd-devnet">
-              <i aria-hidden="true" />
-              This is a beta on Solana devnet. Everything here uses test dollars, not real money.
-            </p>
+            <p className="gd-lede">AI runs on rented GPUs, and what an hour costs changes every day. embr shows that price and lets you lock it for a month.</p>
+            <ul className="gd-notes">
+              <li>A beta on Solana devnet. Test dollars, not real money.</li>
+            </ul>
           </>
         ) : page === 1 ? (
           <>
             <p className="gd-eyebrow">How a lock works</p>
             <h2>Pay one price now. Get each day's price back.</h2>
-            <p className="gd-lede">
-              A lock covers one month of GPU-hours. You put the money in once, at today's price for that month. Then, every day of the month, it pays you that day's price for an hour.
-            </p>
-            <p className="gd-devnet">
-              <i aria-hidden="true" />
-              It locks the market's price, not your own bill. A day's price counts inside a band set before the month is listed, from half to double. Every lock is fully backed, so nothing can be
-              liquidated, and you can sell back any time.
-            </p>
+            <p className="gd-lede">A lock covers one month of GPU-hours. You pay once, at today's price for that month. Then each day of the month pays its share, set by that day's price.</p>
+            <ul className="gd-notes">
+              <li>Fully backed: nothing can be liquidated, and you can sell back before the month ends.</li>
+              <li>It locks the market's price, not your own bill.</li>
+              <li>A day's price counts inside a band set before the month is listed, from half to double.</li>
+            </ul>
           </>
         ) : (
           <>
             <p className="gd-eyebrow">What you can say</p>
             <h2>Four sentences, one for each reason to be here.</h2>
-            <p className="gd-lede">The first pill on the page asks who you are. Change it and the sentence changes with you. Every word in a pill can be tapped and changed.</p>
-            <p className="gd-devnet">
-              <i aria-hidden="true" />
-              Also here: which AI labs run on which chips, the news about what compute costs, a Pro view with the order book, and an AI agent that can lock for you inside a budget you set.
-            </p>
+            <p className="gd-lede">The first pill asks who you are. Pick one and the sentence changes. Tap any pill to change it.</p>
+            <ul className="gd-notes">
+              <li>Also here: who runs on which chips, compute news, a Pro view with the order book, and an AI agent that locks for you inside a budget you set.</li>
+            </ul>
           </>
         )}
-        </div>
-        <div className="gd-go">
-          <button type="button" className="pill" data-kind="prime" data-cur={last ? "Start" : "Next"} onClick={last ? onStart : () => setPage(page + 1)}>
-            {last ? "Show me around" : "Next"}
-          </button>
-          <button type="button" className="gd-skip" onClick={onSkip}>
-            Skip, I will explore
-          </button>
-          <span className="gd-dots">
-            {PAGES.map((name, n) => (
-              <button key={name} type="button" aria-label={`${n + 1} of ${PAGES.length}: ${name}`} aria-current={n === page ? "step" : undefined} onClick={() => setPage(n)} />
-            ))}
-          </span>
         </div>
       </div>
 
       {page === 0 ? (
-        <ol className="gd-points" key="what">
+        <ol className="gd-points gd-show" key="what">
           <li>
             <div className="gd-pic gd-pic-line" aria-hidden="true">
               <svg viewBox="0 0 220 84" preserveAspectRatio="none">
@@ -294,7 +280,7 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
               <span className="gd-tag tnum">H100 $4.61</span>
             </div>
             <h3>A daily price for GPUs</h3>
-            <p>What clouds charge for an hour of an H100, H200 or B200, read from the prices they post and worked out once a day.</p>
+            <p>What clouds charge for an hour of an H100, H200 or B200, worked out once a day.</p>
           </li>
           <li>
             <div className="gd-pic gd-pic-say" aria-hidden="true">
@@ -305,7 +291,7 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
               </p>
             </div>
             <h3>Lock it for a month</h3>
-            <p>Rent GPUs? Lock what you pay. Own GPUs? Lock what you earn. Fully backed, paid out every day, and nothing can be liquidated.</p>
+            <p>Rent GPUs? Lock what you pay. Own them? Lock what you earn.</p>
           </li>
           <li>
             <div className="gd-pic gd-pic-labs" aria-hidden="true">
@@ -321,11 +307,11 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
               </span>
             </div>
             <h3>Know what you are locking</h3>
-            <p>Which AI labs run on which chips, and the news about what compute costs, each fact with its source.</p>
+            <p>Which AI labs run on which chips, and the compute news, each with its source.</p>
           </li>
         </ol>
       ) : page === 1 ? (
-        <div className="gd-how" key="how">
+        <div className="gd-how gd-show" key="how">
           <p className="gd-how-cap">An example, for someone who rents GPUs</p>
           {/* the month as the price line draws it: the lock is the level, the days move around it */}
           <div className="gd-pic gd-pic-month" aria-hidden="true">
@@ -357,7 +343,7 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
           <p className="gd-how-own">Own GPUs? The same lock in reverse. It pays you more when the price falls, so your income holds.</p>
         </div>
       ) : (
-        <ul className="gd-kinds" key="say">
+        <ul className="gd-kinds gd-show" key="say">
           {SAYS.map(({ kind, say }) => {
             const k = KINDS.find((x) => x.key === kind);
             return (
@@ -373,6 +359,20 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
           })}
         </ul>
       )}
+      </div>
+      <div className="gd-go">
+        <button type="button" className="pill" data-kind="prime" data-cur={last ? "Start" : "Next"} onClick={last ? onStart : () => setPage(page + 1)}>
+          {last ? "Show me around" : "Next"}
+        </button>
+        <button type="button" className="gd-skip" onClick={onSkip}>
+          Skip
+        </button>
+        <span className="gd-dots">
+          {PAGES.map((name, n) => (
+            <button key={name} type="button" aria-label={`${n + 1} of ${PAGES.length}: ${name}`} aria-current={n === page ? "step" : undefined} onClick={() => setPage(n)} />
+          ))}
+        </span>
+      </div>
     </div>
   );
 }

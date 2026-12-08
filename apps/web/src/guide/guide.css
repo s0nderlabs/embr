@@ -4,18 +4,40 @@
 */
 
 /* ---------- the welcome sheet ---------- */
+/*
+  Two columns: the page's words on the left with the buttons under them, its one picture on the
+  right. The words start at the same line on every page and the buttons stand at the same foot, so
+  nothing but the words and the picture moves when a page turns (they used to be centred as one
+  block, which moved the buttons by the length of the paragraph above them).
+*/
 .gd {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 36px;
   /* one height for all three pages, so the sheet stays still as they turn */
-  grid-auto-rows: minmax(510px, auto);
-  gap: 36px;
+  min-height: 550px;
   padding: 22px 18px 18px 24px;
 }
+/* (only a phone gives the words and the picture a box of their own: it scrolls them there) */
+.gd-body {
+  display: contents;
+}
 .gd-say {
+  grid-column: 1;
+  grid-row: 1;
   display: grid;
-  align-content: center;
+  align-content: start;
   justify-items: start;
+  padding-top: 4px;
+}
+.gd-show {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.gd-go {
+  grid-column: 1;
+  grid-row: 2;
 }
 /* the words of the page: no box of its own, its lines sit in the column like the rest */
 .gd-text {
@@ -73,26 +95,34 @@
   color: var(--ink-2);
   text-wrap: pretty;
 }
-/* said once, plainly: none of this is real money */
-.gd-devnet {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  margin-top: 18px;
-  padding: 11px 14px 12px;
-  border-radius: 16px;
-  background: var(--fill);
-  font-size: 13.5px;
+/* What must be said plainly (none of this is real money; what a lock does and does not do): short
+   lines, one fact each, behind the page's one mark of colour. No box: the picture beside them is
+   the page's only tile. */
+.gd-notes {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gd-notes li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
-.gd-devnet i {
-  flex: none;
+.gd-notes li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 0.725em;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--ember);
-  translate: 0 -1px;
+  translate: 0 -50%;
 }
 .gd-go {
   display: flex;
@@ -120,6 +150,8 @@
 /* three points, each with a small picture made from the app's own pieces */
 .gd-points {
   display: grid;
+  /* three tiles of one height, however long each one's line is */
+  grid-auto-rows: minmax(0, 1fr);
   gap: 10px;
   list-style: none;
   margin: 0;
@@ -128,7 +160,7 @@
 .gd-points li {
   display: grid;
   grid-template-columns: 148px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: 1fr 1fr;
   column-gap: 16px;
   padding: 12px 16px 12px 12px;
   border-radius: 24px;
@@ -150,6 +182,7 @@
   letter-spacing: -0.02em;
 }
 .gd-points p {
+  align-self: start;
   margin-top: 4px;
   font-size: 14px;
   line-height: 1.45;
@@ -161,7 +194,11 @@
   grid-row: 1 / 3;
   display: grid;
   place-items: center;
-  height: 104px;
+  /* as tall as its tile (the three tiles share the column's height), never less than its drawing
+     needs; what it holds stays in its middle */
+  align-self: stretch;
+  align-content: center;
+  min-height: 104px;
   border-radius: 16px;
   background: var(--card);
   box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent);
@@ -291,7 +328,7 @@
 }
 .gd-pic-month {
   grid-row: auto;
-  height: auto;
+  min-height: 0;
 }
 .gd-pic-month svg {
   position: absolute;
@@ -361,6 +398,8 @@
 .gd-kinds {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* both rows of one height, whichever sentence runs longer */
+  grid-auto-rows: minmax(0, 1fr);
   gap: 10px;
   list-style: none;
   margin: 0;
@@ -432,32 +471,105 @@
   }
 }
 @media (max-width: 899.98px) {
+  /*
+    A phone: the page's words, then its picture, in one column that scrolls; the buttons stay at the
+    foot of the sheet, outside the scrolling (they used to stand between the words and the picture,
+    so the picture was below the buttons and Next went out of reach on a long page). The same way
+    the review sheet keeps its button: chip.css, .sign-foot.
+  */
+  .pk .pk-box:has(.gd-go) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* (the grab bar keeps its height: left to shrink, it gave up a pixel or two on the longer pages and
+     the whole page stood that much higher) */
+  .pk .pk-box:has(.gd-go) > .pk-grab {
+    flex: none;
+  }
   .gd {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: auto;
-    gap: 22px;
-    padding: 14px 6px 8px;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 6px;
+  }
+  .gd-body {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* (a bar where the system draws one: a narrow desktop window gets this layout too, and there it
+       is the sign that the picture is further down) */
+    scrollbar-width: thin;
+    padding: 8px 0 20px;
+  }
+  .gd-say {
+    padding-top: 0;
+  }
+  .gd-flame {
+    width: 48px;
+    margin: 0 0 8px -11px;
   }
   .gd-say h2 {
     font-size: 30px;
   }
+  .gd-lede {
+    font-size: 16px;
+  }
+  .gd-show {
+    margin-top: 22px;
+  }
+  .gd-go {
+    position: relative;
+    flex: none;
+    margin-top: 0;
+    padding-top: 10px;
+  }
+  /* the last line melts into the foot when there is more to read than fits */
+  .gd-go::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 18px;
+    background: linear-gradient(to top, var(--float), transparent);
+    pointer-events: none;
+  }
   .gd-points li {
     grid-template-columns: 112px minmax(0, 1fr);
   }
-  .gd-pic {
-    height: 96px;
+  .gd-points .gd-pic {
+    min-height: 96px;
+  }
+  /* five marks in a picture this narrow: a little smaller, so none is cut at the edge */
+  .gd-coins {
+    gap: 5px;
+    font-size: 17px;
   }
   .gd-kinds {
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
   }
-  /* a phone has no room for two buttons and the dots on one line: the dots take the next one */
+}
+/* The narrowest phones have no room for both buttons and the dots on one line (the last page's
+   "Show me around" is the wide one): there the dots take a line of their own, in the middle. */
+@media (max-width: 359.98px) {
   .gd-go {
     flex-wrap: wrap;
+    row-gap: 2px;
   }
   .gd-dots {
     flex-basis: 100%;
+    justify-content: center;
     margin-left: 0;
   }
+}
+/* on glass the sheet is a pane, not a flat colour: no fade to lay over it */
+:root[data-dir="mono"][data-lit][data-theme="dark"] .gd-go::before {
+  content: none;
 }
 
 /* ---------- the tour ---------- */
